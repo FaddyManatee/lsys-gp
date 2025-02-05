@@ -1,0 +1,25 @@
+// Instructions for the turtle in 3D space
+// Based on Appendix C - Turtle interpretation of symbols p209 (Book: ABP)
+
+{
+  // Symbols under "important" are guaranteed to be in the alphabet for any grammar.
+  "important": [
+    "f",            // Move forward and draw line.
+    "#",            // Place leaf.
+    "@"             // Place flower.
+  ],
+  "geometric": [
+    "+",            // Turn left.
+    "-",            // Turn right.
+    "^",            // Pitch up.
+    "&",            // Pitch down.
+    "\\",           // Roll left.
+    "/",            // Roll right.
+    "$"             // Rotate the turtle to vertical.
+  ],
+  "branching": [
+    "[",            // Start a branch.
+    "]",            // Complete a branch
+    "%"             // Cut off the remainder of a branch (optional).
+  ]
+}
