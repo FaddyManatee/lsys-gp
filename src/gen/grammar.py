@@ -10,60 +10,7 @@ ID: 201492718
 
 from abc import ABC, abstractmethod
 
-from alphabet import Alphabet
-
-
-"""
-Production (Class)
-Represents a production of an L-system grammar.
-
-Fields:
-- predecessor: The non-terminal to expand.
-- successor:   The result of expanding the non-terminal.
-- probability: The probability that this production rule
-               will be chosen (for D0L-systems, this is
-               implicitly 1.0).
-"""
-class Production:
-    def __init__(self,
-                 predecessor: str   = Alphabet.default_variable(),
-                 successor:   str   = Alphabet.default_constant(),
-                 probability: float = 1.0) -> None:
-
-        self._predecessor = predecessor
-        self._successor   = successor
-        self._probability = probability
-
-
-    @classmethod
-    def random_production(cls, probability: float = 1.0):
-        # All productions start with a draw command or non-terminal.
-        # Rotations follow draw commands, but are optional.
-        # Geometric operations cannot be followed by their inverse.
-        # Idemopotent geometric operations cannot be adjacent.
-        # Organs can only follow an occurrence of f.
-        # Only one organ can occurr after an occurrence of f.
-        # Once an organ is encountered, no other symbols can occur.
-        return cls("", "", probability)
-
-
-    def __str__(self):
-        if self._probability == 1.0:
-            return f"{self._predecessor}=>{self._successor}"
-        
-        return f"{self._predecessor}({self._probability})=>{self._successor}"
-
-
-    def get_predecessor(self) -> str:
-        return self._predecessor
-
-
-    def get_successor(self) -> str:
-        return self._successor
-
-
-    def get_probability(self) -> float:
-        return self._probability
+from production import Production
 
 
 """
@@ -81,10 +28,11 @@ Grammar Specific Fields:
 
 
 Property Fields:
-- depth:  ?
+- depth:  The number of iterations. In each iteration, as many production
+          rules as possible are applied simultaneously.
 - angle:  The angle at which the turtle will traverse in 3D space.
 - length: Initial branch length.
-- shrink: A factor between 0 and 1 which controls by how much branch length
+- scale:  A factor between 0 and 1 which controls by how much branch length
           decreases as the turtle draws deeper branches.
 """
 class L_System(ABC):
@@ -92,7 +40,7 @@ class L_System(ABC):
                  depth:         int,
                  angle:         float,
                  length:        float,
-                 shrink:        float,
+                 scale:         float,
                  axiom:         str,
                  terminals:     list[str],
                  non_terminals: list[str]) -> None:
@@ -102,12 +50,16 @@ class L_System(ABC):
         self._terminals = terminals
         self._non_terminals = non_terminals
         self._productions = []
+
+        # For the investigation, all L-systems must have the following two rules:
+        self._productions.append(Production.leaf_production())
+        self._productions.append(Production.flower_production())
  
         # Other properties.
         self._depth = depth
         self._angle = angle
         self._length = length
-        self._shrink = shrink
+        self._scale = scale
 
 
     @abstractmethod
@@ -122,7 +74,7 @@ class L_System(ABC):
 
     def save_to_file(self, path: str) -> None:
         with open(path, "w") as file:
-            file.write(f"n={self._depth},d={self._angle},l={self._length},s={self._shrink}\n")
+            file.write(f"n={self._depth},d={self._angle},l={self._length},s={self._scale}\n")
             file.write(f"{self._axiom}\n")
             
             for p in self._productions:
@@ -138,7 +90,7 @@ class D0L_System(L_System):
                  depth:         int,
                  angle:         float,
                  length:        float,
-                 shrink:        float,
+                 scale:         float,
                  axiom:         str,
                  terminals:     list[str],
                  non_terminals: list[str]) -> None:
@@ -146,12 +98,12 @@ class D0L_System(L_System):
         super().__init__(depth,
                          angle,
                          length,
-                         shrink,
+                         scale,
                          axiom,
                          terminals,
                          non_terminals)
 
- 
+
     """
     Checks if a production rule can be added to the grammar.
     
@@ -189,7 +141,7 @@ class S0L_System(L_System):
                  depth:         int,
                  angle:         float,
                  length:        float,
-                 shrink:        float,
+                 scale:         float,
                  axiom:         str,
                  terminals:     list[str],
                  non_terminals: list[str]) -> None:
@@ -197,7 +149,7 @@ class S0L_System(L_System):
         super().__init__(depth,
                          angle,
                          length,
-                         shrink,
+                         scale,
                          axiom,
                          terminals,
                          non_terminals)
