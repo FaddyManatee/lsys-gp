@@ -15,7 +15,7 @@ from alphabet import Alphabet
 
 """
 Production (Class)
-Represents a production of an L-system grammar.
+Represents a production rule of an L-system grammar.
 
 Fields:
 - predecessor: The non-terminal to expand.
@@ -33,20 +33,6 @@ class Production:
         self._predecessor = predecessor
         self._successor   = successor
         self._probability = probability
-
-
-    @classmethod
-    def leaf_production(cls, predecessor: str, probability: float = 1.0):
-        """Creates a "leaf branch" production rule with a given predecessor."""
-        successor = __organ_branch(Alphabet.LEAF)
-        cls(predecessor, successor, probability)
-
-
-    @classmethod
-    def flower_production(cls, predecessor: str, probability: float = 1.0):
-        """Creates a "flower branch" production rule with a given predecessor."""
-        successor = __organ_branch(Alphabet.FLOWER)
-        cls(predecessor, successor, probability)
 
 
     @classmethod
@@ -87,37 +73,38 @@ class Production:
 
 
     @staticmethod
-    def __random_sequence(non_terminals: list[str], depth: int):
+    def __random_sequence(non_terminals:   list[str], 
+                          depth:           int,
+                          prefixed:        bool) -> str:
+        
         successor_part = ""
+        
+        # Start with a random rotation sequence?
+        if random.choice([0, 1]) or prefixed:
+            successor_part += Production.__random_rotation_sequence()
 
         # Start with a non-terminal.
         successor_part += random.choice(non_terminals)
 
-        # Optional rotation sequence.
-        rotation = Production.__random_rotation_sequence()
-        if len(rotation) > 0:
-            successor_part += rotation
-
         # Branch or non-terminal.
-        b = ""
-        v = ""
         match random.choice([0, 1]):
             case 0:
-                v = random.choice(non_terminals)
+                # Rotations written here to avoid dangling rotation sequences.
+                successor_part += Production.__random_rotation_sequence()
+                successor_part += random.choice(non_terminals)
             case 1:
-                b += Production.__random_branch(non_terminals, depth)
+                successor_part += Production.__random_branch(non_terminals, depth)
 
-        # Add the non-terminal and branch if applicable
-        successor_part += v + b
         return successor_part
 
 
     @classmethod
-    def __random_branch(cls, non_terminals: list[str], depth: int):
+    def __random_branch(cls, non_terminals: list[str], depth: int) -> str:
         if depth == 0:
             return ""
 
         branch = Alphabet.START_BRANCH
+        branch += Production.__random_rotation_sequence()
 
         # Angle: decrease, increase, or keep the same?
         match random.choice([0, 1, 2]):
@@ -134,9 +121,9 @@ class Production:
                 branch += Alphabet.INCREASE_LENGTH
 
         while True:
-            branch += Production.__random_sequence(non_terminals, depth - 1)
+            branch += Production.__random_sequence(non_terminals, depth - 1, True)
             
-            # Continue with this production?
+            # Continue with this branch?
             if random.choice([0, 1]):
                 break
     
@@ -146,13 +133,15 @@ class Production:
 
     @classmethod
     def random_production(cls,
-                          predecessor: str,
+                          predecessor:   str,
                           non_terminals: list[str],
-                          probability: float = 1.0,
-                          branch_depth: int = 2):
+                          branch_depth:  int = 2,
+                          probability:   float = 1.0):
+
         successor = ""
         while True:
-            successor += Production.__random_sequence(non_terminals, branch_depth)
+            successor += Production.__random_sequence(non_terminals, branch_depth, False)
+            
             # Continue with this production?
             if random.choice([0, 1]):
                 break
