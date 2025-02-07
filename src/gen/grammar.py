@@ -63,7 +63,7 @@ class L_System(ABC):
 
 
     @abstractmethod
-    def _validate_production(self, production: Production) -> bool:
+    def __validate_production(self, production: Production) -> bool:
         pass
 
 
@@ -118,7 +118,7 @@ class D0L_System(L_System):
     - bool: True if the production was legal and added successfully.
             False otherwise.
     """
-    def _validate_production(self, production: Production) -> bool:
+    def __validate_production(self, production: Production) -> bool:
         # The probability for a production in a DOL-system is implicitly 1.0.
         # if production.get_probability() != 1.0:
             # return False
@@ -168,7 +168,7 @@ class S0L_System(L_System):
     - bool: True if the production was legal and added successfully.
             False otherwise.
     """
-    def _validate_production(self, production: Production) -> bool:
+    def __validate_production(self, production: Production) -> bool:
         sum = production.get_probability()
 
         # Check probability sum constraint.

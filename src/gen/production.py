@@ -13,84 +13,6 @@ import random
 from alphabet import Alphabet
 
 
-def _random_rotation_sequence():
-    rotation = ""
-    
-    yaw = 0
-    while random.choice([0, 1]):
-        yaw += 1
-
-    while random.choice([0, 1]):
-        yaw -= 1
-
-    if yaw < 0:
-        rotation += Alphabet.yaw_left() * -yaw
-    elif yaw > 0:
-        rotation += Alphabet.yaw_right() * yaw
-    
-    pitch = 0
-    while random.choice([0, 1]):
-        pitch += 1
-
-    while random.choice([0, 1]):
-        pitch -= 1
-
-    if pitch < 0:
-        rotation += Alphabet.pitch_down() * -pitch
-    elif pitch > 0:
-        rotation += Alphabet.pitch_up() * pitch
-
-    roll = 0
-    while random.choice([0, 1]):
-        roll += 1
-
-    while random.choice([0, 1]):
-        roll -= 1
-
-    if roll < 0:
-        rotation += Alphabet.roll_left() * -roll
-    elif roll > 0:
-        rotation += Alphabet.roll_right() * roll
-
-    return rotation
-
-
-def _random_branch(non_terminals: list[str], depth: int):
-    if depth == 0:
-        return ""
-
-    branch = Alphabet.start_branch()
-
-    while True:
-        # Start with a non-terminal.
-        branch += random.choice(non_terminals)
-    
-        # Optional rotation sequence.
-        rotation = _random_rotation_sequence()
-            
-        # Branch or non-terminal.
-        b = ""
-        variable = ""
-            
-        match random.choice([0, 1]):
-            case 0:
-                variable = random.choice(non_terminals)
-            case 1:
-                b += _random_branch(non_terminals, depth - 1)
-            
-        if len(rotation) > 0:
-            branch += rotation
-            branch += variable
-            branch += b
-
-        # Continue with this production?
-        if random.choice([0, 1]):
-            break
-    
-    branch += Alphabet.end_branch()
-    return branch
-
-
 """
 Production (Class)
 Represents a production of an L-system grammar.
@@ -111,6 +33,80 @@ class Production:
         self._predecessor = predecessor
         self._successor   = successor
         self._probability = probability
+
+
+    @classmethod
+    def __random_rotation_sequence(cls):
+        rotation = ""
+    
+        yaw = 0
+        while random.choice([0, 1]):
+            yaw += 1
+        while random.choice([0, 1]):
+            yaw -= 1
+        if yaw < 0:
+            rotation += Alphabet.yaw_left() * -yaw
+        elif yaw > 0:
+            rotation += Alphabet.yaw_right() * yaw
+    
+        pitch = 0
+        while random.choice([0, 1]):
+            pitch += 1
+        while random.choice([0, 1]):
+            pitch -= 1
+        if pitch < 0:
+            rotation += Alphabet.pitch_down() * -pitch
+        elif pitch > 0:
+            rotation += Alphabet.pitch_up() * pitch
+
+        roll = 0
+        while random.choice([0, 1]):
+            roll += 1
+        while random.choice([0, 1]):
+            roll -= 1
+        if roll < 0:
+            rotation += Alphabet.roll_left() * -roll
+        elif roll > 0:
+            rotation += Alphabet.roll_right() * roll
+
+        return rotation
+
+
+    @classmethod
+    def __random_branch(cls, non_terminals: list[str], depth: int):
+        if depth == 0:
+            return ""
+
+        branch = Alphabet.start_branch()
+
+        while True:
+            # Start with a non-terminal.
+            branch += random.choice(non_terminals)
+    
+            # Optional rotation sequence.
+            rotation = Production.__random_rotation_sequence()
+            
+            # Branch or non-terminal.
+            b = ""
+            variable = ""
+            
+            match random.choice([0, 1]):
+                case 0:
+                    variable = random.choice(non_terminals)
+                case 1:
+                    b += Production.__random_branch(non_terminals, depth - 1)
+            
+            if len(rotation) > 0:
+                branch += rotation
+                branch += variable
+                branch += b
+
+            # Continue with this production?
+            if random.choice([0, 1]):
+                break
+    
+        branch += Alphabet.end_branch()
+        return branch
 
 
     """
@@ -136,7 +132,8 @@ class Production:
     def random_production(cls, 
                           predecessor: str,
                           non_terminals: list[str],
-                          probability: float = 1.0):
+                          probability: float = 1.0,
+                          branch_depth: int = 2):
 
         successor = ""
         while True:
@@ -144,7 +141,7 @@ class Production:
             successor += random.choice(non_terminals)
         
             # Optional rotation sequence.
-            rotation = _random_rotation_sequence()
+            rotation = Production.__random_rotation_sequence()
             
             # Branch or non-terminal.
             branch = ""
@@ -154,7 +151,7 @@ class Production:
                 case 0:
                     variable = random.choice(non_terminals)
                 case 1:
-                    branch += _random_branch(non_terminals, depth=1)
+                    branch += Production.__random_branch(non_terminals, branch_depth)
             
             if len(rotation) > 0:
                 successor += rotation
