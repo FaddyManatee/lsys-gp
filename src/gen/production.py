@@ -36,6 +36,20 @@ class Production:
 
 
     @classmethod
+    def leaf_production(cls, predecessor: str, probability: float = 1.0):
+        """Creates a "leaf branch" production rule with a given predecessor."""
+        successor = __organ_branch(Alphabet.LEAF)
+        cls(predecessor, successor, probability)
+
+
+    @classmethod
+    def flower_production(cls, predecessor: str, probability: float = 1.0):
+        """Creates a "flower branch" production rule with a given predecessor."""
+        successor = __organ_branch(Alphabet.FLOWER)
+        cls(predecessor, successor, probability)
+
+
+    @classmethod
     def __random_rotation_sequence(cls):
         rotation = ""
     
@@ -45,9 +59,9 @@ class Production:
         while random.choice([0, 1]):
             yaw -= 1
         if yaw < 0:
-            rotation += Alphabet.yaw_left() * -yaw
+            rotation += Alphabet.YAW_LEFT * -yaw
         elif yaw > 0:
-            rotation += Alphabet.yaw_right() * yaw
+            rotation += Alphabet.YAW_RIGHT * yaw
     
         pitch = 0
         while random.choice([0, 1]):
@@ -55,9 +69,9 @@ class Production:
         while random.choice([0, 1]):
             pitch -= 1
         if pitch < 0:
-            rotation += Alphabet.pitch_down() * -pitch
+            rotation += Alphabet.PITCH_DOWN * -pitch
         elif pitch > 0:
-            rotation += Alphabet.pitch_up() * pitch
+            rotation += Alphabet.PITCH_UP * pitch
 
         roll = 0
         while random.choice([0, 1]):
@@ -65,11 +79,37 @@ class Production:
         while random.choice([0, 1]):
             roll -= 1
         if roll < 0:
-            rotation += Alphabet.roll_left() * -roll
+            rotation += Alphabet.ROLL_LEFT * -roll
         elif roll > 0:
-            rotation += Alphabet.roll_right() * roll
+            rotation += Alphabet.ROLL_RIGHT * roll
 
         return rotation
+
+
+    @staticmethod
+    def __random_sequence(non_terminals: list[str], depth: int):
+        successor_part = ""
+
+        # Start with a non-terminal.
+        successor_part += random.choice(non_terminals)
+
+        # Optional rotation sequence.
+        rotation = Production.__random_rotation_sequence()
+        if len(rotation) > 0:
+            successor_part += rotation
+
+        # Branch or non-terminal.
+        b = ""
+        v = ""
+        match random.choice([0, 1]):
+            case 0:
+                v = random.choice(non_terminals)
+            case 1:
+                b += Production.__random_branch(non_terminals, depth)
+
+        # Add the non-terminal and branch if applicable
+        successor_part += v + b
+        return successor_part
 
 
     @classmethod
@@ -77,87 +117,42 @@ class Production:
         if depth == 0:
             return ""
 
-        branch = Alphabet.start_branch()
+        branch = Alphabet.START_BRANCH
+
+        # Angle: decrease, increase, or keep the same?
+        match random.choice([0, 1, 2]):
+            case 1:
+                branch += Alphabet.DECREASE_ANGLE
+            case 2:
+                branch += Alphabet.INCREASE_ANGLE
+
+        # Length: decrease, increase, or keep the same?
+        match random.choice([0, 1, 2]):
+            case 1:
+                branch += Alphabet.DECREASE_LENGTH
+            case 2:
+                branch += Alphabet.INCREASE_LENGTH
 
         while True:
-            # Start with a non-terminal.
-            branch += random.choice(non_terminals)
-    
-            # Optional rotation sequence.
-            rotation = Production.__random_rotation_sequence()
+            branch += Production.__random_sequence(non_terminals, depth - 1)
             
-            # Branch or non-terminal.
-            b = ""
-            variable = ""
-            
-            match random.choice([0, 1]):
-                case 0:
-                    variable = random.choice(non_terminals)
-                case 1:
-                    b += Production.__random_branch(non_terminals, depth - 1)
-            
-            if len(rotation) > 0:
-                branch += rotation
-                branch += variable
-                branch += b
-
             # Continue with this production?
             if random.choice([0, 1]):
                 break
     
-        branch += Alphabet.end_branch()
+        branch += Alphabet.END_BRANCH
         return branch
 
 
-    """
-    Create a leaf production rule.
-    """
     @classmethod
-    def leaf_production(cls):
-        cls(Alphabet.leaf_variable(), Alphabet.place_leaf())
-
-    """
-    Create a flower production rule.
-    """
-    @classmethod
-    def flower_production(cls):
-        cls(Alphabet.flower_variable(), Alphabet.place_flower())
-
-
-    """
-    Create a random production rule given a predecessor and list of non-terminals.
-    Based on Barsley Fern.
-    """
-    @classmethod
-    def random_production(cls, 
+    def random_production(cls,
                           predecessor: str,
                           non_terminals: list[str],
                           probability: float = 1.0,
                           branch_depth: int = 2):
-
         successor = ""
         while True:
-            # Start with a non-terminal.
-            successor += random.choice(non_terminals)
-        
-            # Optional rotation sequence.
-            rotation = Production.__random_rotation_sequence()
-            
-            # Branch or non-terminal.
-            branch = ""
-            variable = ""
-            
-            match random.choice([0, 1]):
-                case 0:
-                    variable = random.choice(non_terminals)
-                case 1:
-                    branch += Production.__random_branch(non_terminals, branch_depth)
-            
-            if len(rotation) > 0:
-                successor += rotation
-                successor += variable
-                successor += branch
-
+            successor += Production.__random_sequence(non_terminals, branch_depth)
             # Continue with this production?
             if random.choice([0, 1]):
                 break

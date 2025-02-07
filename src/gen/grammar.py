@@ -18,48 +18,32 @@ L_System (Abstract Class)
 Encapsulates the mathematical definition of an L-system and
 other properties (i.e. branch angles and length).
 
-G = (V, w, P)
-
-Grammar Specific Fields:
-- axiom (w):
-- productions (P):
-- terminals:
-- non-terminals:
-
-
 Property Fields:
-- depth:  The number of iterations. In each iteration, as many production
-          rules as possible are applied simultaneously.
-- angle:  The angle at which the turtle will traverse in 3D space.
-- length: Initial branch length.
-- scale:  A factor between 0 and 1 which controls by how much branch length
-          decreases as the turtle draws deeper branches.
+- iterations: The number of iterations. In each iteration, as many production
+              rules as possible are applied simultaneously.
+- angle:      The angle at which the turtle will traverse in 3D space, with 
+              associated increment.
+- length:     Initial branch length and associated scaling factor.
 """
 class L_System(ABC):
     def __init__(self,
-                 depth:         int,
-                 angle:         float,
-                 length:        float,
-                 scale:         float,
-                 axiom:         str,
+                 iterations:    int,
+                 angle:         tuple[float, float],
+                 length:        tuple[float, float],
                  terminals:     list[str],
-                 non_terminals: list[str]) -> None:
+                 non_terminals: list[str],
+                 axiom:         str) -> None:
    
         # Grammar specific fields.
-        self._axiom = axiom
         self._terminals = terminals
         self._non_terminals = non_terminals
+        self._axiom = axiom
         self._productions = []
-
-        # For the investigation, all L-systems must have the following two rules:
-        self._productions.append(Production.leaf_production())
-        self._productions.append(Production.flower_production())
  
         # Other properties.
-        self._depth = depth
+        self._iterations = iterations 
         self._angle = angle
         self._length = length
-        self._scale = scale
 
 
     @abstractmethod
@@ -74,8 +58,10 @@ class L_System(ABC):
 
     def save_to_file(self, path: str) -> None:
         with open(path, "w") as file:
-            file.write(f"n={self._depth},d={self._angle},l={self._length},s={self._scale}\n")
-            file.write(f"{self._axiom}\n")
+            file.write(f"@i={self._iterations}\n")
+            file.write(f"@a={self._angle[0]},{self._angle[1]}\n")
+            file.write(f"@l={self._length[0]},{self._length[1]}\n")
+            file.write(f"@s={self._axiom}\n\n")
             
             for p in self._productions:
                 file.write(f"{str(p)}\n")
@@ -87,21 +73,19 @@ Represents an L-system that is deterministic and context-free.
 """
 class D0L_System(L_System):
     def __init__(self,
-                 depth:         int,
-                 angle:         float,
-                 length:        float,
-                 scale:         float,
-                 axiom:         str,
+                 iterations:    int,
+                 angle:         tuple[float, float],
+                 length:        tuple[float, float],
                  terminals:     list[str],
-                 non_terminals: list[str]) -> None:
+                 non_terminals: list[str],
+                 axiom:         str) -> None:
 
-        super().__init__(depth,
+        super().__init__(iterations,
                          angle,
                          length,
-                         scale,
-                         axiom,
                          terminals,
-                         non_terminals)
+                         non_terminals,
+                         axiom)
 
 
     """
@@ -138,21 +122,19 @@ Represents a stochastic L-system (one that is non-deterministic and context-free
 """
 class S0L_System(L_System):
     def __init__(self,
-                 depth:         int,
-                 angle:         float,
-                 length:        float,
-                 scale:         float,
-                 axiom:         str,
+                 iterations:    int,
+                 angle:         tuple[float, float],
+                 length:        tuple[float, float],
                  terminals:     list[str],
-                 non_terminals: list[str]) -> None:
+                 non_terminals: list[str],
+                 axiom:         str) -> None:
 
-        super().__init__(depth,
+        super().__init__(iterations,
                          angle,
                          length,
-                         scale,
-                         axiom,
                          terminals,
-                         non_terminals)
+                         non_terminals,
+                         axiom)
 
 
     """
