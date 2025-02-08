@@ -33,7 +33,7 @@ class Production:
 
         successor = ""
         while True:
-            successor += Production.__random_sequence(non_terminals, branch_depth, False)
+            successor += Production.__random_sequence(non_terminals, branch_depth)
             
             # Continue with this production?
             if random.choice([0, 1]):
@@ -83,15 +83,9 @@ class Production:
 
 
     @staticmethod
-    def __random_sequence(non_terminals:   list[str], 
-                          depth:           int,
-                          prefixed:        bool) -> str:
+    def __random_sequence(non_terminals: list[str], depth: int) -> str:
         
         successor_part = ""
-        
-        # Start with a random rotation sequence?
-        if random.choice([0, 1]) or prefixed:
-            successor_part += Production.__random_rotation_sequence()
 
         # Start with a non-terminal.
         successor_part += random.choice(non_terminals)
@@ -131,11 +125,15 @@ class Production:
                 branch += Alphabet.INCREASE_LENGTH
 
         while True:
-            branch += Production.__random_sequence(non_terminals, depth - 1, True)
+            branch += Production.__random_sequence(non_terminals, depth - 1)
             
             # Continue with this branch?
             if random.choice([0, 1]):
                 break
+
+            # Face vertical again?
+            if random.choice([0, 1]):
+                branch += Alphabet.FACE_VERTICAL
     
         branch += Alphabet.END_BRANCH
         return branch
