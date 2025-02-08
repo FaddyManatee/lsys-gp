@@ -26,12 +26,21 @@ Fields:
 """
 class Production:
     def __init__(self,
-                 predecessor: str,
-                 successor:   str,
-                 probability: float = 1.0) -> None:
+                 predecessor:   str,
+                 non_terminals: list[str],
+                 probability:   float = 1.0,
+                 branch_depth:  int = 2) -> None:
+
+        successor = ""
+        while True:
+            successor += Production.__random_sequence(non_terminals, branch_depth, False)
+            
+            # Continue with this production?
+            if random.choice([0, 1]):
+                break
 
         self._predecessor = predecessor
-        self._successor   = successor
+        self._successor = successor
         self._probability = probability
 
 
@@ -99,8 +108,8 @@ class Production:
         return successor_part
 
 
-    @classmethod
-    def __random_branch(cls, non_terminals: list[str], depth: int) -> str:
+    @staticmethod
+    def __random_branch(non_terminals: list[str], depth: int) -> str:
         if depth == 0:
             return ""
 
@@ -132,29 +141,11 @@ class Production:
         return branch
 
 
-    @classmethod
-    def random_production(cls,
-                          predecessor:   str,
-                          non_terminals: list[str],
-                          branch_depth:  int = 2,
-                          probability:   float = 1.0):
-
-        successor = ""
-        while True:
-            successor += Production.__random_sequence(non_terminals, branch_depth, False)
-            
-            # Continue with this production?
-            if random.choice([0, 1]):
-                break
-
-        return cls(predecessor, successor, probability)
-
-
     def __str__(self):
         if self._probability == 1.0:
-            return f"{self._predecessor}=>{self._successor}"
+            return f"{self._predecessor}==>{self._successor}"
         
-        return f"{self._predecessor}={self._probability}>{self._successor}"
+        return f"{self._predecessor}=({self._probability})=>{self._successor}"
 
 
     def get_predecessor(self) -> str:
