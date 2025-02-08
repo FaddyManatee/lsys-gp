@@ -19,48 +19,49 @@ Encapsulates the mathematical definition of an L-system and
 other properties (i.e. branch angles and length).
 
 Property Fields:
-- iterations:  The number of iterations. In each iteration, as many production
-               rules as possible are to be applied simultaneously.
-- n_rules:     The number of production rules the grammar has.
-- angle:       The angle at which the turtle will traverse in 3D space, with 
-               associated increment.
-- length:      Initial branch length and associated scaling factor.
+- iterations:   The number of iterations. In each iteration, as many production
+                rules as possible are to be applied simultaneously.
+- n_rules:      The number of production rules the grammar has.
+- branch_depth: How deep branches from the main branch can branch out.
+- angle:        The angle at which the turtle will traverse in 3D space, with 
+                associated increment.
+- length:       Initial branch length and associated scaling factor.
 """
 class L_System(ABC):
     def __init__(self,
                  iterations:    int,
                  n_rules:       int,
+                 branch_depth:  int,
                  angle:         tuple[float, float],
                  length:        tuple[float, float]) -> None:
     
         # Properties.
         self._iterations = iterations
-        self._n_rules = n_rules
+        self._non_terminals = [chr(ord("A") + i) for i in range(n_rules)]
+        self._branch_depth = branch_depth
         self._angle = angle
         self._length = length
 
         # Create random axiom.
-        self._axiom = None
+        self._axiom = Production("", self._non_terminals, branch_depth).get_successor()
 
-        # Create random productions.
+        # Subclasses populate the list of productions appropriately.
         self._productions = []
-        self.__create_productions()
+    
+
+    def __str__(self) -> str:
+       return (
+            f"@n={self._iterations}\n"
+            f"@d={self._angle}\n"
+            f"@l={self._length}\n"
+            f"@w={self._axiom}\n\n"
+            f"{"\n".join(map(str, self._productions))}"
+       ) 
 
 
     @abstractmethod
-    def __create_productions(self):
+    def generate_string(self) -> str:
         pass
-
-
-    def save_to_file(self, path: str) -> None:
-        with open(path, "w") as file:
-            file.write(f"@i={self._iterations}\n")
-            file.write(f"@a={self._angle[0]},{self._angle[1]}\n")
-            file.write(f"@l={self._length[0]},{self._length[1]}\n")
-            file.write(f"@w={self._axiom}\n\n")
-            
-            for p in self._productions:
-                file.write(f"{str(p)}\n")
 
 
 """
@@ -71,10 +72,12 @@ class D0L_System(L_System):
     def __init__(self,
                  iterations:    int,
                  n_rules:       int,
+                 branch_depth:  int,
                  angle:         tuple[float, float],
                  length:        tuple[float, float]) -> None:
 
-        super().__init__(iterations, n_rules, angle, length)
+        super().__init__(iterations, n_rules, branch_depth, angle, length)
+        self.__create_productions()
 
 
     """
@@ -85,7 +88,24 @@ class D0L_System(L_System):
     - Predecessors of each production rule are unique.
     """
     def __create_productions(self):
-        pass
+        for i in range(0, len(self._non_terminals)):
+            p = Production(self._non_terminals[i],
+                           self._non_terminals,
+                           self._branch_depth)
+            
+            self._productions.append(p)
+
+
+    def generate_string(self) -> str:
+        # Start with the axiom.
+        string = self._axiom
+
+        # Record position of each non-terminal in the string.
+        # Expand each of these non-terminals.
+        # Replace these non-terminals with their expansion.
+
+        return string
+
 
 """
 S0L_System (Class)
@@ -95,10 +115,14 @@ class S0L_System(L_System):
     def __init__(self,
                  iterations:    int,
                  n_rules:       int,
+                 m_variants:    int,
+                 branch_depth:  int,
                  angle:         tuple[float, float],
                  length:        tuple[float, float]) -> None:
 
-        super().__init__(iterations, n_rules, angle, length)
+        super().__init__(iterations, n_rules, branch_depth, angle, length)
+        self._m_variants = m_variants
+        self.__create_productions()
 
 
     """
@@ -108,4 +132,15 @@ class S0L_System(L_System):
     - Probability for productions with same predecessor must sum to 1.0.
     """
     def __create_productions(self):
-        pass
+       pass 
+
+
+    def generate_string(self) -> str:
+        # Start with the axiom.
+        string = self._axiom
+
+        # Record position of each non-terminal in the string.
+        # Expand each of these non-terminals.
+        # Replace these non-terminals with their expansion.
+
+        return string

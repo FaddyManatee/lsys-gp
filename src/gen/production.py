@@ -28,8 +28,8 @@ class Production:
     def __init__(self,
                  predecessor:   str,
                  non_terminals: list[str],
-                 probability:   float = 1.0,
-                 branch_depth:  int = 2) -> None:
+                 branch_depth:  int,
+                 probability:   float = 1.0) -> None:
 
         successor = ""
         while True:
