@@ -97,15 +97,32 @@ class D0L_System(L_System):
 
 
     def generate_string(self) -> str:
-        # Start with the axiom.
+        # Start with the axiom
         string = self._axiom
-
-        # Record position of each non-terminal in the string.
-        # Expand each of these non-terminals.
-        # Replace these non-terminals with their expansion.
-
+        
+        # Apply the expansion rules for a set number of iterations.
+        for _ in range(self._iterations):
+            new_string = ""
+            
+            # Iterate over each character in the current string.
+            for char in string:
+                # Check if there is a production rule for the current character.
+                applied = False
+                for p in self._productions:
+                    if char == p.get_predecessor():
+                        # If the current char matches the predecessor, apply the rule.
+                        new_string += p.get_successor()
+                        applied = True
+                        break
+                
+                # If no production rule was applied, keep the character as is.
+                if not applied:
+                    new_string += char
+            
+            # After one iteration, update the string to the expanded one.
+            string = new_string
+        
         return string
-
 
 """
 S0L_System (Class)
