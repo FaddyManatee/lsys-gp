@@ -35,39 +35,40 @@ class Production:
         self._probability = probability
 
 
-    @classmethod
-    def __random_rotation_sequence(cls):
+    @staticmethod
+    def __random_rotation_sequence():
         rotation = ""
+   
+        while len(rotation) == 0:
+            yaw = 0
+            while random.choice([0, 1]):
+                yaw += 1
+            while random.choice([0, 1]):
+                yaw -= 1
+            if yaw < 0:
+                rotation += Alphabet.YAW_LEFT * -yaw
+            elif yaw > 0:
+                rotation += Alphabet.YAW_RIGHT * yaw
     
-        yaw = 0
-        while random.choice([0, 1]):
-            yaw += 1
-        while random.choice([0, 1]):
-            yaw -= 1
-        if yaw < 0:
-            rotation += Alphabet.YAW_LEFT * -yaw
-        elif yaw > 0:
-            rotation += Alphabet.YAW_RIGHT * yaw
-    
-        pitch = 0
-        while random.choice([0, 1]):
-            pitch += 1
-        while random.choice([0, 1]):
-            pitch -= 1
-        if pitch < 0:
-            rotation += Alphabet.PITCH_DOWN * -pitch
-        elif pitch > 0:
-            rotation += Alphabet.PITCH_UP * pitch
+            pitch = 0
+            while random.choice([0, 1]):
+                pitch += 1
+            while random.choice([0, 1]):
+                pitch -= 1
+            if pitch < 0:
+                rotation += Alphabet.PITCH_DOWN * -pitch
+            elif pitch > 0:
+                rotation += Alphabet.PITCH_UP * pitch
 
-        roll = 0
-        while random.choice([0, 1]):
-            roll += 1
-        while random.choice([0, 1]):
-            roll -= 1
-        if roll < 0:
-            rotation += Alphabet.ROLL_LEFT * -roll
-        elif roll > 0:
-            rotation += Alphabet.ROLL_RIGHT * roll
+            roll = 0
+            while random.choice([0, 1]):
+                roll += 1
+            while random.choice([0, 1]):
+                roll -= 1
+            if roll < 0:
+                rotation += Alphabet.ROLL_LEFT * -roll
+            elif roll > 0:
+                rotation += Alphabet.ROLL_RIGHT * roll
 
         return rotation
 
