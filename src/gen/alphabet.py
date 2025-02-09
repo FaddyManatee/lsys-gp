@@ -25,11 +25,11 @@ class Alphabet:
     PITCH_DOWN      = "&"
     ROLL_LEFT       = "\\"
     ROLL_RIGHT      = "/"
-    FACE_VERTICAL   = "$"
     DECREASE_LENGTH = "<"  # Divide line length by line length scaling factor.
     INCREASE_LENGTH = ">"  # Multiply line length by line length scaling factor.
     DECREASE_ANGLE  = "("  # Decrement turning angle by turning angle decrement.
     INCREASE_ANGLE  = ")"  # Incremenet turning angle by turning angle increment.
+    RESET_ANGLE     = "$"
 
     # BRANCHING.
     START_BRANCH    = "["

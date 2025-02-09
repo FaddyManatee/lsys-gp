@@ -33,6 +33,10 @@ class Production:
 
         successor = ""
         while True:
+            # Start with a random rotation sequence?
+            if random.choice([0, 1]):
+                successor += Production.__random_rotation_sequence()
+
             successor += Production.__random_sequence(non_terminals, branch_depth)
             
             # Continue with this production?
@@ -42,6 +46,65 @@ class Production:
         self._predecessor = predecessor
         self._successor = successor
         self._probability = probability
+
+
+    @staticmethod
+    def __random_sequence(non_terminals: list[str], depth: int) -> str:        
+        successor_part = ""
+
+        # Start with a non-terminal.
+        successor_part += random.choice(non_terminals)
+
+        # Branch or non-terminal.
+        if random.choice([0, 1]):        
+            # Rotate, reset, or neither?
+            match random.choice([0, 1, 2]):
+                case 1:
+                    successor_part += Production.__random_rotation_sequence()
+                case 2:
+                    successor_part += Alphabet.RESET_ANGLE
+            successor_part += random.choice(non_terminals)
+        else:
+            successor_part += Production.__random_branch(non_terminals, depth)
+
+        return successor_part
+
+
+    @staticmethod
+    def __random_branch(non_terminals: list[str], depth: int) -> str:
+        if depth == 0:
+            return ""
+
+        branch = Alphabet.START_BRANCH
+        branch += Production.__random_rotation_sequence()
+
+        # Angle: decrease, increase, or keep the same?
+        match random.choice([0, 1, 2]):
+            case 1:
+                branch += Alphabet.DECREASE_ANGLE
+            case 2:
+                branch += Alphabet.INCREASE_ANGLE
+
+        # Length: decrease, increase, or keep the same?
+        match random.choice([0, 1, 2]):
+            case 1:
+                branch += Alphabet.DECREASE_LENGTH
+            case 2:
+                branch += Alphabet.INCREASE_LENGTH
+
+        while True:
+            branch += Production.__random_sequence(non_terminals, depth - 1)
+            
+            # Continue with this branch?
+            if random.choice([0, 1]):
+                break
+
+            # Reset angle?
+            if random.choice([0, 1]):
+                branch += Alphabet.RESET_ANGLE
+    
+        branch += Alphabet.END_BRANCH
+        return branch
 
 
     @staticmethod
@@ -80,63 +143,6 @@ class Production:
                 rotation += Alphabet.ROLL_RIGHT * roll
 
         return rotation
-
-
-    @staticmethod
-    def __random_sequence(non_terminals: list[str], depth: int) -> str:
-        
-        successor_part = ""
-
-        # Start with a non-terminal.
-        successor_part += random.choice(non_terminals)
-
-        # Branch or non-terminal.
-        match random.choice([0, 1]):
-            case 0:
-                # Rotations written here to avoid dangling rotation sequences.
-                successor_part += Production.__random_rotation_sequence()
-                successor_part += random.choice(non_terminals)
-            case 1:
-                successor_part += Production.__random_branch(non_terminals, depth)
-
-        return successor_part
-
-
-    @staticmethod
-    def __random_branch(non_terminals: list[str], depth: int) -> str:
-        if depth == 0:
-            return ""
-
-        branch = Alphabet.START_BRANCH
-        branch += Production.__random_rotation_sequence()
-
-        # Angle: decrease, increase, or keep the same?
-        match random.choice([0, 1, 2]):
-            case 1:
-                branch += Alphabet.DECREASE_ANGLE
-            case 2:
-                branch += Alphabet.INCREASE_ANGLE
-
-        # Length: decrease, increase, or keep the same?
-        match random.choice([0, 1, 2]):
-            case 1:
-                branch += Alphabet.DECREASE_LENGTH
-            case 2:
-                branch += Alphabet.INCREASE_LENGTH
-
-        while True:
-            branch += Production.__random_sequence(non_terminals, depth - 1)
-            
-            # Continue with this branch?
-            if random.choice([0, 1]):
-                break
-
-            # Face vertical again?
-            if random.choice([0, 1]):
-                branch += Alphabet.FACE_VERTICAL
-    
-        branch += Alphabet.END_BRANCH
-        return branch
 
 
     def __str__(self):
