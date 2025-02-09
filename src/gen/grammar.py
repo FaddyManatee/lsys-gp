@@ -51,10 +51,7 @@ class L_System(ABC):
 
     def __str__(self) -> str:
        return (
-            f"@n={self._iterations}\n"
-            f"@d={self._angle}\n"
-            f"@l={self._length}\n"
-            f"@w={self._axiom}\n\n"
+            f"{self.get_header()}\n"
             f"{"\n".join(map(str, self._productions))}"
        ) 
 
@@ -62,6 +59,15 @@ class L_System(ABC):
     @abstractmethod
     def generate_string(self) -> str:
         pass
+
+
+    def get_header(self) -> str:
+        return (
+            f"@n={self._iterations}\n"
+            f"@d={self._angle}\n"
+            f"@l={self._length}\n"
+            f"@w={self._axiom}\n"
+        )
 
 
 """
