@@ -9,6 +9,8 @@ ID: 201492718
 
 
 from abc import ABC, abstractmethod
+import itertools
+import random
 
 from production import Production
 
@@ -47,13 +49,15 @@ class L_System(ABC):
 
         # Subclasses populate the list of productions appropriately.
         self._productions = []
-    
+
 
     def __str__(self) -> str:
-       return (
+        flattened = list(itertools.chain.from_iterable(self._productions))
+
+        return (
             f"{self.get_header()}\n"
-            f"{"\n".join(map(str, self._productions))}"
-       ) 
+            f"{"\n".join(map(str, flattened))}"
+        )
 
 
     @abstractmethod
@@ -83,7 +87,7 @@ class D0L_System(L_System):
                  length:        tuple[float, float]) -> None:
 
         super().__init__(iterations, n_rules, branch_depth, angle, length)
-        self.__create_productions()
+        self.__create_productions() 
 
 
     """
@@ -103,7 +107,7 @@ class D0L_System(L_System):
 
 
     def generate_string(self) -> str:
-        # Start with the axiom
+        # Start with the axiom.
         string = self._axiom
         
         # Apply the expansion rules for a set number of iterations.
@@ -114,21 +118,22 @@ class D0L_System(L_System):
             for char in string:
                 # Check if there is a production rule for the current character.
                 applied = False
-                for p in self._productions:
-                    if char == p.get_predecessor():
+                for production in self._productions:
+                    if char == production.get_predecessor():
                         # If the current char matches the predecessor, apply the rule.
-                        new_string += p.get_successor()
+                        new_string += production.get_successor()
                         applied = True
                         break
                 
                 # If no production rule was applied, keep the character as is.
                 if not applied:
                     new_string += char
-            
+
             # After one iteration, update the string to the expanded one.
             string = new_string
         
         return string
+
 
 """
 S0L_System (Class)
@@ -144,26 +149,68 @@ class S0L_System(L_System):
                  length:        tuple[float, float]) -> None:
 
         super().__init__(iterations, n_rules, branch_depth, angle, length)
-        self._m_variants = m_variants
+        self._variants = m_variants
         self.__create_productions()
 
 
     """
-    Creates n random production rules with at most m variants for each.
+    Creates n random production rules with m variants for each.
     
     For S0L-systems:
     - Probability for productions with same predecessor must sum to 1.0.
     """
     def __create_productions(self):
-       pass 
+        for i in range(0, len(self._non_terminals)):
+            # Generate m random probabilities.
+            values = [random.random() for _ in range(self._variants)]
+    
+            # Normalise the probabilities so that their sum is 1.
+            total = sum(values)
+            normalised_values = [x / total for x in values]
+
+            variants = []
+            for j in range(self._variants):
+                p = Production(self._non_terminals[i],
+                               self._non_terminals,
+                               self._branch_depth,
+                               normalised_values[j])
+                variants.append(p)
+
+            self._productions.append(variants)
 
 
     def generate_string(self) -> str:
         # Start with the axiom.
         string = self._axiom
+        
+        # Apply the expansion rules for a set number of iterations.
+        for _ in range(self._iterations):
+            new_string = ""
+            
+            # Iterate over each character in the current string.
+            for char in string:
+                # Check if there is a production rule for the current character.
+                applied = False
+                for productions in self._productions:
+                    if char == productions[0].get_predecessor():
+                        # If the current char matches the predecessor, apply the rule.
 
-        # Record position of each non-terminal in the string.
-        # Expand each of these non-terminals.
-        # Replace these non-terminals with their expansion.
+                        # Extract the probability values.
+                        weights = [p.get_probability() for p in productions]
 
+                        # Randomly select based on the probabilities.
+                        selected = random.choices(productions, weights=weights, k=1)[0]
+
+                        new_string += selected.get_successor()
+                        applied = True
+                        break
+ 
+                # If no production rule was applied, keep the character as is.
+                if not applied:
+                    new_string += char
+
+            # After one iteration, update the string to the expanded one.
+            string = new_string
+        
         return string
+

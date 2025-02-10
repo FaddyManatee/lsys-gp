@@ -4,12 +4,15 @@ import grammar
 
 
 name = "testificate"
-g = grammar.D0L_System(iterations=2,
+g = grammar.S0L_System(iterations=2,
                        n_rules=3,
+                       m_variants=2,
                        branch_depth=2,
                        angle=(20, 2),
                        length=(4, 2))
 
+print(g.generate_string())
+print()
 print(g.generate_string())
 print()
 print(g)
