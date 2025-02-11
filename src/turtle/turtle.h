@@ -1,5 +1,5 @@
 /*
- * turtle.cpp
+ * turtle.h
  *
  * Date: 10/02/2025 14:58
  * Author: Thomas Morton
@@ -13,22 +13,16 @@
 
 #include "symbols.h"
 
-
 namespace turtle {
   class Turtle {
     public:
-      Turtle(const std::string& instructions,
-             float angle,
-             float angle_d,
-             float length,
-             float length_d
-      );
+      Turtle(const std::string& string, float angle, float angle_d, float length, float length_d);
       ~Turtle();
 
       void draw();
   
     private:
-      std::string instructions;
+      std::string string;
       float angle;
       float angle_d;
       float length;

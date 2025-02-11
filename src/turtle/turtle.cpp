@@ -8,15 +8,16 @@
  */
 #include "turtle.h"
 
-
 namespace turtle { 
-  Turtle::Turtle(const std::string& instructions,
-                 float angle, float angle_d,
-                 float length, float length_d)
-  {
-      this->instructions = instructions;
-      this->angle = angle;
-      this->angle_d = angle_d;
-      this->length_d = length_d;
+  Turtle::Turtle(const std::string& string, float angle, float angle_d, float length, float length_d) {
+    this->string = string;
+    this->angle = angle;
+    this->angle_d = angle_d;
+    this->length = length;
+    this->length_d = length_d;
+  }
+
+  void Turtle::draw() {
+    
   }
 }
