@@ -31,15 +31,15 @@ Property Fields:
 """
 class L_System(ABC):
     def __init__(self,
-                 iterations:    int,
                  n_rules:       int,
+                 iterations:    int,
                  branch_depth:  int,
                  angle:         tuple[float, float],
                  length:        tuple[float, float]) -> None:
     
         # Properties.
-        self._iterations = iterations
         self._non_terminals = [chr(ord("A") + i) for i in range(n_rules)]
+        self._iterations = iterations
         self._branch_depth = branch_depth
         self._angle = angle
         self._length = length
@@ -51,26 +51,23 @@ class L_System(ABC):
         self._productions = []
 
 
-    def __str__(self) -> str:
-        flattened = list(itertools.chain.from_iterable(self._productions))
-
-        return (
-            f"{self.get_header()}\n"
-            f"{"\n".join(map(str, flattened))}"
-        )
-
-
     @abstractmethod
     def generate_string(self) -> str:
         pass
 
 
-    def get_header(self) -> str:
+    def get_header(self, minimal: bool = False) -> str:
+        if minimal:
+            return (
+                f"a={self._angle}\n"
+                f"l={self._length}\n"
+            )
+
         return (
-            f"@n={self._iterations}\n"
-            f"@d={self._angle}\n"
-            f"@l={self._length}\n"
-            f"@w={self._axiom}\n"
+            f"n={self._iterations}\n"
+            f"a={self._angle}\n"
+            f"l={self._length}\n"
+            f"w={self._axiom}\n"
         )
 
 
@@ -80,14 +77,18 @@ Represents an L-system that is deterministic and context-free.
 """
 class D0L_System(L_System):
     def __init__(self,
-                 iterations:    int,
                  n_rules:       int,
+                 iterations:    int,
                  branch_depth:  int,
                  angle:         tuple[float, float],
                  length:        tuple[float, float]) -> None:
 
-        super().__init__(iterations, n_rules, branch_depth, angle, length)
+        super().__init__(n_rules, iterations, branch_depth, angle, length)
         self.__create_productions() 
+
+
+    def __str__(self) -> str:
+        return f"{"\n".join(map(str, self._productions))}"
 
 
     """
@@ -141,16 +142,21 @@ Represents a stochastic L-system (one that is non-deterministic and context-free
 """
 class S0L_System(L_System):
     def __init__(self,
-                 iterations:    int,
                  n_rules:       int,
                  m_variants:    int,
+                 iterations:    int,
                  branch_depth:  int,
                  angle:         tuple[float, float],
                  length:        tuple[float, float]) -> None:
 
-        super().__init__(iterations, n_rules, branch_depth, angle, length)
+        super().__init__(n_rules, iterations, branch_depth, angle, length)
         self._variants = m_variants
         self.__create_productions()
+
+
+    def __str__(self) -> str:
+        flattened = list(itertools.chain.from_iterable(self._productions))
+        return f"{"\n".join(map(str, flattened))}"
 
 
     """
