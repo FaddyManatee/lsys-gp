@@ -1,5 +1,5 @@
 """
-alphabet.py
+symbols.py
 
 Date: 06/02/2025 08:47
 Author: Thomas Morton
@@ -17,7 +17,7 @@ Constants (or terminals) that encode turtle instructions in 3D space.
 Based on: Appendix C - Turtle interpretation of symbols p209 (Book: ABP)
           paulbourke.net/fractals/lsys
 """
-class Alphabet:
+class Symbols:
     # GEOMETRIC.
     YAW_LEFT        = "-"
     YAW_RIGHT       = "+"

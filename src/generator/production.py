@@ -10,7 +10,7 @@ ID: 201492718
 
 import random
 
-from alphabet import Alphabet
+from symbols import Symbols
 
 
 """
@@ -62,7 +62,7 @@ class Production:
                 case 1:
                     successor_part += Production.__random_rotation_sequence()
                 case 2:
-                    successor_part += Alphabet.RESET_ANGLE
+                    successor_part += Symbols.RESET_ANGLE
             successor_part += random.choice(non_terminals)
         else:
             successor_part += Production.__random_branch(non_terminals, depth)
@@ -75,22 +75,22 @@ class Production:
         if depth == 0:
             return ""
 
-        branch = Alphabet.START_BRANCH
+        branch = Symbols.START_BRANCH
         branch += Production.__random_rotation_sequence()
 
         # Angle: decrease, increase, or keep the same?
         match random.choice([0, 1, 2]):
             case 1:
-                branch += Alphabet.DECREASE_ANGLE
+                branch += Symbols.DECREASE_ANGLE
             case 2:
-                branch += Alphabet.INCREASE_ANGLE
+                branch += Symbols.INCREASE_ANGLE
 
         # Length: decrease, increase, or keep the same?
         match random.choice([0, 1, 2]):
             case 1:
-                branch += Alphabet.DECREASE_LENGTH
+                branch += Symbols.DECREASE_LENGTH
             case 2:
-                branch += Alphabet.INCREASE_LENGTH
+                branch += Symbols.INCREASE_LENGTH
 
         while True:
             branch += Production.__random_sequence(non_terminals, depth - 1)
@@ -101,9 +101,9 @@ class Production:
 
             # Reset angle?
             if random.choice([0, 1]):
-                branch += Alphabet.RESET_ANGLE
+                branch += Symbols.RESET_ANGLE
     
-        branch += Alphabet.END_BRANCH
+        branch += Symbols.END_BRANCH
         return branch
 
 
@@ -118,9 +118,9 @@ class Production:
             while random.choice([0, 1]):
                 yaw -= 1
             if yaw < 0:
-                rotation += Alphabet.YAW_LEFT * -yaw
+                rotation += Symbols.YAW_LEFT * -yaw
             elif yaw > 0:
-                rotation += Alphabet.YAW_RIGHT * yaw
+                rotation += Symbols.YAW_RIGHT * yaw
     
             pitch = 0
             while random.choice([0, 1]):
@@ -128,9 +128,9 @@ class Production:
             while random.choice([0, 1]):
                 pitch -= 1
             if pitch < 0:
-                rotation += Alphabet.PITCH_DOWN * -pitch
+                rotation += Symbols.PITCH_DOWN * -pitch
             elif pitch > 0:
-                rotation += Alphabet.PITCH_UP * pitch
+                rotation += Symbols.PITCH_UP * pitch
 
             roll = 0
             while random.choice([0, 1]):
@@ -138,9 +138,9 @@ class Production:
             while random.choice([0, 1]):
                 roll -= 1
             if roll < 0:
-                rotation += Alphabet.ROLL_LEFT * -roll
+                rotation += Symbols.ROLL_LEFT * -roll
             elif roll > 0:
-                rotation += Alphabet.ROLL_RIGHT * roll
+                rotation += Symbols.ROLL_RIGHT * roll
 
         return rotation
 
