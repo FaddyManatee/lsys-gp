@@ -1,5 +1,5 @@
 /*
- * rotation.h
+ * mat33.h
  *
  * Date: 10/02/2025 23:53
  * Author: Thomas Morton
@@ -77,9 +77,9 @@ namespace turtle {
 
       Mat33f m;
       m.m[0][0] =  cos(radians);
-      m.m[0][2] =  sin(radians);
-      m.m[2][0] = -sin(radians);
-      m.m[2][2] =  cos(radians);
+      m.m[0][1] =  sin(radians);
+      m.m[1][0] = -sin(radians);
+      m.m[1][1] =  cos(radians);
       return m;
     }
   };
