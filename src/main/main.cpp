@@ -8,7 +8,7 @@
  */
 #include <iostream>
 #include <ostream>
-#include "file.h"
+#include "../../include/file.h"
 
 int main(int argc, char *argv[]) {
   if (argc != 2) {

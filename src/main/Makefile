@@ -6,7 +6,7 @@ CXXFLAGS = -std=c++17 -Wall
 SRC = main.cpp file.cpp
 OBJ_DIR = ../obj
 OBJ = $(OBJ_DIR)/main.o $(OBJ_DIR)/file.o
-HEADERS = file.h
+HEADERS = ../../include/file.h
 
 # Rule to build object files.
 $(OBJ_DIR)/%.o: %.cpp $(HEADERS)
