@@ -6,33 +6,27 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include <fstream>
 #include <iostream>
-#include <sstream>
+#include <ostream>
+#include "file.h"
 
-#include "parser.h"
-
-
-int main (int argc, char *argv[]) {
-  std::ifstream file(argv[1]);
-
-  if (!file.is_open()) {
-    std::cerr << "Unable to open file: " << argv[1] << std::endl;
-    return 1;
+int main(int argc, char *argv[]) {
+  if (argc != 2) {
+    std::cout << "Usage: " << argv[0] << " <abspath-to-lsystem-strings>" << std::endl;
+    return 0;
   }
 
-  // Read file contents.
-  std::stringstream buffer;
-  std::string contents;
-  buffer << file.rdbuf();
-  contents = buffer.str();
-  file.close();
+  std::string directory_path = argv[1];
+  std::vector<file::File> files = file::read_all_files(directory_path);
 
-  // Parse file contents.
-  parser::Result r = parser::parse(contents);
+  // For each file, seperate the header from the string.
+  for (const auto& file : files) {
+    // Create an abstract L-system tree for each file.
+    // Add the tree representation into the family "tree" (graph).
+    std::cout << file.name << std::endl;
+  }
 
-  // Create a tree representation of the L-system string.
-  // Add the tree representation and string into a family tree/graph data structure.
-  // Send the family tree/graph into the GA.
+  // Initiate the genetic algorithm.
   return 0;
 }
+
