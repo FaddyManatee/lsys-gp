@@ -6,9 +6,11 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
+#include <cstddef>
 #include <iostream>
 #include <sstream>
 #include <fstream>
+#include <string>
 #include <vector>
 #include <filesystem>  // Requires C++17.
 #include "file.h"
@@ -16,11 +18,70 @@
 namespace fs = std::filesystem;
 
 namespace file {
+  void parse_tuple(const std::string& str, float& first, float& second) {
+    size_t start = str.find('(');
+    size_t end   = str.find(')');
+
+    if (start == std::string::npos || end == std::string::npos) {
+      return;
+    }
+    // Extract content between parentheses.
+    std::string tuple = str.substr(start + 1, end - start - 1);
+    size_t comma_pos = tuple.find(',');
+
+    if (comma_pos != std::string::npos) {
+      // Split the string by the comma and convert to floats.
+      first  = std::stof(tuple.substr(0, comma_pos));
+      second = std::stof(tuple.substr(comma_pos + 1));
+    }
+  }
+
+  Result parse_file(const File& file) {
+    std::istringstream stream(file.content);
+    std::string line;
+    Result result;
+
+    // Read the header line with angle.
+    while (std::getline(stream, line)) {
+      if (line.empty()) continue;  // Skip empty lines.
+      
+      size_t pos = line.find("a=");
+      // If pos is not npos=-1 (largest size_t), then a substring was found.
+      if (pos != std::string::npos) {
+        std::string angle_tuple = line.substr(pos + 2);  // Skip a=
+        parse_tuple(angle_tuple, result.angle, result.angle_d);
+        break;
+      }
+    }
+
+    // Read the header line with length.
+    while (std::getline(stream, line)) {
+      if (line.empty()) continue;  // Skip empty lines.
+      
+      size_t pos = line.find("l=");
+      // If pos is not npos=-1 (largest size_t), then a substring was found.
+      if (pos != std::string::npos) {
+        std::string length_tuple = line.substr(pos + 2);  // Skip l=
+        parse_tuple(length_tuple, result.length, result.length_d);
+        break;
+      }
+    }
+
+    // Read the generated L-system string.
+    while (std::getline(stream, line)) {
+      if (!line.empty()) {
+        result.string = line;
+        break;
+      }
+    }
+
+    return result;
+  }
+  
   std::vector<File> read_all_files(const std::string& directory_path) {
     std::vector<File> files;
 
     try {
-      // Iterate through the directory.
       for (const auto& entry : fs::directory_iterator(directory_path)) {
         if (entry.is_regular_file()) {
           std::ifstream file(entry.path());

@@ -26,6 +26,7 @@ namespace file {
     std::string string;
   };
 
+  Result parse_file(const File& file);
   std::vector<File> read_all_files(const std::string& directory_path);
 }
 

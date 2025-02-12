@@ -21,12 +21,18 @@ int main(int argc, char *argv[]) {
 
   // For each file, seperate the header from the string.
   for (const auto& file : files) {
+    file::Result r = file::parse_file(file);
+
+    std::cout << file.name << std::endl;
+    std::cout << "Angle: (" << r.angle << ", " << r.angle_d << ")" << std::endl;
+    std::cout << "Length: (" << r.length << ", " << r.length_d << ")" << std::endl;
+    std::cout << "\n";
+
     // Create an abstract L-system tree for each file.
     // Add the tree representation into the family "tree" (graph).
-    std::cout << file.name << std::endl;
   }
 
-  // Initiate the genetic algorithm.
+  // Initialise the genetic algorithm.
   return 0;
 }
 
