@@ -11,7 +11,7 @@
 
 #include <cmath>
 
-namespace turtle {
+namespace math {
   struct Vec3f {
     float x;
     float y;
@@ -37,7 +37,7 @@ namespace turtle {
 
     // '/' operator overloading for Vec3f scalar division.
     Vec3f operator/(float scalar) const {
-      if (scalar == 0) { return *this;  // Return original Vec3f vector. }
+      if (scalar == 0) { return *this; } // Return original Vec3f vector.
       return Vec3f(x / scalar, y / scalar, z / scalar);
     }
 
@@ -62,11 +62,12 @@ namespace turtle {
       );
     }
 
-    const Vec3f ZERO(0.0f, 0.0f, 0.0f);    // Zero vector.
-    const Vec3f UNIT_X(1.0f, 0.0f, 0.0f);  // Unit vector (x-axis).
-    const Vec3f UNIT_Y(0.0f, 1.0f, 0.0f);  // Unit vector (y-axis).
-    const Vec3f UNIT_Z(0.0f, 0.0f, 1.0f);  // Unit vector (z-axis).
+    static Vec3f zero()   { return Vec3f(0.0f, 0.0f, 0.0f); }
+    static Vec3f unit_x() { return Vec3f(1.0f, 0.0f, 0.0f); }
+    static Vec3f unit_y() { return Vec3f(0.0f, 1.0f, 0.0f); }
+    static Vec3f unit_z() { return Vec3f(0.0f, 0.0f, 1.0f); }
   };
 }
 
 #endif  // VEC3_H
+

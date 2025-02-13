@@ -13,7 +13,7 @@
 #include <vector>
 
 namespace file {
- struct File {
+  struct File {
     std::string name;
     std::string content;
   };

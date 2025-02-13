@@ -12,7 +12,7 @@
 #include <cmath>
 #include "vec3.h"
 
-namespace turtle {
+namespace math {
   struct Mat33f {
     float m[3][3];  // 3x3 matrix.
 
@@ -38,7 +38,7 @@ namespace turtle {
      * | 0  cos(a) -sin(a) |
      * | 0  sin(a)  cos(a) |
      */ 
-    static Mat33f rotateX(float angle) {
+    static Mat33f rotate_x(float angle) {
       float radians = angle * M_PI / 180.f;
       
       Mat33f m;
@@ -55,7 +55,7 @@ namespace turtle {
      * |    0     1    0    | 
      * | -sin(a)  0  cos(a) |
      */ 
-    static Mat33f rotateY(float angle) {
+    static Mat33f rotate_y(float angle) {
       float radians = angle * M_PI / 180.f;
 
       Mat33f m;
@@ -72,7 +72,7 @@ namespace turtle {
      * | -sin(a)   cos(a)  0 |
      * |    0        0     1 |
      */ 
-    static Mat33f rotateZ(float angle) {
+    static Mat33f rotate_z(float angle) {
       float radians = angle * M_PI / 180.f;
 
       Mat33f m;

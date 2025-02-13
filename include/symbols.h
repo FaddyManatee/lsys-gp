@@ -9,7 +9,7 @@
 #ifndef SYMBOLS_H
 #define SYMBOLS_H
 
-namespace turtle {
+namespace symbol {
   enum Symbol {
     // GEOMETRIC.
     YAW_LEFT        = '+',
@@ -36,6 +36,4 @@ namespace turtle {
 }
 
 #endif  // SYMBOLS_H
-
-
 
