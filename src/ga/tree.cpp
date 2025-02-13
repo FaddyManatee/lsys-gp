@@ -51,11 +51,8 @@ namespace ga {
     for (int i = 0; i < string.length(); ++i) {
       char symbol = string[i];
 
-      // Check if the symbol is an unexpanded non-terminal (A-Z).
-      if (symbol >= 'A' && symbol <= 'Z') { symbol = 'F'; }
-
       switch (symbol) {
-        case 'F': {
+        case symbol::MOVE_FORWARD: {
           Node *next = new Node();
           current->children.push_back(next);
           current->child_vectors.push_back(vector);

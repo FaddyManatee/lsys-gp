@@ -14,6 +14,7 @@
 #include <vector>
 #include <filesystem>  // Requires C++17.
 #include "../../include/file.h"
+#include "../../include/symbols.h"
 
 namespace fs = std::filesystem;
 
@@ -70,6 +71,12 @@ namespace file {
     // Read the generated L-system string.
     while (std::getline(stream, line)) {
       if (!line.empty()) {
+        // Replace expansion variables with a single draw command 'F'.
+        for (char &ch : line) {
+          if (ch >= 'A' && ch <= 'Z') {
+            ch = symbol::MOVE_FORWARD;
+          }
+        }
         result.string = line;
         break;
       }

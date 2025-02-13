@@ -12,6 +12,7 @@
 namespace symbol {
   enum Symbol {
     // GEOMETRIC.
+    MOVE_FORWARD    = 'F',
     YAW_LEFT        = '+',
     YAW_RIGHT       = '-',
     PITCH_UP        = '^',
