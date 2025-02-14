@@ -20,6 +20,7 @@ namespace ga {
 
       int node_count();
       int branch_count();
+      int strahler_number();
     
     private:
       Node *root;
@@ -32,6 +33,7 @@ namespace ga {
       std::string string;
 
       void build_tree();
+      void compute_strahler(Node *n);
       void delete_nodes(Node *n);
       void apply_rotation(math::Vec3f& v, float angle, char symbol);
   };

@@ -31,7 +31,8 @@ int main(int argc, char *argv[]) {
 
     ga::Tree t(r.string, 20.f, 5.f, 5.f, 0.5f);
     std::cout << "Nodes: " << t.node_count() << std::endl;
-    std::cout << "Branches: " << t.branch_count() << std::endl << std::endl; 
+    std::cout << "Branches: " << t.branch_count() << std::endl;
+    std::cout << "Strahler: " << t.strahler_number() << std::endl << std::endl;
     // Add the tree representation into the family "tree" (graph).
   }
 

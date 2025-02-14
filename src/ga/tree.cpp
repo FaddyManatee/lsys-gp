@@ -6,6 +6,7 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
+#include <algorithm>
 #include <cstddef>
 #include <stack>
 #include <tuple>
@@ -20,6 +21,51 @@ namespace ga {
     int strahler;
     int branch_id;
   };
+
+  /*
+   * Strahler number / Horton-Strahler number
+   * 
+   * 1) If the node is a leaf, its Strahler number is 1.
+   * 
+   * 2) If the node has one child with Strahler number i, and all other children
+   *    have Strahler numbers less than i, then the Strahler number of the node
+   *    is i again.
+   *
+   * 3) If the node has two or more children with Strahler number i, and no
+   *    children with greater number, then the Strahler number of the node
+   *    is i+1.
+   *
+   *  4) The Strahler number of a tree is the number of its root node.
+   */ 
+  void Tree::compute_strahler(Node *n) {
+    // Base case: if the node is a leaf, its Strahler number is 1.
+    if (n->children.empty()) {
+        n->strahler = 1;
+        return;
+    }
+
+    // Vector to hold the Strahler numbers of the children.
+    std::vector<int> child_numbers;
+
+    // Recursively compute Strahler numbers for each child.
+    for (auto child : n->children) {
+        compute_strahler(child);
+        child_numbers.push_back(child->strahler);
+    }
+
+    // Find the maximum Strahler number of the children.
+    int max_strahler = *std::max_element(child_numbers.begin(), child_numbers.end());
+
+    // Count how many children have the maximum Strahler number.
+    int count_max = std::count(child_numbers.begin(), child_numbers.end(), max_strahler);
+
+    if (count_max >= 2) {
+      n->strahler = max_strahler + 1;
+    } 
+    else {
+      n->strahler = max_strahler;
+    }
+}
 
   void Tree::apply_rotation(math::Vec3f& v, float angle, char symbol) {
     switch (symbol) {
@@ -119,11 +165,12 @@ namespace ga {
     base_length = length;
     base_length_d = length_d;
 
-    root = new Node();
+    root = new Node(); 
     n_nodes = 0;
     n_branches = 0;
 
-    build_tree(); 
+    build_tree();
+    compute_strahler(root);
   }
 
   int Tree::node_count() {
@@ -132,6 +179,10 @@ namespace ga {
 
   int Tree::branch_count() {
     return n_branches;
+  }
+
+  int Tree::strahler_number() {
+    return root->strahler;
   }
 
   Tree::~Tree() {
