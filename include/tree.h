@@ -17,9 +17,14 @@ namespace ga {
     public:
       Tree(const std::string& str, float angle, float angle_d, float length, float length_d);
       ~Tree();
+
+      int node_count();
+      int branch_count();
     
     private:
       Node *root;
+      int n_nodes;
+      int n_branches;
       float base_angle;
       float base_angle_d;
       float base_length;
@@ -28,7 +33,7 @@ namespace ga {
 
       void build_tree();
       void delete_nodes(Node *n);
-      math::Vec3f apply_rotation(math::Vec3f v, float angle, char symbol);
+      void apply_rotation(math::Vec3f& v, float angle, char symbol);
   };
 }
 

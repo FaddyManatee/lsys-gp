@@ -2,19 +2,20 @@
 
 # Compiler and flags.
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall
+CXXFLAGS = -std=c++17 -Wall -g
 
 # Directories.
 OBJ_DIR =  obj
 BIN_DIR =  bin
 MAIN_DIR = src/main
+GA_DIR = src/ga
 
 # Output executable name.
 EXE = $(BIN_DIR)/lsys-ga
 
 # Source files.
-SRC = $(MAIN_DIR)/main.cpp $(MAIN_DIR)/file.cpp
-OBJ = $(OBJ_DIR)/main.o $(OBJ_DIR)/file.o
+SRC = $(MAIN_DIR)/main.cpp $(MAIN_DIR)/file.cpp $(GA_DIR)/tree.cpp
+OBJ = $(OBJ_DIR)/main.o $(OBJ_DIR)/file.o $(OBJ_DIR)/tree.o
 
 # Default target.
 all: $(EXE)
@@ -25,6 +26,9 @@ $(EXE): $(OBJ)
 
 # Rule to build object files.
 $(OBJ_DIR)/%.o: $(MAIN_DIR)/%.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/%.o: $(GA_DIR)/%.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 # Create necessary directories.
