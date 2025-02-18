@@ -19,10 +19,8 @@ namespace symbol {
     PITCH_DOWN      = '&',
     ROLL_LEFT       = '\\',
     ROLL_RIGHT      = '/',
-    DECREASE_LENGTH = '<',
-    INCREASE_LENGTH = '>',
-    DECREASE_ANGLE  = '(',
-    INCREASE_ANGLE  = ')',
+    DECREASE_ANGLE  = '<',
+    INCREASE_ANGLE  = '>',
     RESET_ANGLE     = '$',
 
     // BRANCHING.

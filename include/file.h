@@ -19,10 +19,9 @@ namespace file {
   };
 
   struct Result {
+    float length;
     float angle;
     float angle_d;
-    float length;
-    float length_d;
     std::string string;
   };
 
@@ -31,3 +30,4 @@ namespace file {
 }
 
 #endif  // FILE_H
+

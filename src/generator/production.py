@@ -85,13 +85,6 @@ class Production:
             case 2:
                 branch += Symbols.INCREASE_ANGLE
 
-        # Length: decrease, increase, or keep the same?
-        match random.choice([0, 1, 2]):
-            case 1:
-                branch += Symbols.DECREASE_LENGTH
-            case 2:
-                branch += Symbols.INCREASE_LENGTH
-
         while True:
             branch += Production.__random_sequence(non_terminals, depth - 1)
             

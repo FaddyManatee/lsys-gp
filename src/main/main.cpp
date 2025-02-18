@@ -25,14 +25,14 @@ int main(int argc, char *argv[]) {
     file::Result r = file::parse_file(file);
 
     std::cout << file.name << std::endl;
+    std::cout << "Length: " << r.length << std::endl;
     std::cout << "Angle: (" << r.angle << ", " << r.angle_d << ")" << std::endl;
-    std::cout << "Length: (" << r.length << ", " << r.length_d << ")" << std::endl;
     std::cout << r.string << std::endl;
 
-    ga::Tree t(r.string, 20.f, 5.f, 5.f, 0.5f);
-    std::cout << "Nodes: " << t.node_count() << std::endl;
-    std::cout << "Branches: " << t.branch_count() << std::endl;
-    std::cout << "Strahler: " << t.strahler_number() << std::endl << std::endl;
+    ga::Tree tree(r.string, 5.f, 20.f, 0.5f);
+    std::cout << "Nodes: " << tree.node_count() << std::endl;
+    std::cout << "Branches: " << tree.branch_count() << std::endl;
+    std::cout << "Strahler: " << tree.strahler_number() << std::endl << std::endl;
     // Add the tree representation into the family "tree" (graph).
   }
 

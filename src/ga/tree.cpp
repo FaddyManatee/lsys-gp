@@ -7,7 +7,7 @@
  * ID: 201492718
  */
 #include <algorithm>
-#include <cstddef>
+#include <iostream>
 #include <stack>
 #include <tuple>
 #include "../../include/tree.h"
@@ -17,10 +17,23 @@
 namespace ga {
   struct Node {
     std::vector<Node*> children;
-    std::vector<math::Vec3f> child_vectors;
-    int strahler;
+    std::vector<math::Vec3f> vectors;
+    std::vector<std::string> segment;
     int branch_id;
+    int strahler;
   };
+
+  void DEBUG_print_tree_vectors(Node *n) {
+    std::cout << n->branch_id << "/" << n->strahler << ": {";
+    for (auto v : n->vectors) {
+      std::cout << "(" << v.x << ", " << v.y << ", " << v.z << "), ";
+    }
+    std::cout << "}" << std::endl;
+
+    for (auto child : n->children) {
+      DEBUG_print_tree_vectors(child);
+    }
+  }
 
   /*
    * Strahler number / Horton-Strahler number
@@ -38,7 +51,6 @@ namespace ga {
    *  4) The Strahler number of a tree is the number of its root node.
    */ 
   void Tree::compute_strahler(Node *n) {
-    // Base case: if the node is a leaf, its Strahler number is 1.
     if (n->children.empty()) {
         n->strahler = 1;
         return;
@@ -59,83 +71,100 @@ namespace ga {
     // Count how many children have the maximum Strahler number.
     int count_max = std::count(child_numbers.begin(), child_numbers.end(), max_strahler);
 
-    if (count_max >= 2) {
-      n->strahler = max_strahler + 1;
-    } 
-    else {
-      n->strahler = max_strahler;
-    }
-}
-
-  void Tree::apply_rotation(math::Vec3f& v, float angle, char symbol) {
-    switch (symbol) {
-      case symbol::YAW_LEFT:
-        v = math::Mat33f::rotate_x(-angle) * v;
-      case symbol::YAW_RIGHT:
-        v = math::Mat33f::rotate_x(angle)  * v;
-      case symbol::PITCH_DOWN:
-        v = math::Mat33f::rotate_y(-angle) * v;
-      case symbol::PITCH_UP:
-        v = math::Mat33f::rotate_y(angle)  * v;
-      case symbol::ROLL_LEFT:
-        v = math::Mat33f::rotate_z(-angle) * v;
-      case symbol::ROLL_RIGHT:
-        v = math::Mat33f::rotate_z(angle)  * v;
-    }
+    if (count_max >= 2) { n->strahler = max_strahler + 1; } 
+    else { n->strahler = max_strahler; }
   }
 
-  void Tree::build_tree() {
-    // Avoid recursive tree building by using a stack.
-    std::stack<std::tuple<Node*, math::Vec3f, float, float, int>> stack;
-    std::vector<Node*> nodes;
-
-    // Initially, the turtle faces upwards.
-    math::Vec3f vector = math::Vec3f::unit_z() * base_length;
-    float angle = base_angle;
-    float length = base_length;
-    int branch = 0;
-
-    Node *current = root;
-
-    for (size_t i = 0; i < string.length(); ++i) {
-      char symbol = string[i];
-
-      switch (symbol) {
+  math::Vec3f Tree::apply_rotations(const std::string sequence, math::Vec3f vector, float& angle) {
+    for (char c : sequence) {
+      switch (c) {
         case symbol::RESET_ANGLE:
-          angle = base_angle;
+          angle = this->base_angle;
+          break;
+        
+        case symbol::DECREASE_ANGLE:
+          angle -= this->base_angle_d;
           break;
 
         case symbol::INCREASE_ANGLE:
-          angle += base_angle_d;
+          angle += this->base_angle_d;
           break;
 
-        case symbol::DECREASE_ANGLE:
-          angle -= base_angle_d;
+        case symbol::YAW_LEFT:
+          vector = math::Mat33f::rotate_x(-angle) * vector;
           break;
 
-        case symbol::INCREASE_LENGTH:
-          length *= base_length_d;
-          vector = vector.normalise() * length;
+        case symbol::YAW_RIGHT:
+          vector = math::Mat33f::rotate_x(angle)  * vector;
+          break;
+        case symbol::PITCH_DOWN:
+          vector = math::Mat33f::rotate_y(-angle) * vector;
           break;
 
-        case symbol::DECREASE_LENGTH:
-          length /= base_length_d;
-          vector = vector.normalise() * length;
+        case symbol::PITCH_UP:
+          vector = math::Mat33f::rotate_y(angle)  * vector;
           break;
 
+        case symbol::ROLL_LEFT:
+          vector = math::Mat33f::rotate_z(-angle) * vector;
+          break;
+
+        case symbol::ROLL_RIGHT:
+          vector = math::Mat33f::rotate_z(angle)  * vector;
+          break;
+      }
+    }
+    return vector;
+  }
+
+  /*
+   * Compute tree vectors.
+   */
+  void Tree::compute_vectors(Node *n, const math::Vec3f& vector, float angle) {
+    if (n->children.empty()) { return; }
+
+    int i = 0;
+    for (auto child : n->children) {
+      math::Vec3f new_vector = apply_rotations(n->segment.at(i++), vector, angle);
+      new_vector = new_vector * n->strahler * this->base_length;
+      n->vectors.push_back(new_vector);
+      compute_vectors(child, new_vector.normalise(), angle);
+    } 
+  }
+
+  /*
+   * Build an abstract tree representation of an L-system
+   * by using move forward 'F' and branch symbols '[' and ']'.
+   */
+  void Tree::build_tree() {
+    std::stack<std::tuple<Node*, std::string, int>> stack;
+
+    Node *current = this->root;
+    std::string symbols;
+    int branch = 0;
+
+    for (char c : this->string) {
+      switch (c) {
         case symbol::MOVE_FORWARD: {
+          symbols.push_back(c);
+
           Node *next = new Node();
-          current->children.push_back(next);
-          current->child_vectors.push_back(vector);
           current->branch_id = branch;
+          next->branch_id = branch;
+
+          current->children.push_back(next);
+          current->segment.push_back(symbols);
           current = next;
-          n_nodes++;
+          symbols.clear();
+          this->n_nodes++;
           break;
         }
 
         case symbol::START_BRANCH:
           // Save state for when we exit this branch.
-          stack.push(std::make_tuple(current, vector, angle, length, branch++));
+          stack.push(std::make_tuple(current, symbols, branch));
+          symbols.clear();
+          branch++;
           break;
 
         case symbol::END_BRANCH:
@@ -143,57 +172,56 @@ namespace ga {
             // Restore previous state after exiting this branch.
             auto top = stack.top();
             current = std::get<0>(top);
-            vector = std::get<1>(top);
-            angle = std::get<2>(top);
-            length = std::get<3>(top);
-            branch = std::get<4>(top);
+            symbols = std::get<1>(top);
+            branch = std::get<2>(top);
             stack.pop();
-            n_branches++;
+            this->n_branches++;
           }
           break;
 
         default:
-          apply_rotation(vector, angle, symbol);
+          symbols.push_back(c);
       }
     }
   }
 
-  Tree::Tree(const std::string& str, float angle, float angle_d, float length, float length_d) {
-    string = str;
-    base_angle = angle;
-    base_angle_d = angle_d;
-    base_length = length;
-    base_length_d = length_d;
-
-    root = new Node(); 
-    n_nodes = 0;
-    n_branches = 0;
-
-    build_tree();
-    compute_strahler(root);
-  }
-
   int Tree::node_count() {
-    return n_nodes;
+    return this->n_nodes;
   }
 
   int Tree::branch_count() {
-    return n_branches;
+    return this->n_branches;
   }
 
   int Tree::strahler_number() {
-    return root->strahler;
+    return this->root->strahler;
   }
 
-  Tree::~Tree() {
-    delete_nodes(root);
+  Tree::Tree(const std::string& str, float length, float angle, float angle_d) {
+    this->string = str;
+    this->base_angle = angle;
+    this->base_angle_d = angle_d;
+    this->base_length = length;
+
+    this->root = new Node(); 
+    this->n_nodes = 0;
+    this->n_branches = 0;
+
+    build_tree();
+    compute_strahler(this->root);
+    compute_vectors(this->root, math::Vec3f::unit_z(), this->base_angle);
+    DEBUG_print_tree_vectors(this->root);
   }
 
   void Tree::delete_nodes(Node *n) {
-    for (Node *child : n->children) {
+    for (auto child : n->children) {
       delete_nodes(child);
     }
     delete n;
+  }
+
+  Tree::~Tree() {
+    delete_nodes(this->root);
   }
 }
 

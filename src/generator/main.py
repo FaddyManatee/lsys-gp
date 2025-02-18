@@ -15,7 +15,7 @@ def __write_string(grammar: grammar.L_System, name: str, path: str):
     subdir_strings  = os.path.join(dir, f"{type_name}/strings")
     os.makedirs(subdir_strings, exist_ok=True)
 
-    string_file = os.path.join(subdir_strings, f"{name}.txt")
+    string_file = os.path.join(subdir_strings, f"{name}.lsys")
 
     with open(string_file, "w") as file:
         file.write(grammar.get_header(minimal=True))
@@ -49,8 +49,8 @@ def __generate_S0L(n_grammars: int, n_strings: int, path: str):
                                m_variants=3, 
                                iterations=2, 
                                branch_depth=6, 
-                               angle=(0, 0), 
-                               length=(0, 0))
+                               length=0, 
+                               angle=(0, 0))
 
         __write_grammar(g, "Testificate", path)
 
@@ -64,8 +64,8 @@ def __generate_D0L(n_grammars: int, path: str):
         g = grammar.D0L_System(n_rules=2,
                                iterations=2, 
                                branch_depth=6,
-                               angle=(0, 0),
-                               length=(0, 0))
+                               length=0,
+                               angle=(0, 0))
 
         __write_grammar(g, "Testificate", path)
         __write_string(g, "Testificate", path)

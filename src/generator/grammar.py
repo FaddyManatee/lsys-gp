@@ -25,24 +25,24 @@ Property Fields:
                 rules as possible are to be applied simultaneously.
 - n_rules:      The number of production rules the grammar has.
 - branch_depth: How deep branches from the main branch can branch out.
+- length:       Branch length.
 - angle:        The angle at which the turtle will traverse in 3D space, with 
                 associated increment.
-- length:       Initial branch length and associated scaling factor.
 """
 class L_System(ABC):
     def __init__(self,
                  n_rules:       int,
                  iterations:    int,
                  branch_depth:  int,
-                 angle:         tuple[float, float],
-                 length:        tuple[float, float]) -> None:
+                 length:        float,
+                 angle:         tuple[float, float]) -> None:
     
         # Properties.
         self._non_terminals = [chr(ord("A") + i) for i in range(n_rules)]
         self._iterations = iterations
         self._branch_depth = branch_depth
-        self._angle = angle
         self._length = length
+        self._angle = angle
 
         # Create random axiom.
         self._axiom = Production("", self._non_terminals, branch_depth).get_successor()
@@ -59,14 +59,14 @@ class L_System(ABC):
     def get_header(self, minimal: bool = False) -> str:
         if minimal:
             return (
-                f"a={self._angle}\n"
                 f"l={self._length}\n"
+                f"a={self._angle}\n"
             )
 
         return (
             f"n={self._iterations}\n"
-            f"a={self._angle}\n"
             f"l={self._length}\n"
+            f"a={self._angle}\n"
             f"w={self._axiom}\n"
         )
 
@@ -80,10 +80,10 @@ class D0L_System(L_System):
                  n_rules:       int,
                  iterations:    int,
                  branch_depth:  int,
-                 angle:         tuple[float, float],
-                 length:        tuple[float, float]) -> None:
+                 length:        float,
+                 angle:         tuple[float, float]) -> None:
 
-        super().__init__(n_rules, iterations, branch_depth, angle, length)
+        super().__init__(n_rules, iterations, branch_depth, length, angle)
         self.__create_productions() 
 
 
@@ -146,10 +146,10 @@ class S0L_System(L_System):
                  m_variants:    int,
                  iterations:    int,
                  branch_depth:  int,
-                 angle:         tuple[float, float],
-                 length:        tuple[float, float]) -> None:
+                 length:        float,
+                 angle:         tuple[float, float]) -> None:
 
-        super().__init__(n_rules, iterations, branch_depth, angle, length)
+        super().__init__(n_rules, iterations, branch_depth, length, angle)
         self._variants = m_variants
         self.__create_productions()
 

@@ -19,16 +19,15 @@ Based on: Appendix C - Turtle interpretation of symbols p209 (Book: ABP)
 """
 class Symbols:
     # GEOMETRIC.
+    MOVE_FORWARD    = "F"
     YAW_LEFT        = "-"
     YAW_RIGHT       = "+"
     PITCH_UP        = "^"
     PITCH_DOWN      = "&"
     ROLL_LEFT       = "\\"
     ROLL_RIGHT      = "/"
-    DECREASE_LENGTH = "<"  # Divide line length by line length scaling factor.
-    INCREASE_LENGTH = ">"  # Multiply line length by line length scaling factor.
-    DECREASE_ANGLE  = "("  # Decrement turning angle by turning angle decrement.
-    INCREASE_ANGLE  = ")"  # Incremenet turning angle by turning angle increment.
+    DECREASE_ANGLE  = "<"  # Decrement turning angle by turning angle decrement.
+    INCREASE_ANGLE  = ">"  # Incremenet turning angle by turning angle increment.
     RESET_ANGLE     = "$"
 
     # BRANCHING.
