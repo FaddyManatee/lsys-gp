@@ -6,7 +6,7 @@ CXXFLAGS = -std=c++17 -Wall -g
 SRC = tree.cpp
 OBJ_DIR = ../obj
 OBJ = $(OBJ_DIR)/tree.o
-HEADERS = ../../include/tree.h ../../include/symbols.h ../../include/mat33.h
+HEADERS = ../../include/tree.h ../../include/symbols.h
 
 # Rule to build object files.
 $(OBJ_DIR)/%.o: %.cpp $(HEADERS)

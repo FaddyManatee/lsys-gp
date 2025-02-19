@@ -8,7 +8,6 @@
  */
 #include <string>
 #include <vector>
-#include "vec3.h"
 
 namespace ga {
   struct Node;
@@ -21,6 +20,7 @@ namespace ga {
       int node_count();
       int branch_count();
       int strahler_number();
+      std::string get_string();
     
     private:
       Node *root;
@@ -29,14 +29,11 @@ namespace ga {
       float base_length;
       float base_angle;
       float base_angle_d;
-      std::string string;
-
       
-      void build_tree();
-      void compute_strahler(Node *n);
-      void delete_nodes(Node *n);
-      void compute_vectors(Node *n, const math::Vec3f& vector, float angle);
-      math::Vec3f apply_rotations(const std::string sequence, math::Vec3f vector, float& angle);
+      void build_tree(const std::string& str);
+      void compute_strahler(Node *node);
+      void delete_nodes(Node *node);
+      void get_string_helper(Node *node, std::string& result);
   };
 }
 

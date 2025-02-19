@@ -7,33 +7,18 @@
  * ID: 201492718
  */
 #include <algorithm>
-#include <iostream>
 #include <stack>
 #include <tuple>
 #include "../../include/tree.h"
 #include "../../include/symbols.h"
-#include "../../include/mat33.h"
 
 namespace ga {
   struct Node {
     std::vector<Node*> children;
-    std::vector<math::Vec3f> vectors;
-    std::vector<std::string> segment;
+    std::vector<std::string> segments;
     int branch_id;
     int strahler;
   };
-
-  void DEBUG_print_tree_vectors(Node *n) {
-    std::cout << n->branch_id << "/" << n->strahler << ": {";
-    for (auto v : n->vectors) {
-      std::cout << "(" << v.x << ", " << v.y << ", " << v.z << "), ";
-    }
-    std::cout << "}" << std::endl;
-
-    for (auto child : n->children) {
-      DEBUG_print_tree_vectors(child);
-    }
-  }
 
   /*
    * Strahler number / Horton-Strahler number
@@ -50,9 +35,9 @@ namespace ga {
    *
    *  4) The Strahler number of a tree is the number of its root node.
    */ 
-  void Tree::compute_strahler(Node *n) {
-    if (n->children.empty()) {
-        n->strahler = 1;
+  void Tree::compute_strahler(Node *node) {
+    if (node->children.empty()) {
+        node->strahler = 1;
         return;
     }
 
@@ -60,7 +45,7 @@ namespace ga {
     std::vector<int> child_numbers;
 
     // Recursively compute Strahler numbers for each child.
-    for (auto child : n->children) {
+    for (auto child : node->children) {
         compute_strahler(child);
         child_numbers.push_back(child->strahler);
     }
@@ -71,79 +56,67 @@ namespace ga {
     // Count how many children have the maximum Strahler number.
     int count_max = std::count(child_numbers.begin(), child_numbers.end(), max_strahler);
 
-    if (count_max >= 2) { n->strahler = max_strahler + 1; } 
-    else { n->strahler = max_strahler; }
+    if (count_max >= 2)
+      node->strahler = max_strahler + 1;
+    else 
+      node->strahler = max_strahler;
   }
 
-  math::Vec3f Tree::apply_rotations(const std::string sequence, math::Vec3f vector, float& angle) {
-    for (char c : sequence) {
-      switch (c) {
-        case symbol::RESET_ANGLE:
-          angle = this->base_angle;
-          break;
-        
-        case symbol::DECREASE_ANGLE:
-          angle -= this->base_angle_d;
-          break;
+  // Helper function to recursively build the L-system string from the tree.
+  void Tree::get_string_helper(Node *node, std::string& result) {
 
-        case symbol::INCREASE_ANGLE:
-          angle += this->base_angle_d;
-          break;
-
-        case symbol::YAW_LEFT:
-          vector = math::Mat33f::rotate_x(-angle) * vector;
-          break;
-
-        case symbol::YAW_RIGHT:
-          vector = math::Mat33f::rotate_x(angle)  * vector;
-          break;
-        case symbol::PITCH_DOWN:
-          vector = math::Mat33f::rotate_y(-angle) * vector;
-          break;
-
-        case symbol::PITCH_UP:
-          vector = math::Mat33f::rotate_y(angle)  * vector;
-          break;
-
-        case symbol::ROLL_LEFT:
-          vector = math::Mat33f::rotate_z(-angle) * vector;
-          break;
-
-        case symbol::ROLL_RIGHT:
-          vector = math::Mat33f::rotate_z(angle)  * vector;
-          break;
-      }
+    // Sort children and their corresponding segments by branch_id (highest first).
+    std::vector<std::pair<Node*, std::string>> child_segment_pairs;
+    for (size_t i = 0; i < node->children.size(); ++i) {
+      child_segment_pairs.push_back({node->children[i], node->segments[i]});
     }
-    return vector;
+
+    std::sort(child_segment_pairs.begin(), child_segment_pairs.end(),
+      [](const std::pair<Node*, std::string>& a, const std::pair<Node*, std::string>& b) {
+           return a.first->branch_id > b.first->branch_id;
+         });
+
+    // Rebuild the string for the current node's child-segment pairs.
+    for (const auto& pair : child_segment_pairs) {
+      result += pair.second;  // Append the corresponding segment.
+
+      // Recursively rebuild the string from each child.
+      get_string_helper(pair.first, result);
+    }
   }
 
-  /*
-   * Compute tree vectors.
-   */
-  void Tree::compute_vectors(Node *n, const math::Vec3f& vector, float angle) {
-    if (n->children.empty()) { return; }
+  // Infer the L-system string from the underlying tree data structure.
+  std::string Tree::get_string() {
+    std::string result;
 
-    int i = 0;
-    for (auto child : n->children) {
-      math::Vec3f new_vector = apply_rotations(n->segment.at(i++), vector, angle);
-      new_vector = new_vector * n->strahler * this->base_length;
-      n->vectors.push_back(new_vector);
-      compute_vectors(child, new_vector.normalise(), angle);
-    } 
+    get_string_helper(this->root, result);
+    return result;
   }
 
   /*
    * Build an abstract tree representation of an L-system
    * by using move forward 'F' and branch symbols '[' and ']'.
    */
-  void Tree::build_tree() {
+  void Tree::build_tree(const std::string& str) {
     std::stack<std::tuple<Node*, std::string, int>> stack;
 
-    Node *current = this->root;
     std::string symbols;
     int branch = 0;
 
-    for (char c : this->string) {
+    Node *current = this->root;
+
+    for (size_t i = 0; i < str.size(); ++i) {
+      char c = str.at(i);
+      char next_char;
+
+      // Peek next character.
+      if (i + 1 < str.size()) {
+        next_char = str.at(i + 1);
+      }
+      else {
+        next_char = '\0';
+      }
+
       switch (c) {
         case symbol::MOVE_FORWARD: {
           symbols.push_back(c);
@@ -153,7 +126,21 @@ namespace ga {
           next->branch_id = branch;
 
           current->children.push_back(next);
-          current->segment.push_back(symbols);
+
+          // Keep peeking until we find a non-']' character to close off branches.
+          size_t j = i;
+          while (next_char == ']') {
+            symbols.push_back(next_char);
+            ++j;
+            if (j + 1 < str.size()) {
+              next_char = str.at(j + 1);
+            } 
+            else {
+              next_char = '\0';
+            }
+          }
+
+          current->segments.push_back(symbols);
           current = next;
           symbols.clear();
           this->n_nodes++;
@@ -164,6 +151,7 @@ namespace ga {
           // Save state for when we exit this branch.
           stack.push(std::make_tuple(current, symbols, branch));
           symbols.clear();
+          symbols.push_back(c);
           branch++;
           break;
 
@@ -198,7 +186,6 @@ namespace ga {
   }
 
   Tree::Tree(const std::string& str, float length, float angle, float angle_d) {
-    this->string = str;
     this->base_angle = angle;
     this->base_angle_d = angle_d;
     this->base_length = length;
@@ -207,17 +194,15 @@ namespace ga {
     this->n_nodes = 0;
     this->n_branches = 0;
 
-    build_tree();
+    build_tree(str);
     compute_strahler(this->root);
-    compute_vectors(this->root, math::Vec3f::unit_z(), this->base_angle);
-    DEBUG_print_tree_vectors(this->root);
   }
 
-  void Tree::delete_nodes(Node *n) {
-    for (auto child : n->children) {
+  void Tree::delete_nodes(Node *node) {
+    for (auto child : node->children) {
       delete_nodes(child);
     }
-    delete n;
+    delete node;
   }
 
   Tree::~Tree() {

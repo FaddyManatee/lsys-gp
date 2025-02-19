@@ -27,12 +27,13 @@ int main(int argc, char *argv[]) {
     std::cout << file.name << std::endl;
     std::cout << "Length: " << r.length << std::endl;
     std::cout << "Angle: (" << r.angle << ", " << r.angle_d << ")" << std::endl;
-    std::cout << r.string << std::endl;
 
     ga::Tree tree(r.string, 5.f, 20.f, 0.5f);
     std::cout << "Nodes: " << tree.node_count() << std::endl;
     std::cout << "Branches: " << tree.branch_count() << std::endl;
-    std::cout << "Strahler: " << tree.strahler_number() << std::endl << std::endl;
+    std::cout << "Strahler: " << tree.strahler_number() << std::endl;
+    if (tree.get_string() == r.string) { std::cout << "Successful reconstruction!" << std::endl; }
+    std::cout << std::endl;
     // Add the tree representation into the family "tree" (graph).
   }
 
