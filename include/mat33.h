@@ -20,7 +20,21 @@ namespace math {
     Mat33f() {
       m[0][0] = 1.0f; m[0][1] = 0.0f; m[0][2] = 0.0f;
       m[1][0] = 0.0f; m[1][1] = 1.0f; m[1][2] = 0.0f;
-      m[2][0] = 0.0f; m[2][1] = 0.0f; m[2][2] = 1.1f;
+      m[2][0] = 0.0f; m[2][1] = 0.0f; m[2][2] = 1.0f;
+    }
+
+    // '*' operator overloading for matrix-matrix multiplication.
+    Mat33f operator*(const Mat33f& other) const {
+      Mat33f result;
+      
+      for (int i = 0; i < 3; ++i) {
+        for (int j = 0; j < 3; ++j) {
+          result.m[i][j] = m[i][0] * other.m[0][j] +
+                           m[i][1] * other.m[1][j] +
+                           m[i][2] * other.m[2][j];
+        }
+      }
+      return result;
     }
 
     // '*' operator overloading for Mat33f and Vec3f multiplication.
@@ -42,10 +56,10 @@ namespace math {
       float radians = angle * M_PI / 180.f;
       
       Mat33f m;
-      m.m[1][1] =  cos(radians);
-      m.m[1][2] = -sin(radians);
-      m.m[2][1] =  sin(radians);
-      m.m[2][2] =  cos(radians);
+      m.m[1][1] =  std::cos(radians);
+      m.m[1][2] = -std::sin(radians);
+      m.m[2][1] =  std::sin(radians);
+      m.m[2][2] =  std::cos(radians);
       return m;
     }
 
@@ -59,10 +73,10 @@ namespace math {
       float radians = angle * M_PI / 180.f;
 
       Mat33f m;
-      m.m[0][0] =  cos(radians);
-      m.m[0][2] =  sin(radians);
-      m.m[2][0] = -sin(radians);
-      m.m[2][2] =  cos(radians);
+      m.m[0][0] =  std::cos(radians);
+      m.m[0][2] =  std::sin(radians);
+      m.m[2][0] = -std::sin(radians);
+      m.m[2][2] =  std::cos(radians);
       return m;
     }
 
@@ -76,10 +90,10 @@ namespace math {
       float radians = angle * M_PI / 180.f;
 
       Mat33f m;
-      m.m[0][0] =  cos(radians);
-      m.m[0][1] =  sin(radians);
-      m.m[1][0] = -sin(radians);
-      m.m[1][1] =  cos(radians);
+      m.m[0][0] =  std::cos(radians);
+      m.m[0][1] = -std::sin(radians);
+      m.m[1][0] =  std::sin(radians);
+      m.m[1][1] =  std::cos(radians);
       return m;
     }
   };

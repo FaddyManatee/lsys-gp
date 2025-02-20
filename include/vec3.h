@@ -41,7 +41,7 @@ namespace math {
       return Vec3f(x / scalar, y / scalar, z / scalar);
     }
 
-    // Convert a Vec3f vector to a unit vector (magnitude of 1 with same direction).
+    // Return the unit vector of a Vec3f vector (magnitude of 1 with same direction).
     Vec3f normalise() const {
       float sum_squares = x * x + y * y + z * z;
       if (sum_squares == 0) { return *this; }
@@ -49,12 +49,12 @@ namespace math {
     }
 
     // Dot product of two Vec3f vectors.
-    float dot(const Vec3f& other) {
+    float dot(const Vec3f& other) const {
       return x * other.x + y * other.y + z * other.z;
     }
 
     // Cross product of two Vec3f vectors.
-    Vec3f cross(const Vec3f& other) {
+    Vec3f cross(const Vec3f& other) const {
       return Vec3f(
         y * other.z - z * other.y,
         z * other.x - x * other.z,
