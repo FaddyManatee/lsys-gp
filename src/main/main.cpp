@@ -10,6 +10,7 @@
 #include <ostream>
 #include "../../include/file.h"
 #include "../../include/tree.h"
+#include "../../include/graphics.h"
 
 int main(int argc, char *argv[]) {
   if (argc != 2) {
@@ -34,8 +35,10 @@ int main(int argc, char *argv[]) {
     std::cout << "Strahler: " << tree.strahler_number() << std::endl;
     if (tree.get_string() == r.string) { std::cout << "Successful reconstruction!" << std::endl; }
     std::cout << std::endl;
-    // Add the tree representation into the family "tree" (graph).
+    // Add the tree representation into the family "tree" (graph). 
   }
+
+  graphics::visualise();
 
   // Initialise the genetic algorithm.
   return 0;
