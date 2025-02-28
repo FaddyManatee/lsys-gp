@@ -1,5 +1,5 @@
 /*
- * graphics.cpp
+ * graphics.h
  *
  * Date: 25/02/2025 03:05
  * Author: Thomas Morton
@@ -9,8 +9,11 @@
 #ifndef GRAPHICS_H
 #define GRAPHICS_H
 
+#include "vec3.h"
+
 namespace graphics {
-  int visualise();
+  int visualise(int width, int height);
 }
 
 #endif  // GRAPHICS_H
+

@@ -10,12 +10,58 @@
 #include <GLFW/glfw3.h>
 #include <GL/glu.h>
 #include "../../include/graphics.h"
-#include "../../include/vec3.h"
-
-#define WIDTH 800
-#define HEIGHT 600
 
 namespace graphics {
+  struct Camera {
+    math::Vec3f position;
+    math::Vec3f front;
+    math::Vec3f up;
+    math::Vec3f right;
+
+    float speed = 0.1f;
+    float sensitivity = 0.1f;
+
+    Camera() : position(0.0f, 0.0f, 5.0f), front(0.0f, 0.0f, -1.0f), up(0.0f, 1.0f, 0.0f) {
+      // Right vector is perpendicular to front and up.
+      right = front.cross(up);
+    }
+
+    void process_input(GLFWwindow *window) {
+      // Move camera forward (along front vector).
+      if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+        position = position + front * speed;
+  
+      // Move camera back (along front vector).
+      if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+        position = position - front * speed;
+
+      // Move camera left (along right vector).
+      if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+        position = position - right * speed;
+
+      // Move camera right (along right vector).
+      if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+        position = position + right * speed;
+
+      // Move camera up (along up vector).
+      if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
+        position = position + up * speed;
+
+      // Move camera down (along up vector).
+      if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) {
+        position = position - up * speed;
+      }
+    }
+
+    void apply_view() {
+      gluLookAt(
+        position.x, position.y, position.z,                                // Eye position.
+        position.x + front.x, position.y + front.y, position.z + front.z,  // Look-at position.
+        up.x, up.y, up.z                                                   // Up vector.
+      );
+    }
+  };
+
   /*
    * Initialise basic lighting (Phong shading) using the OpenGL fixed function
    * pipeline (instead of setting up shaders manually via GLSL).
@@ -38,6 +84,34 @@ namespace graphics {
   
     glDisable(GL_COLOR_MATERIAL);
     glColorMaterial(GL_FRONT_AND_BACK, GL_DIFFUSE);
+  }
+
+  /*
+   * Set up OpenGL rendering context and settings.
+   */
+  void setup_opengl(int width, int height) {
+    /* Enable depth testing to make sure objects are rendered correctly in 3D.
+     *
+     * This ensures that the correct objects are drawn in front of others,
+     * handling the "depth" or "z-order" of objects in 3D space.
+     *
+     * Each pixel has a depth value, and the system keeps track of the closest 
+     * depth value (the one nearest to the camera) for each pixel already drawn.
+     * When a new pixel is about to be drawn, its depth value is compared to the
+     * existing depth value at that pixel location:
+
+     * - If the new pixel is closer to the camera (i.e., has a smaller depth value),
+     *   it will replace the previous one.
+     *
+     * - If the new pixel is farther away, it will be discarded.
+     */
+    glEnable(GL_DEPTH_TEST);
+
+    // Set up the camera perspective (viewing angle, aspect ratio, near/far planes).
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluPerspective(45.0, (double) width / height, 0.1, 100.0);
+    glMatrixMode(GL_MODELVIEW);
   }
 
   /*
@@ -84,43 +158,14 @@ namespace graphics {
     glEnable(GL_LIGHTING);
   }
 
-  /*
-   * Set up OpenGL rendering context and settings.
-   */
-  void setup_opengl() {
-    /* Enable depth testing to make sure objects are rendered correctly in 3D.
-     *
-     * This ensures that the correct objects are drawn in front of others,
-     * handling the "depth" or "z-order" of objects in 3D space.
-     *
-     * Each pixel has a depth value, and the system keeps track of the closest 
-     * depth value (the one nearest to the camera) for each pixel already drawn.
-     * When a new pixel is about to be drawn, its depth value is compared to the
-     * existing depth value at that pixel location:
-
-     * - If the new pixel is closer to the camera (i.e., has a smaller depth value),
-     *   it will replace the previous one.
-     *
-     * - If the new pixel is farther away, it will be discarded.
-     */
-    glEnable(GL_DEPTH_TEST);
-
-    // Set up the camera perspective (viewing angle, aspect ratio, near/far planes).
-    glMatrixMode(GL_PROJECTION);
-    glLoadIdentity();
-    gluPerspective(45.0, (double) WIDTH / HEIGHT, 0.1, 100.0);
-    glMatrixMode(GL_MODELVIEW);
-  }
-
-
-  int visualise() {
+  int visualise(int width, int height) {
     // Initialize GLFW and check for errors.
     if (!glfwInit()) {
       return -1;
     }
 
     // Create a windowed mode window and its OpenGL context.
-    GLFWwindow *window = glfwCreateWindow(WIDTH, HEIGHT, "OpenGL", NULL, NULL);
+    GLFWwindow *window = glfwCreateWindow(width, height, "OpenGL", NULL, NULL);
   
     // Check if window creation failed.
     if (!window) {
@@ -134,22 +179,21 @@ namespace graphics {
     // Enable VSync.
     glfwSwapInterval(1);
 
-    setup_opengl();
+    setup_opengl(width, height);
     setup_lighting();
+    
+    Camera camera;
 
     // Main rendering loop.
     while (!glfwWindowShouldClose(window)) {
       glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    
+      camera.process_input(window);  
 
       // Reset the view matrix.
       glLoadIdentity();
 
-      // Set up a camera position and look at the scene.
-      gluLookAt(
-        0.0, 0.0, 5.0,  // Eye position.
-        0.0, 0.0, 0.0,  // Look-at position.
-        0.0, 1.0, 0.0   // Up vector.
-      );
+      camera.apply_view();
 
       math::Vec3f centre1, centre2, centre3;
       math::Vec3f colour;

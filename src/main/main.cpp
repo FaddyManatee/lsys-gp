@@ -38,7 +38,7 @@ int main(int argc, char *argv[]) {
     // Add the tree representation into the family "tree" (graph). 
   }
 
-  graphics::visualise();
+  graphics::visualise(800, 600);
 
   // Initialise the genetic algorithm.
   return 0;
