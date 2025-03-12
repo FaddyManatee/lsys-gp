@@ -47,7 +47,6 @@ namespace ga {
           angle += this->base_angle_d;
           break;
 
-
         // Yaw Left (around Y-axis).
         case symbol::YAW_LEFT:
           rotation = rotation * math::Mat33f::rotate_y(-angle);

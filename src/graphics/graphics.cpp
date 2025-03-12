@@ -9,19 +9,22 @@
 #include <GL/gl.h>
 #include <GLFW/glfw3.h>
 #include <GL/glu.h>
+#include <cmath>
 #include "../../include/graphics.h"
 
 namespace graphics {
   struct Camera {
     math::Vec3f position;
     math::Vec3f front;
-    math::Vec3f up;
     math::Vec3f right;
+    math::Vec3f up;
 
     float speed = 0.1f;
     float sensitivity = 0.1f;
+    float yaw = 90.0f;
+    float pitch = 0.0f;
 
-    Camera() : position(0.0f, 0.0f, 5.0f), front(0.0f, 0.0f, -1.0f), up(0.0f, 1.0f, 0.0f) {
+    Camera() : position(0.0f, 0.0f, 0.0f), front(0.0f, 0.0f, 1.0f), up(0.0f, 1.0f, 0.0f) {
       // Right vector is perpendicular to front and up.
       right = front.cross(up);
     }
@@ -43,14 +46,50 @@ namespace graphics {
       if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
         position = position + right * speed;
 
-      // Move camera up (along up vector).
-      if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
-        position = position + up * speed;
-
       // Move camera down (along up vector).
-      if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) {
+      if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
         position = position - up * speed;
+
+      // Move camera up (along up vector).
+      if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) {
+        position = position + up * speed;
       }
+    }
+
+    void mouse_look(GLFWwindow *window, int width, int height) {
+      double x_pos, y_pos;
+      glfwGetCursorPos(window, &x_pos, &y_pos);
+
+      // Compute the change in mouse position.
+      float x_offset = x_pos - width / 2.0f;
+      float y_offset = height / 2.0f - y_pos;
+
+      // Update yaw and pitch based on mouse movement.
+      x_offset *= sensitivity;
+      y_offset *= sensitivity;
+
+      yaw += x_offset;
+      pitch += y_offset;
+
+      // Camera constraints to avoid flipping.
+      if (pitch > 89.0f) pitch = 89.0f;
+      if (pitch < -89.0f) pitch = -89.0f;
+      if (yaw > 360.0f) yaw -= 360.0f;
+      if (yaw < 0.0f) yaw += 360.0f;
+
+      // Update the front vector based on the updated angles.
+      math::Vec3f front;
+      front.x = std::cosf(yaw * M_PI / 180.f) * std::cosf(pitch * M_PI / 180.f);
+      front.y = std::sinf(pitch * M_PI / 180.f);
+      front.z = std::sinf(yaw * M_PI / 180.f) * std::cosf(pitch * M_PI / 180.f);
+      this->front = front.normalise();
+
+      // Recalculate right and up vectors.
+      right = this->front.cross(up).normalise();
+      up = right.cross(this->front).normalise();
+
+      // Reset the cursor to the center of the screen
+      glfwSetCursorPos(window, width / 2.0f, height / 2.0f);
     }
 
     void apply_view() {
@@ -95,11 +134,6 @@ namespace graphics {
      * This ensures that the correct objects are drawn in front of others,
      * handling the "depth" or "z-order" of objects in 3D space.
      *
-     * Each pixel has a depth value, and the system keeps track of the closest 
-     * depth value (the one nearest to the camera) for each pixel already drawn.
-     * When a new pixel is about to be drawn, its depth value is compared to the
-     * existing depth value at that pixel location:
-
      * - If the new pixel is closer to the camera (i.e., has a smaller depth value),
      *   it will replace the previous one.
      *
@@ -180,19 +214,23 @@ namespace graphics {
     glfwSwapInterval(1);
 
     setup_opengl(width, height);
-    setup_lighting();
+    setup_lighting(); 
     
     Camera camera;
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     // Main rendering loop.
     while (!glfwWindowShouldClose(window)) {
       glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
-      camera.process_input(window);  
+      // Process user input (mouse and keyboard).
+      camera.process_input(window);
+      camera.mouse_look(window, width, height);
 
       // Reset the view matrix.
       glLoadIdentity();
 
+      // Apply the camera view using gluLookat().
       camera.apply_view();
 
       math::Vec3f centre1, centre2, centre3;
