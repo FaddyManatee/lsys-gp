@@ -15,40 +15,32 @@
 #include "vec3.h"
 
 namespace ga {
-  struct Attitude;
   struct Node;
-
-  struct Vertex {
-    math::Vec3f position;
-    int size;
-  };
+  struct Vertex;
 
   class Tree {
     public:
       Tree(const std::string& str, float length, float angle, float angle_d);
       ~Tree();
 
-      int node_count();
-      int branch_count();
-      int strahler_number();
-      std::string get_string();
-      std::vector<Vertex> get_vertices();
+      int get_n_nodes();
+      int get_n_branches();
+      int get_strahler();
+      std::string get_lsystem_string();
     
     private:
       Node *root;
-      int n_nodes;
-      int n_branches;
       float base_length;
       float base_angle;
       float base_angle_d;
-     
-      Attitude apply_rotations(const std::string segment, Attitude attitude, float& angle);
-      std::vector<Vertex> get_vertices_helper(Node *node, float x, float y, float z);
-      void compute_vectors(Node *node, const Attitude& attitude, float angle);
+
+      int n_nodes;
+      int n_branches;
+ 
       void compute_strahler(Node *node);
       void delete_nodes(Node *node);
-      void get_string_helper(Node *node, std::string& result);
       void build_tree(const std::string& str);
+      void build_lsystem_string(Node *node, std::string& result);
   };
 }
 

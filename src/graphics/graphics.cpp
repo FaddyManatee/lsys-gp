@@ -235,9 +235,8 @@ namespace graphics {
       camera.apply_view();
 
       math::Vec3f colour = { 0.7f, 0.4f, 0.0f };  // Brown diffuse colour.
-      for (auto vertex : vertices) {
-        draw_sphere(vertex.size, vertex.position, colour);
-      }
+      //for (auto vertex : vertices)
+      //  draw_sphere(vertex.size, vertex.position, colour);
 
       // Swap the front and back buffers.
       glfwSwapBuffers(window);
