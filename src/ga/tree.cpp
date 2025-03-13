@@ -7,7 +7,6 @@
  * ID: 201492718
  */
 #include <algorithm>
-#include <iostream>
 #include <stack>
 #include <tuple>
 #include <vector>
@@ -98,37 +97,30 @@ namespace ga {
       new_attitude.normal  = new_attitude.normal.normalise();
       node->attitudes.push_back(new_attitude);
 
-      //std::cout << "(" << new_attitude.heading.x << ", " << new_attitude.heading.y;
-      //std::cout << "," << new_attitude.heading.z << ")" << std::endl;
-      //std::cout << "(" << new_attitude.normal.x << ", " << new_attitude.normal.y;
-      //std::cout << ", " << new_attitude.normal.z << ")" << std::endl << std::endl;
-
       compute_vectors(child, new_attitude, angle);
     }
   }
 
-  // https://miabellaai.net/
-  void DEBUG_print_vertices(Node *node, float x, float y, float z) {
-    std::cout << "#" << node->node_id << "::";
-    std::cout << "" << x << "::";
-    std::cout << "" << y << "::";
-    std::cout << "" << z << "::";
-    std::cout << 0 << "::";
-    std::cout << (node->strahler * 5) + 10 << "::";
-    std::cout << node->strahler << "::";
-    std::cout << "1" << "::";
-    if (node->node_id == 0) { std::cout << "1" << "::"; } else { std::cout << "0" << "::"; }
-    std::cout << "0" << "::";
-    std::cout << "0" << "::";
-    std::cout << "0" << ";";
-    std::cout << std::endl;
+  std::vector<ga::Vertex> Tree::get_vertices_helper(Node *node, float x, float y, float z) {
+    std::vector<ga::Vertex> vertices;
 
+    // Add the current node's coordinates to the list.
+    vertices.push_back(ga::Vertex{.position = {x, y, z}, .size = node->strahler});
+
+    // Recursively get coordinates from children.
     int i = 0;
     for (auto child : node->children) {
-      math::Vec3f v = node->attitudes.at(i).heading * 20;
-      DEBUG_print_vertices(child, x + v.x , y + v.y, z + v.z);
+      math::Vec3f v = node->attitudes.at(i).heading * this->base_length;
+      std::vector<ga::Vertex> child_vertices = get_vertices_helper(child, x + v.x, y + v.y, z + v.z);
+      vertices.insert(vertices.end(), child_vertices.begin(), child_vertices.end());
       ++i;
     }
+
+    return vertices;
+  }
+
+  std::vector<Vertex> Tree::get_vertices() {
+    return get_vertices_helper(this->root, 0.0f, 0.0f, 0.0f);
   }
 
   /*
@@ -316,14 +308,11 @@ namespace ga {
       .normal  = math::Vec3f::unit_x()
     };
     compute_vectors(this->root, attitude, this->base_angle);
-
-    DEBUG_print_vertices(this->root, 0.0f, 0.0f, 0.0f);
   }
 
   void Tree::delete_nodes(Node *node) {
-    for (auto child : node->children) {
+    for (auto child : node->children)
       delete_nodes(child);
-    }
     delete node;
   }
 

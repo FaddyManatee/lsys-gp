@@ -10,6 +10,7 @@
 #include <GLFW/glfw3.h>
 #include <GL/glu.h>
 #include <cmath>
+#include <vector>
 #include "../../include/graphics.h"
 
 namespace graphics {
@@ -19,7 +20,7 @@ namespace graphics {
     math::Vec3f right;
     math::Vec3f up;
 
-    float speed = 0.1f;
+    float speed = 2.0f;
     float sensitivity = 0.1f;
     float yaw = 90.0f;
     float pitch = 0.0f;
@@ -144,7 +145,7 @@ namespace graphics {
     // Set up the camera perspective (viewing angle, aspect ratio, near/far planes).
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(45.0, (double) width / height, 0.1, 100.0);
+    gluPerspective(45.0, (double) width / height, 0.1, 1000.0);
     glMatrixMode(GL_MODELVIEW);
   }
 
@@ -192,7 +193,7 @@ namespace graphics {
     glEnable(GL_LIGHTING);
   }
 
-  int visualise(int width, int height) {
+  int visualise(std::vector<ga::Vertex> vertices, int width, int height) {
     // Initialize GLFW and check for errors.
     if (!glfwInit()) {
       return -1;
@@ -233,30 +234,10 @@ namespace graphics {
       // Apply the camera view using gluLookat().
       camera.apply_view();
 
-      math::Vec3f centre1, centre2, centre3;
-      math::Vec3f colour;
-      float radius = 1.0f;
-
-      centre1 = { -1.0f,  0.0f,   0.0f };
-      centre2 = {  1.0f,  3.0f, -10.0f };
-      centre3 = {  3.0f,  0.6f,  -3.0f };
-
-      colour = {  1.0f, 0.0f, 0.0f };  // Red diffuse colour.
-      draw_sphere(radius, centre1, colour);
-
-      colour = {  0.0f, 1.0f, 0.0f };  // Green diffuse colour.
-      draw_sphere(radius, centre2, colour);
-
-      colour = { 0.0f, 0.0f, 1.0f };  // Blue diffuse colour.
-      draw_sphere(radius, centre3, colour);
-
-      math::Vec3f start_point;
-      math::Vec3f end_point;
-      float width = 2.0f;
-      colour = { 1.0f, 0.0f, 1.0f };  // Magenta colour.
-
-      draw_line(width, centre1, centre2, colour);
-      draw_line(width, centre2, centre3, colour);
+      math::Vec3f colour = { 0.7f, 0.4f, 0.0f };  // Brown diffuse colour.
+      for (auto vertex : vertices) {
+        draw_sphere(vertex.size, vertex.position, colour);
+      }
 
       // Swap the front and back buffers.
       glfwSwapBuffers(window);

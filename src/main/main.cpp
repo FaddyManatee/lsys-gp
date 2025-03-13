@@ -21,6 +21,8 @@ int main(int argc, char *argv[]) {
   std::string directory_path = argv[1];
   std::vector<file::File> files = file::read_all_files(directory_path);
 
+  std::vector<ga::Tree*> gen_zero;
+
   // For each file, seperate the header from the string.
   for (const auto& file : files) {
     file::Result r = file::parse_file(file);
@@ -29,16 +31,29 @@ int main(int argc, char *argv[]) {
     std::cout << "Length: " << r.length << std::endl;
     std::cout << "Angle: (" << r.angle << ", " << r.angle_d << ")" << std::endl;
 
-    ga::Tree tree(r.string, 5.f, 20.f, 0.5f);
-    std::cout << "Nodes: " << tree.node_count() << std::endl;
-    std::cout << "Branches: " << tree.branch_count() << std::endl;
-    std::cout << "Strahler: " << tree.strahler_number() << std::endl;
-    if (tree.get_string() == r.string) { std::cout << "Successful reconstruction!" << std::endl; }
+    ga::Tree *tree = new ga::Tree(r.string, 4.f, 20.f, 0.5f);
+    std::cout << "Nodes: " << tree->node_count() << std::endl;
+    std::cout << "Branches: " << tree->branch_count() << std::endl;
+    std::cout << "Strahler: " << tree->strahler_number() << std::endl;
+    if (tree->get_string() == r.string) {
+      std::cout << "Successful reconstruction!" << std::endl;
+    }
+    else {
+      std::cout << "Reconstruction failed!" << std::endl;
+    }
     std::cout << std::endl;
-    // Add the tree representation into the family "tree" (graph). 
+
+    gen_zero.push_back(tree);
+
+    // Add the tree representation into the family "tree" (graph).
   }
 
-  graphics::visualise(800, 600);
+  // Test visualisation.
+  graphics::visualise(gen_zero.at(0)->get_vertices(), 800, 600);
+
+  // Clean up.
+  for (auto tree : gen_zero)
+    delete tree;
 
   // Initialise the genetic algorithm.
   return 0;

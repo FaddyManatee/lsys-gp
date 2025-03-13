@@ -9,10 +9,12 @@
 #ifndef GRAPHICS_H
 #define GRAPHICS_H
 
+#include <vector>
+#include "tree.h"
 #include "vec3.h"
 
 namespace graphics {
-  int visualise(int width, int height);
+  int visualise(std::vector<ga::Vertex> vertices, int width, int height);
 }
 
 #endif  // GRAPHICS_H

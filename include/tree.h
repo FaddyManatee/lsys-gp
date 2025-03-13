@@ -12,10 +12,16 @@
 #include <string>
 #include <vector>
 #include "mat33.h"
+#include "vec3.h"
 
 namespace ga {
   struct Attitude;
   struct Node;
+
+  struct Vertex {
+    math::Vec3f position;
+    int size;
+  };
 
   class Tree {
     public:
@@ -26,6 +32,7 @@ namespace ga {
       int branch_count();
       int strahler_number();
       std::string get_string();
+      std::vector<Vertex> get_vertices();
     
     private:
       Node *root;
@@ -36,6 +43,7 @@ namespace ga {
       float base_angle_d;
      
       Attitude apply_rotations(const std::string segment, Attitude attitude, float& angle);
+      std::vector<Vertex> get_vertices_helper(Node *node, float x, float y, float z);
       void compute_vectors(Node *node, const Attitude& attitude, float angle);
       void compute_strahler(Node *node);
       void delete_nodes(Node *node);
