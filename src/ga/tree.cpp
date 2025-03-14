@@ -13,12 +13,6 @@
 #include "../../include/symbols.h"
 
 namespace ga {
-  struct Attitude {
-    math::Vec3f heading;
-    math::Vec3f normal;
-    // math::Vec3f up; if needed = cross_product(heading, normal)
-  };
-
   struct Node {
     std::vector<Node*> children;
     char symbol;
