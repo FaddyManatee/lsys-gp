@@ -32,7 +32,7 @@ namespace ga {
     }
   };
 
-  Attitude Tree::apply_rotation(char c, Attitude attitude, float& angle) {
+  math::Vec3f Tree::apply_rotation(char c, math::Vec3f vector, float& angle) {
     math::Mat33f rotation = math::Mat33f();
 
     switch (c) {
@@ -78,28 +78,36 @@ namespace ga {
         rotation = rotation * math::Mat33f::rotate_z(angle);
         break;
     }
-    attitude.heading = rotation * attitude.heading;
-    attitude.normal = rotation * attitude.normal;
     
-    return attitude;
+    return rotation * vector;
   }
 
-  void Tree::compute_geometry(Node *node, Attitude attitude, float angle, math::Vec3f point, std::vector<Vertex>& vertices) {
+  void Tree::compute_vertices(
+    Node *node,
+    float angle,
+    math::Vec3f point,
+    math::Vec3f heading,
+    std::vector<Vertex>& vertices
+  ) {
+
     if (node->children.empty())
       return;
 
     for (auto child : node->children) {
-        // If this is a rotation node, apply the rotation.
+      // If this is a rotation node, apply the rotation.
       if (child->symbol != symbol::MOVE_FORWARD)
-        attitude = apply_rotation(child->symbol, attitude, angle);
+        heading = apply_rotation(child->symbol, heading, angle);
 
       // If this is an 'F' node (move forward), calculate the new position.
       if (child->symbol == symbol::MOVE_FORWARD) {
-        math::Vec3f movement = attitude.heading * this->base_length;
+        math::Vec3f movement = heading * this->base_length;
         math::Vec3f new_point = point + movement;
 
         // Store the new position as a vertex.
-        Vertex vertex = { .position = new_point, .weight = child->strahler };
+        Vertex vertex = {
+          .position = new_point,
+          .weight = child->strahler
+        };
         vertices.push_back(vertex);
 
         // Update the current position.
@@ -107,9 +115,9 @@ namespace ga {
       }
 
       // Recursively visit the child.
-      compute_geometry(child, attitude, angle, point, vertices);
+      compute_vertices(child, angle, point, heading, vertices);
     }
-  }
+  } 
 
   /*
    * Strahler number / Horton-Strahler number
@@ -267,16 +275,10 @@ namespace ga {
   // Get tree geometry.
   std::vector<Vertex> Tree::get_vertices() {
     // Initial turtle position.
-    math::Vec3f origin = { 0.f, 0.f, 0.f };
-
-    // Initial turtle attitude.
-    Attitude attitude = {
-      .heading = math::Vec3f::unit_z(),  // Initially, the turtle faces up.
-      .normal  = math::Vec3f::unit_x()
-    };    
+    math::Vec3f origin = { 0.f, 0.f, 0.f }; 
 
     std::vector<Vertex> vertices;
-    compute_geometry(this->root, attitude, this->base_angle, origin, vertices);
+    compute_vertices(this->root, this->base_angle, origin, math::Vec3f::unit_z(), vertices);
     return vertices;
   }
 

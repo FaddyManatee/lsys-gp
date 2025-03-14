@@ -15,7 +15,6 @@
 #include "vec3.h"
 
 namespace ga {
-  struct Attitude;
   struct Node;
 
   struct Vertex {
@@ -43,13 +42,18 @@ namespace ga {
       int n_nodes;
       int n_branches;
  
+      void build_tree(const std::string& str);
+      void build_lsystem_string(Node *node, std::string& result);
       void compute_strahler(Node *node);
       void delete_nodes(Node *node);
-      void build_lsystem_string(Node *node, std::string& result);
-      void compute_geometry(Node *node, Attitude attitude, float angle, math::Vec3f point, std::vector<Vertex>& vertices);
-      void build_tree(const std::string& str);
-
-      Attitude apply_rotation(char symbol, Attitude attitude, float& angle);
+      void compute_vertices(
+        Node *node,
+        float angle,
+        math::Vec3f point,
+        math::Vec3f heading,
+        std::vector<Vertex>& vertices
+      );
+      math::Vec3f apply_rotation(char symbol, math::Vec3f vector, float& angle);
   };
 }
 
