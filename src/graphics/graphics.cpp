@@ -20,7 +20,7 @@ namespace graphics {
     math::Vec3f right;
     math::Vec3f up;
 
-    float speed = 2.0f;
+    float speed = 4.0f;
     float sensitivity = 0.1f;
     float yaw = 90.0f;
     float pitch = 0.0f;
@@ -234,9 +234,9 @@ namespace graphics {
       // Apply the camera view using gluLookat().
       camera.apply_view();
 
-      math::Vec3f colour = { 0.7f, 0.4f, 0.0f };  // Brown diffuse colour.
-      //for (auto vertex : vertices)
-      //  draw_sphere(vertex.size, vertex.position, colour);
+      math::Vec3f colour = { 0.5f, 0.3f, 0.0f };  // Brown diffuse colour.
+      for (auto vertex : vertices)
+        draw_sphere(vertex.weight, vertex.position, colour);
 
       // Swap the front and back buffers.
       glfwSwapBuffers(window);

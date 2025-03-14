@@ -7,17 +7,22 @@
  * ID: 201492718
  */
 #include <algorithm>
-#include <iostream>
 #include <stack>
 #include <vector>
 #include "../../include/tree.h"
 #include "../../include/symbols.h"
 
 namespace ga {
+  struct Attitude {
+    math::Vec3f heading;
+    math::Vec3f normal;
+    // math::Vec3f up; if needed = cross_product(heading, normal)
+  };
+
   struct Node {
     std::vector<Node*> children;
     char symbol;
-    int strahler;
+    int  strahler;
     bool branch_start;
 
     Node(char symbol, int strahler, bool branch_start) {
@@ -26,6 +31,85 @@ namespace ga {
       this->branch_start = branch_start;
     }
   };
+
+  Attitude Tree::apply_rotation(char c, Attitude attitude, float& angle) {
+    math::Mat33f rotation = math::Mat33f();
+
+    switch (c) {
+      case symbol::RESET_ANGLE:
+        angle = this->base_angle;
+        break;
+        
+      case symbol::DECREASE_ANGLE:
+        angle -= this->base_angle_d;
+        break;
+
+      case symbol::INCREASE_ANGLE:
+        angle += this->base_angle_d;
+        break;
+
+      // Yaw Left (around Y-axis).
+      case symbol::YAW_LEFT:
+        rotation = rotation * math::Mat33f::rotate_y(-angle);
+        break;
+
+      // Yaw Right (around Y-axis).
+      case symbol::YAW_RIGHT:
+        rotation = rotation * math::Mat33f::rotate_y(angle);
+        break;
+
+      // Pitch Down (around X-axis).
+      case symbol::PITCH_DOWN:
+        rotation = rotation * math::Mat33f::rotate_x(-angle);
+        break;
+
+      // Pitch Up (around X-axis).
+      case symbol::PITCH_UP:
+        rotation = rotation * math::Mat33f::rotate_x(angle);
+        break;
+
+      // Roll Left (around Z-axis).
+      case symbol::ROLL_LEFT:
+        rotation = rotation * math::Mat33f::rotate_z(-angle);
+        break;
+
+      // Roll Right (around Z-axis).
+      case symbol::ROLL_RIGHT:
+        rotation = rotation * math::Mat33f::rotate_z(angle);
+        break;
+    }
+    attitude.heading = rotation * attitude.heading;
+    attitude.normal = rotation * attitude.normal;
+    
+    return attitude;
+  }
+
+  void Tree::compute_geometry(Node *node, Attitude attitude, float angle, math::Vec3f point, std::vector<Vertex>& vertices) {
+    if (node->children.empty())
+      return;
+
+    for (auto child : node->children) {
+        // If this is a rotation node, apply the rotation.
+      if (child->symbol != symbol::MOVE_FORWARD)
+        attitude = apply_rotation(child->symbol, attitude, angle);
+
+      // If this is an 'F' node (move forward), calculate the new position.
+      if (child->symbol == symbol::MOVE_FORWARD) {
+        math::Vec3f movement = attitude.heading * this->base_length;
+        math::Vec3f new_point = point + movement;
+
+        // Store the new position as a vertex.
+        Vertex vertex = { .position = new_point, .weight = child->strahler };
+        vertices.push_back(vertex);
+
+        // Update the current position.
+        point = new_point;
+      }
+
+      // Recursively visit the child.
+      compute_geometry(child, attitude, angle, point, vertices);
+    }
+  }
 
   /*
    * Strahler number / Horton-Strahler number
@@ -103,8 +187,8 @@ namespace ga {
             // Prepare the next node for the next symbol.
             if (i + 1 < str.size() 
                 && str.at(i + 1) != symbol::START_BRANCH
-                && str.at(i + 1) != symbol::END_BRANCH) {
-
+                && str.at(i + 1) != symbol::END_BRANCH)
+            {
               this->n_nodes++;
               
               Node *next = new Node('\0', 0, false);
@@ -120,8 +204,8 @@ namespace ga {
           // Prepare the next node for the next symbol.
           if (i + 1 < str.size()
               && str.at(i + 1) != symbol::START_BRANCH
-              && str.at(i + 1) != symbol::END_BRANCH) {
-
+              && str.at(i + 1) != symbol::END_BRANCH)
+          {
             this->n_nodes++;
 
             Node *next = new Node('\0', 0, false);
@@ -148,13 +232,6 @@ namespace ga {
       result += symbol::END_BRANCH;
   }
 
-  // Build the L-system string from the abstract syntax tree.
-  std::string Tree::get_lsystem_string() {
-    std::string result;
-    build_lsystem_string(this->root, result);
-    return result;
-  }
-
   Tree::Tree(const std::string& str, float length, float angle, float angle_d) {
     this->base_angle = angle;
     this->base_angle_d = angle_d;
@@ -178,6 +255,29 @@ namespace ga {
 
   int Tree::get_strahler() {
     return this->root->strahler;
+  }
+
+  // Build the L-system string from the abstract syntax tree.
+  std::string Tree::get_lsystem_string() {
+    std::string result;
+    build_lsystem_string(this->root, result);
+    return result;
+  }
+
+  // Get tree geometry.
+  std::vector<Vertex> Tree::get_vertices() {
+    // Initial turtle position.
+    math::Vec3f origin = { 0.f, 0.f, 0.f };
+
+    // Initial turtle attitude.
+    Attitude attitude = {
+      .heading = math::Vec3f::unit_z(),  // Initially, the turtle faces up.
+      .normal  = math::Vec3f::unit_x()
+    };    
+
+    std::vector<Vertex> vertices;
+    compute_geometry(this->root, attitude, this->base_angle, origin, vertices);
+    return vertices;
   }
 
   void Tree::delete_nodes(Node *node) {

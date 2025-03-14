@@ -36,10 +36,9 @@ int main(int argc, char *argv[]) {
     std::cout << "Branches: " << tree->get_n_branches() << std::endl;
     std::cout << "Strahler: " << tree->get_strahler()   << std::endl;
 
-
-    std::cout << r.string << std::endl << std::endl;
+    //std::cout << r.string << std::endl << std::endl;
     std::string rebuilt = tree->get_lsystem_string();
-    std::cout << rebuilt << std::endl;
+    //std::cout << rebuilt << std::endl;
     
     if (rebuilt == r.string) {
       std::cout << "Successful reconstruction!" << std::endl;
@@ -55,7 +54,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Test visualisation.
-  //graphics::visualise(gen_zero.at(0)->get_vertices(), 800, 600);
+  graphics::visualise(gen_zero.at(3)->get_vertices(), 800, 600);
 
   // Clean up.
   for (auto tree : gen_zero)
