@@ -14,7 +14,7 @@
 #include "mat33.h"
 #include "vec3.h"
 
-namespace ga {
+namespace genetics {
   struct Node;
 
   struct Vertex {

@@ -14,7 +14,7 @@
 #include "vec3.h"
 
 namespace graphics {
-  int visualise(std::vector<ga::Vertex> vertices, int width, int height);
+  int visualise(std::vector<genetics::Vertex> vertices, int width, int height);
 }
 
 #endif  // GRAPHICS_H

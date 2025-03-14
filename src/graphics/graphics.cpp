@@ -193,7 +193,7 @@ namespace graphics {
     glEnable(GL_LIGHTING);
   }
 
-  int visualise(std::vector<ga::Vertex> vertices, int width, int height) {
+  int visualise(std::vector<genetics::Vertex> vertices, int width, int height) {
     // Initialize GLFW and check for errors.
     if (!glfwInit()) {
       return -1;

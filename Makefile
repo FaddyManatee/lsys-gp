@@ -8,11 +8,11 @@ CXXFLAGS = -std=c++17 -Wall -lGL -lGLU -lglfw -g
 OBJ_DIR  = obj
 BIN_DIR  = bin
 MAIN_DIR = src/main
-GA_DIR   = src/ga
+GENETICS_DIR = src/genetics
 VIS_DIR  = src/graphics
 
 # Output executable name.
-EXE = $(BIN_DIR)/lsys-ga
+EXE = $(BIN_DIR)/lsys-gp
 
 
 OBJ = $(OBJ_DIR)/main.o $(OBJ_DIR)/file.o $(OBJ_DIR)/tree.o $(OBJ_DIR)/graphics.o
@@ -28,7 +28,7 @@ $(EXE): $(OBJ)
 $(OBJ_DIR)/%.o: $(MAIN_DIR)/%.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-$(OBJ_DIR)/%.o: $(GA_DIR)/%.cpp
+$(OBJ_DIR)/%.o: $(GENETICS_DIR)/%.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(OBJ_DIR)/%.o: $(VIS_DIR)/%.cpp

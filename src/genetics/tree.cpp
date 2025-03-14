@@ -12,7 +12,7 @@
 #include "../../include/tree.h"
 #include "../../include/symbols.h"
 
-namespace ga {
+namespace genetics {
   struct Node {
     std::vector<Node*> children;
     char symbol;

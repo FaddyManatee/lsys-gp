@@ -21,7 +21,7 @@ int main(int argc, char *argv[]) {
   std::string directory_path = argv[1];
   std::vector<file::File> files = file::read_all_files(directory_path);
 
-  std::vector<ga::Tree*> gen_zero;
+  std::vector<genetics::Tree*> gen_zero;
 
   // For each file, seperate the header from the string.
   for (const auto& file : files) {
@@ -31,7 +31,7 @@ int main(int argc, char *argv[]) {
     std::cout << "Length: " << r.length << std::endl;
     std::cout << "Angle: (" << r.angle << ", " << r.angle_d << ")" << std::endl;
 
-    ga::Tree *tree = new ga::Tree(r.string, 4.f, 20.f, 0.5f);
+    genetics::Tree *tree = new genetics::Tree(r.string, 4.f, 20.f, 0.5f);
     std::cout << "Nodes: "    << tree->get_n_nodes()    << std::endl;
     std::cout << "Branches: " << tree->get_n_branches() << std::endl;
     std::cout << "Strahler: " << tree->get_strahler()   << std::endl;

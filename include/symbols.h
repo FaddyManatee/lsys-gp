@@ -25,12 +25,7 @@ namespace symbol {
 
     // BRANCHING.
     START_BRANCH    = '[',
-    END_BRANCH      = ']',
-    CUT_BRANCH      = '%',
-
-    // ORGANS.
-    LEAF            = '#',
-    FLOWER          = '@'
+    END_BRANCH      = ']'
   };
 }
 
