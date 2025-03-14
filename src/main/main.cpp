@@ -32,10 +32,15 @@ int main(int argc, char *argv[]) {
     std::cout << "Angle: (" << r.angle << ", " << r.angle_d << ")" << std::endl;
 
     ga::Tree *tree = new ga::Tree(r.string, 4.f, 20.f, 0.5f);
-    std::cout << "Nodes: " << tree->node_count() << std::endl;
-    std::cout << "Branches: " << tree->branch_count() << std::endl;
-    std::cout << "Strahler: " << tree->strahler_number() << std::endl;
-    if (tree->get_string() == r.string) {
+    std::cout << "Nodes: "    << tree->get_n_nodes()    << std::endl;
+    std::cout << "Branches: " << tree->get_n_branches() << std::endl;
+    std::cout << "Strahler: " << tree->get_strahler()   << std::endl;
+
+    //std::cout << r.string << std::endl << std::endl;
+    std::string rebuilt = tree->get_lsystem_string();
+    //std::cout << rebuilt << std::endl;
+    
+    if (rebuilt == r.string) {
       std::cout << "Successful reconstruction!" << std::endl;
     }
     else {
@@ -49,7 +54,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Test visualisation.
-  graphics::visualise(gen_zero.at(0)->get_vertices(), 800, 600);
+  graphics::visualise(gen_zero.at(3)->get_vertices(), 800, 600);
 
   // Clean up.
   for (auto tree : gen_zero)
