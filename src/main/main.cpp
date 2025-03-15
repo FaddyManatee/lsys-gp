@@ -8,7 +8,7 @@
  */
 #include <iostream>
 #include <ostream>
-#include "../../include/evolve.h"
+#include "../../include/evolver.h"
 
 int main(int argc, char *argv[]) {
   if (argc != 2) {
@@ -17,7 +17,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Initialise the genetic programming framework.
-  auto gp_framework = genetics::Evolve(argv[1]);
+  auto gp_framework = genetics::Evolver(argv[1]);
 
   // Start the evolution process.
   gp_framework.start();

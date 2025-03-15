@@ -6,7 +6,6 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include <iostream>
 #include "../../include/fitness.h"
 
 namespace genetics {
@@ -15,14 +14,8 @@ namespace genetics {
     auto vertices = tree->get_vertices();
 
     float sum_y = 0.f;
-    for (auto vertex : vertices) {
-      //std::cout << "(";
-      //std::cout << vertex.position.x << ", ";
-      //std::cout << vertex.position.y << ", ";
-      //std::cout << vertex.position.z;
-      //std::cout << ")" << std::endl;
+    for (auto vertex : vertices)
       sum_y += vertex.position.y;
-    }
 
     return sum_y / vertices.size();
   }

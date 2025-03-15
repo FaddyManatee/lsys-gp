@@ -1,5 +1,5 @@
 /*
- * evolve.cpp
+ * evolver.cpp
  *
  * Date: 15/03/2025 01:51
  * Author: Thomas Morton
@@ -7,7 +7,7 @@
  * ID: 201492718
  */
 #include <iostream>
-#include "../../include/evolve.h"
+#include "../../include/evolver.h"
 #include "../../include/file.h"
 #include "../../include/graphics.h"
 
@@ -16,7 +16,7 @@ namespace genetics {
     std::vector<Tree*> individuals;
   };
   
-  Evolve::Evolve(const std::string& path) {
+  Evolver::Evolver(const std::string& path) {
     std::vector<file::File> files = file::read_all_files(path);
 
     auto gen_zero = Generation();
@@ -46,7 +46,7 @@ namespace genetics {
     this->gen_n = 0;
   }
 
-  void Evolve::start() {
+  void Evolver::start() {
     auto generation = this->generations.at(this->gen_n).individuals;
 
     // ...
@@ -55,12 +55,12 @@ namespace genetics {
     }
   }
 
-  int Evolve::DEBUG_visualise() {
+  int Evolver::DEBUG_visualise() {
     auto tree = this->generations.at(0).individuals.at(2);
     return graphics::visualise(tree->get_vertices(), 800, 600);
   }
 
-  Evolve::~Evolve() {
+  Evolver::~Evolver() {
     for (auto generation : this->generations) {
       for (auto tree : generation.individuals)
         delete tree;

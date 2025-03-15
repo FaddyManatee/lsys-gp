@@ -1,13 +1,13 @@
 /*
- * evolve.h
+ * evolver.h
  *
  * Date: 15/03/2025 01:51
  * Author: Thomas Morton
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#ifndef EVOLVE_H
-#define EVOLVE_H
+#ifndef EVOLVER_H
+#define EVOLVER_H
 
 #include <string>
 #include <vector>
@@ -16,10 +16,10 @@
 namespace genetics {
   struct Generation;
 
-  class Evolve {
+  class Evolver {
     public:
-      Evolve(const std::string& path);
-      ~Evolve();
+      Evolver(const std::string& path);
+      ~Evolver();
 
       void start(); 
       int DEBUG_visualise();
@@ -30,5 +30,5 @@ namespace genetics {
   };
 }
 
-#endif  // EVOLVE_H
+#endif  // EVOLVER_H
 

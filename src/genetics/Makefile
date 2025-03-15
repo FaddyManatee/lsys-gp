@@ -3,9 +3,9 @@ CXX = g++
 CXXFLAGS = -std=c++17 -Wall -g
 
 # Source files.
-SRC = tree.cpp evolve.cpp fitness.cpp file.cpp
+SRC = tree.cpp evolver.cpp fitness.cpp file.cpp
 OBJ_DIR = ../obj
-OBJ = $(OBJ_DIR)/tree.o $(OBJ_DIR)/evolve.o $(OBJ_DIR)/file.o
+OBJ = $(OBJ_DIR)/tree.o $(OBJ_DIR)/evolver.o $(OBJ_DIR)/file.o
 
 # Rule to build object files.
 $(OBJ_DIR)/%.o: %.cpp
