@@ -1,5 +1,5 @@
 /*
- * main.h
+ * file.h
  *
  * Date: 12/02/2025 13:05
  * Author: Thomas Morton
@@ -12,21 +12,23 @@
 #include <string>
 #include <vector>
 
-namespace file {
-  struct File {
-    std::string name;
-    std::string content;
-  };
+namespace genetics {
+  namespace file {
+    struct File {
+      std::string name;
+      std::string content;
+    };
 
-  struct Result {
-    float length;
-    float angle;
-    float angle_d;
-    std::string string;
-  };
+    struct Result {
+      float length;
+      float angle;
+      float angle_d;
+      std::string string;
+    };
 
-  Result parse_file(const File& file);
-  std::vector<File> read_all_files(const std::string& directory_path);
+    Result parse_file(const File& file);
+    std::vector<File> read_all_files(const std::string& directory_path);
+  }
 }
 
 #endif  // FILE_H

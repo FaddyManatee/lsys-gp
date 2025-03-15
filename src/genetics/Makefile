@@ -3,13 +3,12 @@ CXX = g++
 CXXFLAGS = -std=c++17 -Wall -g
 
 # Source files.
-SRC = tree.cpp
+SRC = tree.cpp evolve.cpp file.cpp
 OBJ_DIR = ../obj
-OBJ = $(OBJ_DIR)/tree.o
-HEADERS = ../../include/tree.h ../../include/symbols.h
+OBJ = $(OBJ_DIR)/tree.o $(OBJ_DIR)/evolve.o $(OBJ_DIR)/file.o
 
 # Rule to build object files.
-$(OBJ_DIR)/%.o: %.cpp $(HEADERS)
+$(OBJ_DIR)/%.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 .PHONY: clean
