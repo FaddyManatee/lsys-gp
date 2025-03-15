@@ -24,7 +24,7 @@ namespace genetics {
       int DEBUG_visualise();
 
     private:
-      std::vector<Tree*> gen_zero;
+      std::vector<Generation> generations;
   };
 }
 

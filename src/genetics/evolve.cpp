@@ -12,14 +12,20 @@
 #include "../../include/graphics.h"
 
 namespace genetics {
+  struct Generation {
+    std::vector<Tree*> individuals;
+  };
+  
   Evolve::Evolve(const std::string& path) {
     std::vector<file::File> files = file::read_all_files(path);
+
+    auto gen_zero = Generation();
 
     // For each file, seperate the header from the string.
     for (const auto& file : files) {
       file::Result r = file::parse_file(file);
 
-      Tree *tree = new Tree(r.string, 4.f, 20.f, 0.5f);
+      auto tree = new Tree(r.string, 4.f, 20.f, 0.5f);
       std::cout << "Name:"      << file.name              << std::endl;
       std::cout << "Nodes: "    << tree->get_n_nodes()    << std::endl;
       std::cout << "Branches: " << tree->get_n_branches() << std::endl;
@@ -31,18 +37,22 @@ namespace genetics {
       else
         std::cout << "Reconstruction failed!" << std::endl;
       std::cout << std::endl;
-
-      this->gen_zero.push_back(tree);
+      
+      gen_zero.individuals.push_back(tree);
     }
+    this->generations.push_back(gen_zero);
   }
 
   int Evolve::DEBUG_visualise() {
-    return graphics::visualise(gen_zero.at(0)->get_vertices(), 800, 600);
+    auto tree = this->generations.at(0).individuals.at(0);
+    return graphics::visualise(tree->get_vertices(), 800, 600);
   }
 
   Evolve::~Evolve() {
-    for (auto tree : this->gen_zero)
-      delete tree;
+    for (auto generation : this->generations) {
+      for (auto tree : generation.individuals)
+        delete tree;
+    }
   }
 }
 
