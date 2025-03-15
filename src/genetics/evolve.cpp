@@ -25,10 +25,11 @@ namespace genetics {
     for (const auto& file : files) {
       file::Result r = file::parse_file(file);
 
-      auto tree = new Tree(r.string, 4.f, 20.f, 0.5f);
-      std::cout << "Name:"      << file.name              << std::endl;
+      auto tree = new Tree(r.string, 4.f, 20.f, 10.f);
+      std::cout << "Name: "     << file.name              << std::endl;
       std::cout << "Nodes: "    << tree->get_n_nodes()    << std::endl;
       std::cout << "Branches: " << tree->get_n_branches() << std::endl;
+      std::cout << "Fitness: "  << tree->get_fitness()    << std::endl;
       std::cout << "Strahler: " << tree->get_strahler()   << std::endl;
 
       std::string rebuilt = tree->get_lsystem_string();  
@@ -40,11 +41,22 @@ namespace genetics {
       
       gen_zero.individuals.push_back(tree);
     }
+
     this->generations.push_back(gen_zero);
+    this->gen_n = 0;
+  }
+
+  void Evolve::start() {
+    auto generation = this->generations.at(this->gen_n).individuals;
+
+    // ...
+    for (auto tree : generation) {
+      ; 
+    }
   }
 
   int Evolve::DEBUG_visualise() {
-    auto tree = this->generations.at(0).individuals.at(0);
+    auto tree = this->generations.at(0).individuals.at(2);
     return graphics::visualise(tree->get_vertices(), 800, 600);
   }
 

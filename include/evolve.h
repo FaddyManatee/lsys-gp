@@ -21,9 +21,11 @@ namespace genetics {
       Evolve(const std::string& path);
       ~Evolve();
 
+      void start(); 
       int DEBUG_visualise();
 
     private:
+      int gen_n;
       std::vector<Generation> generations;
   };
 }

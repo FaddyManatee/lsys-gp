@@ -20,6 +20,7 @@ int main(int argc, char *argv[]) {
   auto gp_framework = genetics::Evolve(argv[1]);
 
   // Start the evolution process.
+  gp_framework.start();
   
   // Test visualisation (on the first tree).
   gp_framework.DEBUG_visualise();

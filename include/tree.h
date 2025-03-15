@@ -27,9 +27,11 @@ namespace genetics {
       Tree(const std::string& str, float length, float angle, float angle_d);
       ~Tree();
 
-      int get_n_nodes();
-      int get_n_branches();
-      int get_strahler();
+      float get_fitness();
+      int   get_n_nodes();
+      int   get_n_branches();
+      int   get_strahler();
+
       std::string get_lsystem_string();
       std::vector<Vertex> get_vertices(); 
 
@@ -38,21 +40,23 @@ namespace genetics {
       float base_length;
       float base_angle;
       float base_angle_d;
+      float fitness;
+      int   n_nodes;
+      int   n_branches;
 
-      int n_nodes;
-      int n_branches;
+      std::vector<Vertex> vertices;
  
       void build_tree(const std::string& str);
-      void build_lsystem_string(Node *node, std::string& result);
-      void compute_strahler(Node *node);
-      void delete_nodes(Node *node);
+      void build_lsystem_string(const Node *node, std::string& result); 
       void compute_vertices(
-        Node *node,
+        const Node *node,
         float angle,
         math::Vec3f point,
         math::Vec3f heading,
         std::vector<Vertex>& vertices
       );
+      void compute_strahler(Node *node);
+      void delete_nodes(Node *node);
       math::Vec3f apply_rotation(char symbol, math::Vec3f vector, float& angle);
   };
 }

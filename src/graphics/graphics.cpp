@@ -158,8 +158,8 @@ namespace graphics {
     // Save the current transformation matrix.
     glPushMatrix();
 
-    // Translate to the centre of the sphere (using the turtle's coordinate system).
-    glTranslatef(centre.x, centre.z, centre.y);
+    // Translate to the centre of the sphere.
+    glTranslatef(centre.x, centre.y, centre.z);
 
     GLfloat material[] = { colour.x, colour.y, colour.z, 1.0f };
     glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, material);
@@ -186,8 +186,8 @@ namespace graphics {
     glLineWidth(width);  
 
     glBegin(GL_LINES);
-      glVertex3f(start.x, start.z, start.y);
-      glVertex3f(end.x, end.z, end.y);
+      glVertex3f(start.x, start.y, start.z);
+      glVertex3f(end.x, end.y, end.z);
     glEnd();
 
     glEnable(GL_LIGHTING);
@@ -226,7 +226,7 @@ namespace graphics {
     
       // Process user input (mouse and keyboard).
       camera.process_input(window);
-      camera.mouse_look(window, width, height);
+      //camera.mouse_look(window, width, height);
 
       // Reset the view matrix.
       glLoadIdentity();

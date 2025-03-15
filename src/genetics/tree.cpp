@@ -9,8 +9,9 @@
 #include <algorithm>
 #include <stack>
 #include <vector>
-#include "../../include/tree.h"
+#include "../../include/fitness.h"
 #include "../../include/symbols.h"
+#include "../../include/tree.h"
 
 namespace genetics {
   struct Node {
@@ -42,34 +43,28 @@ namespace genetics {
         angle += this->base_angle_d;
         break;
 
-      // Yaw Left (around Y-axis).
       case symbol::YAW_LEFT:
-        rotation = rotation * math::Mat33f::rotate_y(-angle);
+        rotation = rotation * math::Mat33f::rotate_z(-angle);
         break;
 
-      // Yaw Right (around Y-axis).
       case symbol::YAW_RIGHT:
-        rotation = rotation * math::Mat33f::rotate_y(angle);
+        rotation = rotation * math::Mat33f::rotate_z(angle);
         break;
 
-      // Pitch Down (around X-axis).
       case symbol::PITCH_DOWN:
         rotation = rotation * math::Mat33f::rotate_x(-angle);
         break;
 
-      // Pitch Up (around X-axis).
       case symbol::PITCH_UP:
         rotation = rotation * math::Mat33f::rotate_x(angle);
         break;
 
-      // Roll Left (around Z-axis).
       case symbol::ROLL_LEFT:
-        rotation = rotation * math::Mat33f::rotate_z(-angle);
+        rotation = rotation * math::Mat33f::rotate_y(-angle);
         break;
 
-      // Roll Right (around Z-axis).
       case symbol::ROLL_RIGHT:
-        rotation = rotation * math::Mat33f::rotate_z(angle);
+        rotation = rotation * math::Mat33f::rotate_y(angle);
         break;
     }
     
@@ -77,7 +72,7 @@ namespace genetics {
   }
 
   void Tree::compute_vertices(
-    Node *node,
+    const Node *node,
     float angle,
     math::Vec3f point,
     math::Vec3f heading,
@@ -111,7 +106,7 @@ namespace genetics {
       // Recursively visit the child.
       compute_vertices(child, angle, point, heading, vertices);
     }
-  } 
+  }
 
   /*
    * Strahler number / Horton-Strahler number
@@ -162,7 +157,7 @@ namespace genetics {
   void Tree::build_tree(const std::string& str) {
     std::stack<Node*> stack;
 
-    Node *current = this->root;
+    auto current = this->root;
 
     for (size_t i = 0; i < str.size(); ++i) {
       char c = str.at(i);
@@ -175,7 +170,7 @@ namespace genetics {
           stack.push(current);
          
           // Prepare the next node for the next symbol.
-          Node *next = new Node('\0', 0, true);
+          auto next = new Node('\0', 0, true);
           current->children.push_back(next);
           current = next;
           break;
@@ -193,7 +188,7 @@ namespace genetics {
             {
               this->n_nodes++;
               
-              Node *next = new Node('\0', 0, false);
+              auto next = new Node('\0', 0, false);
               current->children.push_back(next);
               current = next;
             }
@@ -210,7 +205,7 @@ namespace genetics {
           {
             this->n_nodes++;
 
-            Node *next = new Node('\0', 0, false);
+            auto next = new Node('\0', 0, false);
             current->children.push_back(next);
             current = next;
           }
@@ -219,7 +214,7 @@ namespace genetics {
     }
   }
 
-  void Tree::build_lsystem_string(Node *node, std::string& result) {
+  void Tree::build_lsystem_string(const Node *node, std::string& result) {
     if (node->branch_start)
       result += symbol::START_BRANCH;
 
@@ -240,11 +235,22 @@ namespace genetics {
     this->base_length = length;
 
     this->root = new Node('\0', 0, false);
-    this->n_nodes = 1;
+    this->fitness    = 0.f;
+    this->n_nodes    = 1;
     this->n_branches = 0;
 
     build_tree(str);
     compute_strahler(this->root);
+
+    math::Vec3f origin  = { 0.f, 0.f, 0.f };      // Initial turtle position.
+    math::Vec3f heading = math::Vec3f::unit_y();  // Initial turtle heading (up).
+    compute_vertices(this->root, this->base_angle, origin, heading, this->vertices);
+
+    this->fitness = Fitness::evaluate_fitness(this);
+  }
+
+  float Tree::get_fitness() {
+    return this->fitness;
   }
 
   int Tree::get_n_nodes() {
@@ -266,14 +272,8 @@ namespace genetics {
     return result;
   }
 
-  // Get tree geometry.
   std::vector<Vertex> Tree::get_vertices() {
-    // Initial turtle position.
-    math::Vec3f origin = { 0.f, 0.f, 0.f }; 
-
-    std::vector<Vertex> vertices;
-    compute_vertices(this->root, this->base_angle, origin, math::Vec3f::unit_z(), vertices);
-    return vertices;
+    return this->vertices;
   }
 
   void Tree::delete_nodes(Node *node) {
