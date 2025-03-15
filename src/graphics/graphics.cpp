@@ -158,8 +158,8 @@ namespace graphics {
     // Save the current transformation matrix.
     glPushMatrix();
 
-    // Translate to the centre of the sphere.
-    glTranslatef(centre.x, centre.y, centre.z);
+    // Translate to the centre of the sphere (using the turtle's coordinate system).
+    glTranslatef(centre.x, centre.z, centre.y);
 
     GLfloat material[] = { colour.x, colour.y, colour.z, 1.0f };
     glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, material);
@@ -186,8 +186,8 @@ namespace graphics {
     glLineWidth(width);  
 
     glBegin(GL_LINES);
-      glVertex3f(start.x, start.y, start.z);
-      glVertex3f(end.x, end.y, end.z);
+      glVertex3f(start.x, start.z, start.y);
+      glVertex3f(end.x, end.z, end.y);
     glEnd();
 
     glEnable(GL_LIGHTING);
