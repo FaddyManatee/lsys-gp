@@ -7,9 +7,10 @@
  * ID: 201492718
  */
 #include "../../include/fitness.h"
+#include "../../include/tree.h"
 
 namespace genetics {
-  float Fitness::height_score(Tree *tree) {
+  void Fitness::compute_height_score(Tree *tree) {
     
     auto vertices = tree->get_vertices();
 
@@ -17,11 +18,19 @@ namespace genetics {
     for (auto vertex : vertices)
       sum_y += vertex.position.y;
 
-    return sum_y / vertices.size();
+    this->height_score = sum_y / vertices.size();
   }
 
-  float Fitness::evaluate_fitness(Tree *tree) {
-    return height_score(tree);
+  Fitness::Fitness(Tree *tree) {
+    this->compute_height_score(tree); 
+  }
+
+  float Fitness::get_score() {
+    return this->height_score;
+  }
+
+  float Fitness::get_height_score() {
+    return this->height_score;
   }
 }
 

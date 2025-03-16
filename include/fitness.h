@@ -9,18 +9,20 @@
 #ifndef FITNESS_H
 #define FITNESS_H
 
-#include "tree.h"
-
 namespace genetics {
-  // Static class for evaluating the fitness of trees.
+  class Tree;
+
   class Fitness {
     public:
-      static float evaluate_fitness(Tree *tree);
+      Fitness(Tree *tree);
+
+      float get_score();
+      float get_height_score();
     
     private:
-      Fitness();
+      float height_score;
 
-      static float height_score(Tree *tree);
+      void compute_height_score(Tree *tree);
   };
 }
 

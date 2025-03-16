@@ -11,6 +11,7 @@
 
 #include <string>
 #include <vector>
+#include "fitness.h"
 #include "mat33.h"
 #include "vec3.h"
 
@@ -27,22 +28,22 @@ namespace genetics {
       Tree(const std::string& str, float length, float angle, float angle_d);
       ~Tree();
 
-      float get_fitness();
-      int   get_n_nodes();
-      int   get_n_branches();
-      int   get_strahler();
+      Fitness get_fitness();
+      int     get_n_nodes();
+      int     get_n_branches();
+      int     get_strahler();
 
       std::string get_lsystem_string();
       std::vector<Vertex> get_vertices(); 
 
     private:
-      Node *root;
-      float base_length;
-      float base_angle;
-      float base_angle_d;
-      float fitness;
-      int   n_nodes;
-      int   n_branches;
+      Node    *root;
+      Fitness *fitness;
+      float    base_length;
+      float    base_angle;
+      float    base_angle_d;
+      int      n_nodes;
+      int      n_branches;
 
       std::vector<Vertex> vertices;
  

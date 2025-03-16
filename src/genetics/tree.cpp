@@ -85,7 +85,7 @@ namespace genetics {
     for (auto child : node->children) {
       // If this is a rotation node, apply the rotation.
       if (child->symbol != symbol::MOVE_FORWARD)
-        heading = apply_rotation(child->symbol, heading, angle);
+        heading = this->apply_rotation(child->symbol, heading, angle);
 
       // If this is an 'F' node (move forward), calculate the new position.
       if (child->symbol == symbol::MOVE_FORWARD) {
@@ -104,7 +104,7 @@ namespace genetics {
       }
 
       // Recursively visit the child.
-      compute_vertices(child, angle, point, heading, vertices);
+      this->compute_vertices(child, angle, point, heading, vertices);
     }
   }
 
@@ -134,7 +134,7 @@ namespace genetics {
 
     // Recursively compute Strahler numbers for each child.
     for (auto child : node->children) {
-        compute_strahler(child);
+        this->compute_strahler(child);
         child_numbers.push_back(child->strahler);
     }
 
@@ -221,9 +221,8 @@ namespace genetics {
     result += node->symbol;
 
     // Recursively rebuild the L-system string.
-    for (Node *child : node->children) {
-      build_lsystem_string(child, result);
-    }
+    for (auto child : node->children)
+      this->build_lsystem_string(child, result);
 
     if (node->branch_start)
       result += symbol::END_BRANCH;
@@ -235,22 +234,21 @@ namespace genetics {
     this->base_length = length;
 
     this->root = new Node('\0', 0, false);
-    this->fitness    = 0.f;
     this->n_nodes    = 1;
     this->n_branches = 0;
 
-    build_tree(str);
-    compute_strahler(this->root);
+    this->build_tree(str);
+    this->compute_strahler(this->root);
 
     math::Vec3f origin  = { 0.f, 0.f, 0.f };      // Initial turtle position.
     math::Vec3f heading = math::Vec3f::unit_y();  // Initial turtle heading (up).
-    compute_vertices(this->root, this->base_angle, origin, heading, this->vertices);
+    this->compute_vertices(this->root, this->base_angle, origin, heading, this->vertices);
 
-    this->fitness = Fitness::evaluate_fitness(this);
+    this->fitness = new Fitness(this);
   }
 
-  float Tree::get_fitness() {
-    return this->fitness;
+  Fitness Tree::get_fitness() {
+    return *fitness;
   }
 
   int Tree::get_n_nodes() {
@@ -268,7 +266,7 @@ namespace genetics {
   // Build the L-system string from the abstract syntax tree.
   std::string Tree::get_lsystem_string() {
     std::string result;
-    build_lsystem_string(this->root, result);
+    this->build_lsystem_string(this->root, result);
     return result;
   }
 
@@ -278,12 +276,13 @@ namespace genetics {
 
   void Tree::delete_nodes(Node *node) {
     for (auto child : node->children)
-      delete_nodes(child);
+      this->delete_nodes(child);
     delete node;
   }
 
   Tree::~Tree() {
-    delete_nodes(this->root);
+    this->delete_nodes(this->root);
+    delete this->fitness;
   }
 }
 

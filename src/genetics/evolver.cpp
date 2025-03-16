@@ -26,11 +26,11 @@ namespace genetics {
       file::Result r = file::parse_file(file);
 
       auto tree = new Tree(r.string, 4.f, 20.f, 10.f);
-      std::cout << "Name: "     << file.name              << std::endl;
-      std::cout << "Nodes: "    << tree->get_n_nodes()    << std::endl;
-      std::cout << "Branches: " << tree->get_n_branches() << std::endl;
-      std::cout << "Fitness: "  << tree->get_fitness()    << std::endl;
-      std::cout << "Strahler: " << tree->get_strahler()   << std::endl;
+      std::cout << "Name: "     << file.name                       << std::endl;
+      std::cout << "Nodes: "    << tree->get_n_nodes()             << std::endl;
+      std::cout << "Branches: " << tree->get_n_branches()          << std::endl;
+      std::cout << "Fitness: "  << tree->get_fitness().get_score() << std::endl;
+      std::cout << "Strahler: " << tree->get_strahler()            << std::endl;
 
       std::string rebuilt = tree->get_lsystem_string();  
       if (rebuilt == r.string)

@@ -40,6 +40,6 @@ $(OBJ_DIR) $(BIN_DIR):
 
 # Clean up the build.
 clean:
-	rm -rf $(OBJ_DIR)/*.o $(BIN_DIR)/lsys-ga
+	rm -rf $(OBJ_DIR)/*.o $(BIN_DIR)/lsys-gp
 
 .PHONY: all clean

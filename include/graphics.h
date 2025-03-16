@@ -11,7 +11,6 @@
 
 #include <vector>
 #include "tree.h"
-#include "vec3.h"
 
 namespace graphics {
   int visualise(std::vector<genetics::Vertex> vertices, int width, int height);
