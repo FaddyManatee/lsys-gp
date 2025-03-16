@@ -11,13 +11,14 @@
 
 #include <string>
 #include <vector>
+#include "tree.h"
 
 namespace genetics {
   struct Generation;
 
   class Evolver {
     public:
-      Evolver(const std::string& path);
+      Evolver(const std::string& path, int n_solutions);
       ~Evolver();
 
       void start(); 
@@ -25,7 +26,12 @@ namespace genetics {
 
     private:
       int gen_n;
+      int n_solutions;
       std::vector<Generation> generations;
+
+      void  compute_average_fitness(Generation& generation);
+      void  find_fittest(Generation& generation);
+      Tree *tournament(const Generation& generation, int tournament_size);
   };
 }
 

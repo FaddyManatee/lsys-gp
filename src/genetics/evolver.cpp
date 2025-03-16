@@ -6,6 +6,9 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
+#include <algorithm>
+#include <cstdlib>
+#include <ctime>
 #include <iostream>
 #include "../../include/evolver.h"
 #include "../../include/file.h"
@@ -14,9 +17,45 @@
 namespace genetics {
   struct Generation {
     std::vector<Tree*> individuals;
+    std::vector<Tree*> optimal;
+    float average_fitness;
   };
+
+  void Evolver::compute_average_fitness(Generation& generation) {
+    float sum_fitness = 0.f;
+    for (auto tree : generation.individuals)
+      sum_fitness += tree->get_fitness().get_score(); 
+    generation.average_fitness = sum_fitness / generation.individuals.size();
+  }
+
+  void Evolver::find_fittest(Generation& generation) {
+    for (int i = 0; i < this->n_solutions && i < generation.individuals.size(); ++i)
+      generation.optimal.push_back(generation.individuals.at(i));
+  }
+
+  Tree *Evolver::tournament(const Generation& generation, int size) {
+    Tree *winner;
+
+    // Seed the random number generator using the current time.
+    std::srand(std::time(0));
+    
+    // Select a random subset of individuals from the generation.
+    std::vector<Tree*> subset;
+    for (int i = 0; i < size; ++i) {
+      int index = std::rand() % generation.individuals.size();
+      subset.push_back(generation.individuals.at(index));
+    }
+
+    // Find the fittest individual in this subset.
+    winner = *std::max_element(subset.begin(), subset.end(), 
+      [](Tree *a, Tree *b) {
+        return a->get_fitness().get_score() < b->get_fitness().get_score();
+      });
+
+    return winner;
+  }
   
-  Evolver::Evolver(const std::string& path) {
+  Evolver::Evolver(const std::string& path, int n_solutions) {
     std::vector<file::File> files = file::read_all_files(path);
 
     auto gen_zero = Generation();
@@ -44,15 +83,24 @@ namespace genetics {
 
     this->generations.push_back(gen_zero);
     this->gen_n = 0;
+    this->n_solutions = n_solutions;
   }
 
   void Evolver::start() {
-    auto generation = this->generations.at(this->gen_n).individuals;
+    auto generation = this->generations.at(this->gen_n);
 
-    // ...
-    for (auto tree : generation) {
-      ; 
-    }
+    // Sort individuals by fitness in descending order.
+    std::sort(generation.individuals.begin(), generation.individuals.end(), 
+      [](Tree *a, Tree *b) {
+        return a->get_fitness().get_score() > b->get_fitness().get_score();
+      });
+
+    this->compute_average_fitness(generation);
+    this->find_fittest(generation);
+    
+    auto parent = this->tournament(generation, 4);
+    std::cout << "Average fitness: " << generation.average_fitness << std::endl;
+    std::cout << "Selected tree with fitness: " << parent->get_fitness().get_score() << std::endl;
   }
 
   int Evolver::DEBUG_visualise() {

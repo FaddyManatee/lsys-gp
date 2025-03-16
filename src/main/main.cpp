@@ -17,7 +17,7 @@ int main(int argc, char *argv[]) {
   }
 
   // Initialise the genetic programming framework.
-  auto gp_framework = genetics::Evolver(argv[1]);
+  auto gp_framework = genetics::Evolver(argv[1], 1);
 
   // Start the evolution process.
   gp_framework.start();
