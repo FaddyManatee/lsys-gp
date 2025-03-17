@@ -13,7 +13,6 @@
 #include <iostream>
 #include <ostream>
 #include "../../include/evolver.h"
-#include "../../include/generation.h"
 #include "../../include/graphics.h"
 
 namespace genetics {
@@ -86,7 +85,7 @@ namespace genetics {
 
     while (this->current_generation < max_gen && fittest->get_fitness().get_score() < max_fitness) {
       std::vector<Tree*> next_individuals;
-      // Iterate over all indiviudals.
+      // for 1..len(individuals) do:
         // Choose 1 of 3 genetic operations (with probability):
           // 1. Reproduce (Copy into next generation).
           // 2. Crossover (Swap-in subtree from another individual).

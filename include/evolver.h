@@ -12,11 +12,10 @@
 #include <string>
 #include <vector>
 #include "config.h"
+#include "generation.h"
 #include "tree.h"
 
 namespace genetics {
-  struct Generation;
-
   class Evolver {
     public:
       Evolver(const std::string& path_gen_zero, const std::string& path_config);
