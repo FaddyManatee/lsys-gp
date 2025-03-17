@@ -27,13 +27,11 @@ namespace genetics {
 
     private:
       Config *config;
-      int     gen_n;
+      int     current_generation;
 
       std::vector<Generation> generations;
 
-      void  compute_average_fitness(Generation& generation);
-      void  find_fittest(Generation& generation);
-      Tree *host_selection_tournament(const Generation& generation, int size);
+      Tree *host_selection_tournament();
   };
 }
 
