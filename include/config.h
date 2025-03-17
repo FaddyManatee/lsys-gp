@@ -1,0 +1,36 @@
+/*
+ * config.h
+ *
+ * Date: 17/03/2025 00:49
+ * Author: Thomas Morton
+ * Email: sc21tam@leeds.ac.uk
+ * ID: 201492718
+ */
+#ifndef CONFIG_H
+#define CONFIG_H
+
+#include <string>
+
+namespace genetics {
+  class Config {
+    public:
+      Config(const std::string& config_file_path);
+
+      int get_n_solutions();
+      int get_max_generations();
+      int get_target_fitness();
+      int get_tournament_size();
+
+    private:
+      int n_solutions;      // Number of most fit individuals to report.
+      int max_generations;  // Maximum number of generations to consider.
+      int target_fitness;   // Stop evolving if this is reached.
+      int tournament_size;  // Tournament size (selection pressure).
+      
+      void parse_config_file(const std::string& path);
+      int parse_int(const std::string& value, const std::string& key);
+  };
+}
+
+#endif  // CONFIG_H
+

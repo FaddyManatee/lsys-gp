@@ -15,7 +15,8 @@ VISUALS_DIR  = src/graphics
 EXE = $(BIN_DIR)/lsys-gp
 
 OBJ = $(OBJ_DIR)/main.o $(OBJ_DIR)/file.o $(OBJ_DIR)/tree.o \
-      $(OBJ_DIR)/evolver.o $(OBJ_DIR)/fitness.o $(OBJ_DIR)/graphics.o
+      $(OBJ_DIR)/evolver.o $(OBJ_DIR)/config.o \
+			$(OBJ_DIR)/fitness.o $(OBJ_DIR)/graphics.o
 
 # Default target.
 all: $(EXE)

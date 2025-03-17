@@ -11,6 +11,7 @@
 
 #include <string>
 #include <vector>
+#include "config.h"
 #include "tree.h"
 
 namespace genetics {
@@ -18,20 +19,21 @@ namespace genetics {
 
   class Evolver {
     public:
-      Evolver(const std::string& path, int n_solutions);
+      Evolver(const std::string& path_gen_zero, const std::string& path_config);
       ~Evolver();
 
       void start(); 
       int DEBUG_visualise();
 
     private:
-      int gen_n;
-      int n_solutions;
+      Config *config;
+      int     gen_n;
+
       std::vector<Generation> generations;
 
       void  compute_average_fitness(Generation& generation);
       void  find_fittest(Generation& generation);
-      Tree *tournament(const Generation& generation, int tournament_size);
+      Tree *host_selection_tournament(const Generation& generation, int tournament_size);
   };
 }
 

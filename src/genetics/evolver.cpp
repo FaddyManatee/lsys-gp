@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cstdlib>
 #include <ctime>
+#include <exception>
 #include <iostream>
 #include "../../include/evolver.h"
 #include "../../include/file.h"
@@ -29,11 +30,12 @@ namespace genetics {
   }
 
   void Evolver::find_fittest(Generation& generation) {
-    for (int i = 0; i < this->n_solutions && i < generation.individuals.size(); ++i)
+    int n_solutions = this->config->get_n_solutions();
+    for (int i = 0; i < n_solutions && i < generation.individuals.size(); ++i)
       generation.optimal.push_back(generation.individuals.at(i));
   }
 
-  Tree *Evolver::tournament(const Generation& generation, int size) {
+  Tree *Evolver::host_selection_tournament(const Generation& generation, int size) {
     Tree *winner;
 
     // Seed the random number generator using the current time.
@@ -55,8 +57,16 @@ namespace genetics {
     return winner;
   }
   
-  Evolver::Evolver(const std::string& path, int n_solutions) {
-    std::vector<file::File> files = file::read_all_files(path);
+  Evolver::Evolver(const std::string& path_gen_zero, const std::string& path_config) {
+    std::vector<file::File> files = file::read_all_files(path_gen_zero);
+
+    try {
+      this->config = new Config(path_config);
+    }
+    catch (const std::exception& e) {
+      std::cerr << "Error loading configuration file: " << e.what() << std::endl;
+      throw;
+    }
 
     auto gen_zero = Generation();
 
@@ -83,7 +93,6 @@ namespace genetics {
 
     this->generations.push_back(gen_zero);
     this->gen_n = 0;
-    this->n_solutions = n_solutions;
   }
 
   void Evolver::start() {
@@ -98,7 +107,7 @@ namespace genetics {
     this->compute_average_fitness(generation);
     this->find_fittest(generation);
     
-    auto parent = this->tournament(generation, 4);
+    auto parent = this->host_selection_tournament(generation, 4);
     std::cout << "Average fitness: " << generation.average_fitness << std::endl;
     std::cout << "Selected tree with fitness: " << parent->get_fitness().get_score() << std::endl;
   }
@@ -109,6 +118,7 @@ namespace genetics {
   }
 
   Evolver::~Evolver() {
+    delete this->config;
     for (auto generation : this->generations) {
       for (auto tree : generation.individuals)
         delete tree;

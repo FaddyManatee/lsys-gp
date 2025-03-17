@@ -6,24 +6,34 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
+#include <exception>
 #include <iostream>
 #include <ostream>
 #include "../../include/evolver.h"
 
 int main(int argc, char *argv[]) {
-  if (argc != 2) {
-    std::cout << "Usage: " << argv[0] << " <abspath-to-lsystem-strings>" << std::endl;
-    return 0;
+  if (argc != 3) {
+    std::cout << "Usage: " << argv[0];
+    std::cout << " <abspath-to-generation-zero> ";
+    std::cout << " <abspath-to-config-file>";
+    std::cout << std::endl;
+    return 1;
   }
 
-  // Initialise the genetic programming framework.
-  auto gp_framework = genetics::Evolver(argv[1], 1);
+  try {
+    // Initialise the genetic programming framework with the given configuration file.
+    auto gp_framework = genetics::Evolver(argv[1], argv[2]);
 
-  // Start the evolution process.
-  gp_framework.start();
-  
-  // Test visualisation (on the first tree).
-  gp_framework.DEBUG_visualise();
+    // Start the evolution process.
+    gp_framework.start();
+        
+    // Test visualisation.
+    //gp_framework.DEBUG_visualise();
+  }
+  catch (const std::exception& e) {
+    std::cerr << "Error during evolution: " << e.what() << std::endl;
+    return 1;
+  }
 
   return 0;
 }
