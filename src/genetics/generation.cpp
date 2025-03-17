@@ -26,7 +26,7 @@ namespace genetics {
     std::string content;
   };
 
-  struct Result {
+  struct FileResult {
     float angle;
     float angle_d;
     std::string string;
@@ -50,10 +50,10 @@ namespace genetics {
     }
   }
 
-  Result Generation::parse_file(const File& file) {
+  FileResult Generation::parse_file(const File& file) {
     std::istringstream stream(file.content);
     std::string line;
-    Result result;
+    FileResult result;
 
     // Read the header line with angle.
     bool angle_found = false;
@@ -153,7 +153,7 @@ namespace genetics {
   void Generation::sort_by_fittest() {
     // Sort the individuals based on their fitness score in descending order.
     std::sort(this->individuals.begin(), this->individuals.end(), 
-      [](Tree *a, Tree *b) {
+      [](auto a, auto b) {
         return a->get_fitness().get_score() > b->get_fitness().get_score();
       });  
   }
@@ -167,7 +167,7 @@ namespace genetics {
       // For each file, separate the header from the string.
       for (const auto& file : files) {
         try {
-          Result r = parse_file(file);
+          FileResult r = parse_file(file);
 
           auto tree = new Tree(r.string, 4.f, 20.f, 10.f);
           std::cout << "Name: "     << file.name                       << std::endl;
@@ -198,18 +198,18 @@ namespace genetics {
     }
   }
 
-  Generation::Generation(const std::vector<Tree*>& trees) {
+  Generation::Generation(const std::vector<Tree const *>& trees) {
     this->individuals = trees;
     this->compute_average_fitness();
     this->sort_by_fittest();
   }
 
-  std::vector<Tree*> Generation::get_individuals() const {
+  std::vector<Tree const *> Generation::get_individuals() const {
     return this->individuals;
   }
 
-  std::vector<Tree*> Generation::get_fittest_individuals(int n) const {
-    std::vector<Tree*> fittest;
+  std::vector<Tree const *> Generation::get_fittest_individuals(int n) const {
+    std::vector<Tree const *> fittest;
 
     for (int i = 0; i < n && i < this->individuals.size(); ++i)
       fittest.push_back(this->individuals.at(i));

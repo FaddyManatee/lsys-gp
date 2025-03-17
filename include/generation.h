@@ -15,26 +15,26 @@
 
 namespace genetics {
   struct File;
-  struct Result;
+  struct FileResult;
   
   class Generation {
     public:
       Generation(const std::string& directory_path);
-      Generation(const std::vector<Tree*>& trees);
+      Generation(const std::vector<Tree const *>& trees);
 
       float get_average_fitness() const;
 
-      std::vector<Tree*> get_individuals() const;
-      std::vector<Tree*> get_fittest_individuals(int n) const;
+      std::vector<Tree const *> get_individuals() const;
+      std::vector<Tree const *> get_fittest_individuals(int n) const;
 
     private:
-      std::vector<Tree*> individuals;
+      std::vector<Tree const *> individuals;
       float average_fitness;
 
       void sort_by_fittest();
       void compute_average_fitness();
       void parse_tuple(const std::string& str, float& first, float& second);
-      Result parse_file(const File& file);
+      FileResult parse_file(const File& file);
       std::vector<File> read_all_files(const std::string& directory_path);
   };
 }

@@ -30,7 +30,7 @@ namespace genetics {
 
       std::vector<Generation> generations;
 
-      Tree *host_selection_tournament();
+      Tree const *host_selection_tournament();
   };
 }
 

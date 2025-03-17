@@ -16,21 +16,19 @@
 #include "../../include/graphics.h"
 
 namespace genetics {
-  Tree *Evolver::host_selection_tournament() {
-    Tree *winner;
-
+  Tree const *Evolver::host_selection_tournament() {
     auto generation = this->generations.at(this->current_generation);
     
     // Select a random subset of individuals from the generation.
-    std::vector<Tree*> subset;
+    std::vector<Tree const *> subset;
     for (int i = 0; i < this->config->get_tournament_size(); ++i) {
       int index = std::rand() % generation.get_individuals().size();
       subset.push_back(generation.get_individuals().at(index));
     }
 
     // Find the fittest individual in this subset.
-    winner = *std::max_element(subset.begin(), subset.end(), 
-      [](Tree *a, Tree *b) {
+    auto winner = *std::max_element(subset.begin(), subset.end(), 
+      [](auto a, auto b) {
         return a->get_fitness().get_score() < b->get_fitness().get_score();
       });
 
@@ -81,10 +79,10 @@ namespace genetics {
     int max_fitness = this->config->get_target_fitness();
     int max_gen = this->config->get_max_generations();
 
-    Tree *fittest = this->generations.at(0).get_individuals().at(0);
+    auto fittest = this->generations.at(0).get_individuals().at(0);
 
     while (this->current_generation < max_gen && fittest->get_fitness().get_score() < max_fitness) {
-      std::vector<Tree*> next_individuals;
+      std::vector<Tree const *> next_individuals;
       // for 1..len(individuals) do:
         // Choose 1 of 3 genetic operations (with probability):
           // 1. Reproduce (Copy into next generation).
