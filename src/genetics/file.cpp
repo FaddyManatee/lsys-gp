@@ -43,20 +43,6 @@ namespace genetics {
       std::string line;
       Result result;
 
-      // Read the header line with length.
-      while (std::getline(stream, line)) {
-        if (line.empty())
-          continue;
-      
-        size_t pos = line.find("l=");
-        // If pos is not npos=-1 (largest size_t), then a substring was found.
-        if (pos != std::string::npos) {
-          std::string length_string = line.substr(pos + 2);  // Skip l=
-          result.length = std::stof(length_string);
-          break;
-        }
-      }
-
       // Read the header line with angle.
       while (std::getline(stream, line)) {
         if (line.empty()) continue;  // Skip empty lines.
