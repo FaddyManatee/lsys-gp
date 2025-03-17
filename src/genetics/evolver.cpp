@@ -21,9 +21,6 @@ namespace genetics {
     Tree *winner;
 
     auto generation = this->generations.at(this->current_generation);
-
-    // Seed the random number generator using the current time.
-    std::srand(std::time(0));
     
     // Select a random subset of individuals from the generation.
     std::vector<Tree*> subset;
@@ -74,19 +71,36 @@ namespace genetics {
       throw;
     }
 
+    // Seed the random number generator using the current time.
+    std::srand(std::time(0));
+
     this->current_generation = 0;
   }
 
   void Evolver::start() {
-    auto generation = this->generations.at(this->current_generation);
-    
-    auto parent = this->host_selection_tournament();
-    std::cout << "Average fitness: " << generation.get_average_fitness() << std::endl;
-    std::cout << "Selected tree with fitness: " << parent->get_fitness().get_score() << std::endl;
+    // Continue until we have either reached desired fitness or have reached the max generation.
+    int max_fitness = this->config->get_target_fitness();
+    int max_gen = this->config->get_max_generations();
+
+    Tree *fittest = this->generations.at(0).get_individuals().at(0);
+
+    while (this->current_generation < max_gen && fittest->get_fitness().get_score() < max_fitness) {
+      std::vector<Tree*> next_individuals;
+      // Iterate over all indiviudals.
+        // Choose 1 of 3 genetic operations (with probability):
+          // 1. Reproduce (Copy into next generation).
+          // 2. Crossover (Swap-in subtree from another individual).
+          // 3. Mutation. (Mutate part of the tree).
+
+      // Add the result to the next generation.
+      auto next = Generation(next_individuals);
+      this->generations.push_back(next);
+      this->current_generation++;
+    }
   }
 
   int Evolver::DEBUG_visualise() {
-    // Render the fittest individual.
+    // Render the fittest individual of generation 0.
     auto tree = this->generations.at(0).get_individuals().at(0);
     return graphics::visualise(tree->get_vertices(), 800, 600);
   }

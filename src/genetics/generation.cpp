@@ -198,6 +198,12 @@ namespace genetics {
     }
   }
 
+  Generation::Generation(const std::vector<Tree*>& trees) {
+    this->individuals = trees;
+    this->compute_average_fitness();
+    this->sort_by_fittest();
+  }
+
   std::vector<Tree*> Generation::get_individuals() const {
     return this->individuals;
   }

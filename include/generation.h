@@ -20,7 +20,7 @@ namespace genetics {
   class Generation {
     public:
       Generation(const std::string& directory_path);
-      Generation();
+      Generation(const std::vector<Tree*>& trees);
 
       float get_average_fitness() const;
 
@@ -29,7 +29,6 @@ namespace genetics {
 
     private:
       std::vector<Tree*> individuals;
-      std::vector<Tree*> optimal;
       float average_fitness;
 
       void sort_by_fittest();
