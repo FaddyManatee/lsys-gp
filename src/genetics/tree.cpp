@@ -214,7 +214,7 @@ namespace genetics {
     }
   }
 
-  void Tree::build_lsystem_string(const Node *node, std::string& result) {
+  void Tree::build_lsystem_string(const Node *node, std::string& result) const {
     if (node->branch_start)
       result += symbol::START_BRANCH;
 
@@ -247,30 +247,30 @@ namespace genetics {
     this->fitness = new Fitness(this);
   }
 
-  Fitness Tree::get_fitness() {
+  Fitness Tree::get_fitness() const {
     return *fitness;
   }
 
-  int Tree::get_n_nodes() {
+  int Tree::get_n_nodes() const {
     return this->n_nodes;
   }
 
-  int Tree::get_n_branches() {
+  int Tree::get_n_branches() const {
     return this->n_branches;
   }
 
-  int Tree::get_strahler() {
+  int Tree::get_strahler() const {
     return this->root->strahler;
   }
 
   // Build the L-system string from the abstract syntax tree.
-  std::string Tree::get_lsystem_string() {
+  std::string Tree::get_lsystem_string() const {
     std::string result;
     this->build_lsystem_string(this->root, result);
     return result;
   }
 
-  std::vector<Vertex> Tree::get_vertices() {
+  std::vector<Vertex> Tree::get_vertices() const {
     return this->vertices;
   }
 

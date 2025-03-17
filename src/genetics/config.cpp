@@ -89,19 +89,19 @@ namespace genetics {
     parse_config_file(config_file_path);
   }
 
-  int Config::get_n_solutions() {
+  int Config::get_n_solutions() const {
     return this->n_solutions;
   }
 
-  int Config::get_max_generations() {
+  int Config::get_max_generations() const {
     return this->max_generations;
   }
 
-  int Config::get_target_fitness() {
+  int Config::get_target_fitness() const {
     return this->target_fitness;
   }
 
-  int Config::get_tournament_size() {
+  int Config::get_tournament_size() const {
     return this->tournament_size;
   }
 }

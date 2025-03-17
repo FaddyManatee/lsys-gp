@@ -33,7 +33,7 @@ namespace genetics {
 
       void  compute_average_fitness(Generation& generation);
       void  find_fittest(Generation& generation);
-      Tree *host_selection_tournament(const Generation& generation, int tournament_size);
+      Tree *host_selection_tournament(const Generation& generation, int size);
   };
 }
 

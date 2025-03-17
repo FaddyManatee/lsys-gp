@@ -25,11 +25,11 @@ namespace genetics {
     this->compute_height_score(tree); 
   }
 
-  float Fitness::get_score() {
+  float Fitness::get_score() const {
     return this->height_score;
   }
 
-  float Fitness::get_height_score() {
+  float Fitness::get_height_score() const {
     return this->height_score;
   }
 }

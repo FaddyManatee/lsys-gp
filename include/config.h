@@ -16,10 +16,10 @@ namespace genetics {
     public:
       Config(const std::string& config_file_path);
 
-      int get_n_solutions();
-      int get_max_generations();
-      int get_target_fitness();
-      int get_tournament_size();
+      int get_n_solutions()     const;
+      int get_max_generations() const;
+      int get_target_fitness()  const;
+      int get_tournament_size() const;
 
     private:
       int n_solutions;      // Number of most fit individuals to report.

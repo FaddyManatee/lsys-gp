@@ -28,13 +28,13 @@ namespace genetics {
       Tree(const std::string& str, float length, float angle, float angle_d);
       ~Tree();
 
-      Fitness get_fitness();
-      int     get_n_nodes();
-      int     get_n_branches();
-      int     get_strahler();
+      Fitness get_fitness()    const;
+      int     get_n_nodes()    const;
+      int     get_n_branches() const;
+      int     get_strahler()   const;
 
-      std::string get_lsystem_string();
-      std::vector<Vertex> get_vertices(); 
+      std::string get_lsystem_string()   const;
+      std::vector<Vertex> get_vertices() const; 
 
     private:
       Node    *root;
@@ -48,7 +48,7 @@ namespace genetics {
       std::vector<Vertex> vertices;
  
       void build_tree(const std::string& str);
-      void build_lsystem_string(const Node *node, std::string& result); 
+      void build_lsystem_string(const Node *node, std::string& result) const; 
       void compute_vertices(
         const Node *node,
         float angle,

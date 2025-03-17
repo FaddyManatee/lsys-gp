@@ -16,8 +16,8 @@ namespace genetics {
     public:
       Fitness(Tree *tree);
 
-      float get_score();
-      float get_height_score();
+      float get_score()        const;
+      float get_height_score() const;
     
     private:
       float height_score;
