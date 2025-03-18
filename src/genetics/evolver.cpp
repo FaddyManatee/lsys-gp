@@ -11,6 +11,7 @@
 #include <ctime>
 #include <exception>
 #include <iostream>
+#include <random>
 #include <ostream>
 #include "../../include/evolver.h"
 #include "../../include/graphics.h"
@@ -86,11 +87,30 @@ namespace genetics {
 
     std::vector<Tree const *> next_individuals;
 
+    // Initialise random number generator over a uniform distribution.
+    std::random_device rd;
+    std::mt19937 rng(rd());
+    std::uniform_real_distribution<float> uniform_distribution(0.0, 1.0);  // [0..1)
+
     // Repeat until either the target fitness or maximum generation has been reached.
     while (this->gen_n < max_gen && fittest->get_fitness().get_score() < target) {
-      auto individuals = this->generations.at(this->gen_n)->get_individuals(); 
+      auto individuals = this->generations.at(this->gen_n)->get_individuals();
+
       for (int i = 0; i < individuals.size(); ++i) {
-        
+        float random = uniform_distribution(rng);
+
+        if (random < p_reproduce) {
+          // Reproduce operation.
+          std::cout << "Reproduce!" << std::endl;
+        }
+        else if (random < p_reproduce + p_crossover) {
+          // Crossover operation.
+          std::cout << "Crossover!" << std::endl;
+        }
+        else if (random < p_reproduce + p_crossover + p_mutation) {
+          // Mutation operation.
+          std::cout << "Mutate!" << std::endl;
+        }
       }
       break;  // For now...
     }
