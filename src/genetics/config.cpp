@@ -6,6 +6,7 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
+#include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -18,10 +19,27 @@ namespace genetics {
       size_t pos;
       int result = std::stoi(value, &pos);
 
-      // Ensure there is no extra characters after the number.
+      // Ensure there are no extra characters after the number.
       if (pos != value.size())
         throw std::invalid_argument("Invalid number format in configuration file for " + key);
-      
+
+      return result;
+    }
+    catch (const std::exception& e) {
+      std::cerr << "Error parsing '" << key << "': " << e.what() << std::endl;
+      throw;
+    }
+  }
+
+  float Config::parse_float(const std::string& value, const std::string& key) {
+    try {
+      size_t pos;
+      float result = std::stof(value, &pos);
+
+      // Ensure there are no extra characters after the number.
+      if (pos != value.size())
+        throw std::invalid_argument("Invalid number format in configuration file for " + key);
+
       return result;
     }
     catch (const std::exception& e) {
@@ -37,13 +55,17 @@ namespace genetics {
       throw std::runtime_error("Could not open configuration file: " + file_path);
 
     std::string line;
+    bool reproduce_set = false;
+    bool crossover_set = false;
+    bool mutation_set  = false;
+
     while (std::getline(file, line)) {
       // Remove leading and trailing whitespace.
       line.erase(0, line.find_first_not_of(" \t"));
       line.erase(line.find_last_not_of(" \t") + 1);
 
       // Skip empty lines or comments.
-      if (line.empty() || line[0] == '#')
+      if (line.empty() || line.at(0) == '#')
         continue;
 
       // Split the line into key-value pairs.
@@ -64,13 +86,29 @@ namespace genetics {
 
       // Assign values based on the key.
       if (key == "n_solutions")
-        this->n_solutions = parse_int(value, "n_solutions");
+        this->n_solutions = this->parse_int(value, "n_solutions");
+
       else if (key == "max_generations")
-        this->max_generations = parse_int(value, "max_generations");
+        this->max_generations = this->parse_int(value, "max_generations");
+
       else if (key == "target_fitness")
-        this->target_fitness = parse_int(value, "target_fitness");
+        this->target_fitness = this->parse_int(value, "target_fitness");
+
       else if (key == "tournament_size")
-        this->tournament_size = parse_int(value, "tournament_size");
+        this->tournament_size = this->parse_int(value, "tournament_size");
+
+      else if (key == "reproduce_chance") {
+        this->p_reproduce = this->parse_float(value, "reproduce_chance");
+        reproduce_set = true;
+      }
+      else if (key == "crossover_chance") {
+        this->p_crossover = this->parse_float(value, "crossover_chance");
+        crossover_set = true;
+      }
+      else if (key == "mutation_chance") {
+        this->p_mutation = this->parse_float(value, "mutation_chance");
+        mutation_set = true;
+      }
       else
         std::cerr << "Unknown configuration key: " << key << std::endl;
     }
@@ -81,7 +119,23 @@ namespace genetics {
         this->target_fitness  <= 0 ||
         this->tournament_size <= 0)
     {
-      throw std::runtime_error("Missing or invalid configuration values in the config file!");
+        throw std::runtime_error("Missing or invalid configuration values in the config file!");
+    }
+
+    // Check if all probabilities have been set.
+    if (!reproduce_set || !crossover_set || !mutation_set) {
+      throw std::runtime_error(
+        "Missing genetic operation chance(s) in the config file!"
+      );
+    }
+
+    // Validate that the sum of chances adds up to 1.0.
+    float total_chance = this->p_reproduce + this->p_crossover + this->p_mutation;
+    if (std::abs(total_chance - 1.0f) > 0.001f) {  // Allow small floating-point tolerance.
+      throw std::runtime_error(
+        "The sum of genetic operation chances must be 1.0. "
+        "Total sum is: " + std::to_string(total_chance)
+      );
     }
   }
 
@@ -103,6 +157,18 @@ namespace genetics {
 
   int Config::get_tournament_size() const {
     return this->tournament_size;
+  }
+
+  float Config::get_reproduce_chance() const {
+    return this->p_reproduce;
+  }
+
+  float Config::get_crossover_chance() const {
+    return this->p_crossover;
+  }
+
+  float Config::get_mutation_chance() const {
+    return this->p_mutation;
   }
 }
 

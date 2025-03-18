@@ -17,13 +17,13 @@
 
 namespace genetics {
   Tree const *Evolver::host_selection_tournament() {
-    auto generation = this->generations.at(this->current_generation);
+    auto individuals = this->generations.at(this->gen_n)->get_individuals();
     
     // Select a random subset of individuals from the generation.
     std::vector<Tree const *> subset;
     for (int i = 0; i < this->config->get_tournament_size(); ++i) {
-      int index = std::rand() % generation->get_individuals().size();
-      subset.push_back(generation->get_individuals().at(index));
+      int index = std::rand() % individuals.size();
+      subset.push_back(individuals.at(index));
     }
 
     // Find the fittest individual in this subset.
@@ -67,36 +67,32 @@ namespace genetics {
       std::cerr << "Error loading initial generation: " << e.what() << std::endl;
       throw;
     }
-
     // Seed the random number generator using the current time.
     std::srand(std::time(0));
-
-    this->current_generation = 0;
+    // We are currently in generation 0.
+    this->gen_n = 0;
   }
 
   void Evolver::start() {
-    int max_fitness = this->config->get_target_fitness();
+    int target = this->config->get_target_fitness();
     int max_gen = this->config->get_max_generations();
+
+    // Get genetic operation probabilities from the config.
+    float p_reproduce = this->config->get_reproduce_chance();
+    float p_crossover = this->config->get_crossover_chance();
+    float p_mutation  = this->config->get_mutation_chance();
 
     auto fittest = this->generations.at(0)->get_individuals().at(0);
 
     std::vector<Tree const *> next_individuals;
 
-    // Repeat until either desired fitness or max generation has been reached.
-    while (this->current_generation < max_gen &&
-           fittest->get_fitness().get_score() < max_fitness)
-    {
-      // for 1..len(individuals) do:
-        // Choose 1 of 3 genetic operations (with probability):
-          // 1. Reproduce (Copy into next generation).
-          // 2. Crossover (Swap-in subtree from another individual).
-          // 3. Mutation. (Mutate part of the tree).
-
-      // Add the result to the next generation.
-      //auto next = new Generation(next_individuals);
-      //this->generations.push_back(next);
-      this->current_generation++;
-      //fittest = this->generations.at(this->current_generation)->get_individuals().at(0);
+    // Repeat until either the target fitness or maximum generation has been reached.
+    while (this->gen_n < max_gen && fittest->get_fitness().get_score() < target) {
+      auto individuals = this->generations.at(this->gen_n)->get_individuals(); 
+      for (int i = 0; i < individuals.size(); ++i) {
+        
+      }
+      break;  // For now...
     }
   }
 

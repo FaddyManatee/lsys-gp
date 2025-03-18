@@ -16,19 +16,28 @@ namespace genetics {
     public:
       Config(const std::string& config_file_path);
 
-      int get_n_solutions()     const;
-      int get_max_generations() const;
-      int get_target_fitness()  const;
-      int get_tournament_size() const;
+      int   get_n_solutions()      const;
+      int   get_max_generations()  const;
+      int   get_target_fitness()   const;
+      int   get_tournament_size()  const;
+      float get_reproduce_chance() const;
+      float get_crossover_chance() const;
+      float get_mutation_chance()  const;
 
     private:
       int n_solutions;      // Number of most fit individuals to report.
       int max_generations;  // Maximum number of generations to consider.
       int target_fitness;   // Stop evolving if this is reached.
       int tournament_size;  // Tournament size (selection pressure).
+
+      // Probabilities of choosing each genetic operation.
+      float p_reproduce;
+      float p_crossover;
+      float p_mutation;
       
-      void parse_config_file(const std::string& path);
-      int parse_int(const std::string& value, const std::string& key);
+      void  parse_config_file(const std::string& path);
+      int   parse_int(const std::string& value, const std::string& key);
+      float parse_float(const std::string& value, const std::string& key);
   };
 }
 

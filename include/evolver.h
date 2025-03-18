@@ -26,7 +26,7 @@ namespace genetics {
 
     private:
       Config *config;
-      int     current_generation;
+      int     gen_n;
 
       std::vector<Generation const *> generations;
 
