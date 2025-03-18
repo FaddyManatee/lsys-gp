@@ -143,13 +143,6 @@ namespace genetics {
     return files;
   }
 
-  void Generation::compute_average_fitness() {
-    float sum_fitness = 0.f;
-    for (auto tree : this->individuals)
-      sum_fitness += tree->get_fitness().get_score(); 
-    this->average_fitness = sum_fitness / this->individuals.size();
-  }
-
   void Generation::sort_by_fittest() {
     // Sort the individuals based on their fitness score in descending order.
     std::sort(this->individuals.begin(), this->individuals.end(), 
@@ -189,7 +182,7 @@ namespace genetics {
           std::cerr << "Error processing file " << file.name << ": " << e.what() << std::endl;
         }
       }
-      this->compute_average_fitness();
+      this->average_fitness = new Fitness(this->individuals);
       this->sort_by_fittest();
     }
     catch (const std::exception& e) {
@@ -200,7 +193,7 @@ namespace genetics {
 
   Generation::Generation(const std::vector<Tree const *>& trees) {
     this->individuals = trees;
-    this->compute_average_fitness();
+    this->average_fitness = new Fitness(trees);
     this->sort_by_fittest();
   }
 
@@ -216,8 +209,14 @@ namespace genetics {
     return fittest;
   }
 
-  float Generation::get_average_fitness() const {
-    return this->average_fitness;
+  Fitness Generation::get_average_fitness() const {
+    return *this->average_fitness;
+  }
+ 
+  Generation::~Generation() {
+    delete this->average_fitness;
+    for (auto tree : this->individuals)
+      delete tree;
   }
 }
 

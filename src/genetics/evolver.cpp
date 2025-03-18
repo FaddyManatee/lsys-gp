@@ -22,8 +22,8 @@ namespace genetics {
     // Select a random subset of individuals from the generation.
     std::vector<Tree const *> subset;
     for (int i = 0; i < this->config->get_tournament_size(); ++i) {
-      int index = std::rand() % generation.get_individuals().size();
-      subset.push_back(generation.get_individuals().at(index));
+      int index = std::rand() % generation->get_individuals().size();
+      subset.push_back(generation->get_individuals().at(index));
     }
 
     // Find the fittest individual in this subset.
@@ -47,11 +47,11 @@ namespace genetics {
 
     try {
       // Load the initial generation (first batch of trees/files).
-      auto gen_zero = Generation(path_gen_zero);
+      auto gen_zero = new Generation(path_gen_zero);
       this->generations.push_back(gen_zero);
 
       // Get the number of trees in the initial generation.
-      int n_trees = gen_zero.get_individuals().size();
+      int n_trees = gen_zero->get_individuals().size();
 
       // Check if the tournament size is valid (not greater than the number of trees).
       int tournament_size = this->config->get_tournament_size();
@@ -75,14 +75,17 @@ namespace genetics {
   }
 
   void Evolver::start() {
-    // Continue until we have either reached desired fitness or have reached the max generation.
     int max_fitness = this->config->get_target_fitness();
     int max_gen = this->config->get_max_generations();
 
-    auto fittest = this->generations.at(0).get_individuals().at(0);
+    auto fittest = this->generations.at(0)->get_individuals().at(0);
 
-    while (this->current_generation < max_gen && fittest->get_fitness().get_score() < max_fitness) {
-      std::vector<Tree const *> next_individuals;
+    std::vector<Tree const *> next_individuals;
+
+    // Repeat until either desired fitness or max generation has been reached.
+    while (this->current_generation < max_gen &&
+           fittest->get_fitness().get_score() < max_fitness)
+    {
       // for 1..len(individuals) do:
         // Choose 1 of 3 genetic operations (with probability):
           // 1. Reproduce (Copy into next generation).
@@ -90,24 +93,23 @@ namespace genetics {
           // 3. Mutation. (Mutate part of the tree).
 
       // Add the result to the next generation.
-      auto next = Generation(next_individuals);
-      this->generations.push_back(next);
+      //auto next = new Generation(next_individuals);
+      //this->generations.push_back(next);
       this->current_generation++;
+      //fittest = this->generations.at(this->current_generation)->get_individuals().at(0);
     }
   }
 
   int Evolver::DEBUG_visualise() {
     // Render the fittest individual of generation 0.
-    auto tree = this->generations.at(0).get_individuals().at(0);
+    auto tree = this->generations.at(0)->get_individuals().at(0);
     return graphics::visualise(tree->get_vertices(), 800, 600);
   }
 
   Evolver::~Evolver() {
     delete this->config;
-    for (auto generation : this->generations) {
-      for (auto tree : generation.get_individuals())
-        delete tree;
-    }
+    for (auto generation : this->generations)
+      delete generation;
   }
 }
 

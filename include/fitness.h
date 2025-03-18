@@ -9,12 +9,17 @@
 #ifndef FITNESS_H
 #define FITNESS_H
 
+#include <vector>
+
 namespace genetics {
   class Tree;
 
   class Fitness {
     public:
-      Fitness(Tree *tree);
+      // Return the fitness of a single tree.
+      Fitness(Tree const *tree);
+      // Return the average fitness for a collection of trees. 
+      Fitness(const std::vector<Tree const *>& trees);
 
       float get_score()        const;
       float get_height_score() const;
@@ -22,7 +27,7 @@ namespace genetics {
     private:
       float height_score;
 
-      void compute_height_score(Tree *tree);
+      float compute_height_score(Tree const *tree);
   };
 }
 

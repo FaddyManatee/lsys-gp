@@ -28,7 +28,7 @@ namespace genetics {
       Config *config;
       int     current_generation;
 
-      std::vector<Generation> generations;
+      std::vector<Generation const *> generations;
 
       Tree const *host_selection_tournament();
   };
