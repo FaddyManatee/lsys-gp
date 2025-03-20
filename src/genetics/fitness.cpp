@@ -10,7 +10,7 @@
 #include "../../include/tree.h"
 
 namespace genetics {
-  float Fitness::compute_height_score(Tree const *tree) { 
+  float Fitness::compute_height_score(const Tree *tree) { 
     auto vertices = tree->get_vertices();
 
     float sum_y = 0.f;
@@ -20,11 +20,11 @@ namespace genetics {
     return sum_y / vertices.size();
   }
 
-  Fitness::Fitness(Tree const *tree) {
+  Fitness::Fitness(const Tree *tree) {
     this->height_score = this->compute_height_score(tree); 
   }
 
-  Fitness::Fitness(const std::vector<Tree const *>& trees) {
+  Fitness::Fitness(const std::vector<const Tree *>& trees) {
     for (auto tree : trees) {
       this->height_score += this->compute_height_score(tree);
     }

@@ -23,17 +23,17 @@ namespace genetics {
       // Create a generation using .lsys files from a directory path.
       Generation(const std::string& directory_path);
       // Create a generation using an existing collection of trees.
-      Generation(const std::vector<Tree const *>& trees);
+      Generation(const std::vector<const Tree *>& trees);
       ~Generation();
 
       Fitness get_average_fitness() const;
 
-      std::vector<Tree const *> get_individuals() const;
-      std::vector<Tree const *> get_fittest_individuals(int n) const;
+      std::vector<const Tree *> get_individuals() const;
+      std::vector<const Tree *> get_fittest_individuals(int n) const;
 
     private:
       Fitness *average_fitness;
-      std::vector<Tree const *> individuals;
+      std::vector<const Tree *> individuals;
 
       void sort_by_fittest();
       void compute_average_fitness();

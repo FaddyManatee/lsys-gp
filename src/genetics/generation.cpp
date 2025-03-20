@@ -191,18 +191,18 @@ namespace genetics {
     }
   }
 
-  Generation::Generation(const std::vector<Tree const *>& trees) {
+  Generation::Generation(const std::vector<const Tree *>& trees) {
     this->individuals = trees;
     this->average_fitness = new Fitness(trees);
     this->sort_by_fittest();
   }
 
-  std::vector<Tree const *> Generation::get_individuals() const {
+  std::vector<const Tree *> Generation::get_individuals() const {
     return this->individuals;
   }
 
-  std::vector<Tree const *> Generation::get_fittest_individuals(int n) const {
-    std::vector<Tree const *> fittest;
+  std::vector<const Tree *> Generation::get_fittest_individuals(int n) const {
+    std::vector<const Tree *> fittest;
 
     for (int i = 0; i < n && i < this->individuals.size(); ++i)
       fittest.push_back(this->individuals.at(i));

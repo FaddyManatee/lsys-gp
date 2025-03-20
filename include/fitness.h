@@ -17,9 +17,9 @@ namespace genetics {
   class Fitness {
     public:
       // Return the fitness of a single tree.
-      Fitness(Tree const *tree);
+      Fitness(const Tree *tree);
       // Return the average fitness for a collection of trees. 
-      Fitness(const std::vector<Tree const *>& trees);
+      Fitness(const std::vector<const Tree *>& trees);
 
       float get_score()        const;
       float get_height_score() const;
@@ -27,7 +27,7 @@ namespace genetics {
     private:
       float height_score;
 
-      float compute_height_score(Tree const *tree);
+      float compute_height_score(const Tree *tree);
   };
 }
 

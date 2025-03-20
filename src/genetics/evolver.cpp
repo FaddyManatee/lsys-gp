@@ -17,11 +17,11 @@
 #include "../../include/graphics.h"
 
 namespace genetics {
-  Tree const *Evolver::host_selection_tournament() {
+  const Tree *Evolver::host_selection_tournament() {
     auto individuals = this->generations.at(this->gen_n)->get_individuals();
     
     // Select a random subset of individuals from the generation.
-    std::vector<Tree const *> subset;
+    std::vector<const Tree *> subset;
     for (int i = 0; i < this->config->get_tournament_size(); ++i) {
       int index = std::rand() % individuals.size();
       subset.push_back(individuals.at(index));
@@ -34,6 +34,25 @@ namespace genetics {
       });
 
     return winner;
+  }
+
+  const Tree *Evolver::handle_reproduce() {
+    std::cout << "Reproduce!" << std::endl;
+    auto parent = host_selection_tournament();
+    return new Tree(*parent, false);
+  }
+
+  const Tree *Evolver::handle_crossover() {
+    std::cout << "Crossover!" << std::endl;
+    auto parent_one = host_selection_tournament();
+    auto parent_two = host_selection_tournament();
+    return new Tree(*parent_one, *parent_two);
+  }
+
+  const Tree *Evolver::handle_mutation() {
+    std::cout << "Mutate!" << std::endl;
+    auto parent = host_selection_tournament();
+    return new Tree(*parent, true);
   }
   
   Evolver::Evolver(const std::string& path_gen_zero, const std::string& path_config) {
@@ -85,8 +104,6 @@ namespace genetics {
 
     auto fittest = this->generations.at(0)->get_individuals().at(0);
 
-    std::vector<Tree const *> next_individuals;
-
     // Initialise random number generator over a uniform distribution.
     std::random_device rd;
     std::mt19937 rng(rd());
@@ -96,23 +113,24 @@ namespace genetics {
     while (this->gen_n < max_gen && fittest->get_fitness().get_score() < target) {
       auto individuals = this->generations.at(this->gen_n)->get_individuals();
 
+      std::vector<const Tree *> next_individuals;
+
       for (int i = 0; i < individuals.size(); ++i) {
         float random = uniform_distribution(rng);
 
         if (random < p_reproduce) {
-          // Reproduce operation.
-          std::cout << "Reproduce!" << std::endl;
+          next_individuals.push_back(this->handle_reproduce());
         }
         else if (random < p_reproduce + p_crossover) {
-          // Crossover operation.
-          std::cout << "Crossover!" << std::endl;
+          next_individuals.push_back(this->handle_crossover());
         }
         else if (random < p_reproduce + p_crossover + p_mutation) {
-          // Mutation operation.
-          std::cout << "Mutate!" << std::endl;
+          next_individuals.push_back(this->handle_mutation());
         }
       }
-      break;  // For now...
+      auto next_generation = new Generation(next_individuals);
+      fittest = next_generation->get_individuals().at(0);
+      this->gen_n++;
     }
   }
 

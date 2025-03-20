@@ -28,9 +28,12 @@ namespace genetics {
       Config *config;
       int     gen_n;
 
-      std::vector<Generation const *> generations;
+      std::vector<const Generation *> generations;
 
-      Tree const *host_selection_tournament();
+      const Tree *host_selection_tournament();
+      const Tree *handle_reproduce();
+      const Tree *handle_crossover();
+      const Tree *handle_mutation();
   };
 }
 
