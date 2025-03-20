@@ -25,7 +25,12 @@ namespace genetics {
 
   class Tree {
     public:
+      // Construct a new Tree object from a string.
       Tree(const std::string& str, float length, float angle, float angle_d);
+      // Construct a new Tree object via crossover of two existing parent Tree objects.
+      Tree(const Tree& donor, const Tree& recipient);
+      // Construct a new Tree object by copying an existing one (with the option to mutate the copy).
+      Tree(const Tree& tree, bool mutate);
       ~Tree();
 
       Fitness get_fitness()    const;
@@ -46,6 +51,10 @@ namespace genetics {
       int      n_branches;
 
       std::vector<Vertex> vertices;
+
+      Node *get_random_node(Node *node);
+      void  replace_subtree(Node *recipient_node, Node *donor_subtree);
+      void  collect_all_nodes(Node *node, std::vector<Node*>& nodes); 
  
       void build_tree(const std::string& str);
       void build_lsystem_string(const Node *node, std::string& result) const; 

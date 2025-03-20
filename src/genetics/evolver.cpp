@@ -37,20 +37,20 @@ namespace genetics {
   }
 
   const Tree *Evolver::handle_reproduce() {
-    std::cout << "Reproduce!" << std::endl;
+    //std::cout << "Reproduce!" << std::endl;
     auto parent = host_selection_tournament();
     return new Tree(*parent, false);
   }
 
   const Tree *Evolver::handle_crossover() {
-    std::cout << "Crossover!" << std::endl;
+    //std::cout << "Crossover!" << std::endl;
     auto parent_one = host_selection_tournament();
     auto parent_two = host_selection_tournament();
     return new Tree(*parent_one, *parent_two);
   }
 
   const Tree *Evolver::handle_mutation() {
-    std::cout << "Mutate!" << std::endl;
+    //std::cout << "Mutate!" << std::endl;
     auto parent = host_selection_tournament();
     return new Tree(*parent, true);
   }
@@ -128,15 +128,22 @@ namespace genetics {
           next_individuals.push_back(this->handle_mutation());
         }
       }
+
       auto next_generation = new Generation(next_individuals);
+      this->generations.push_back(next_generation);
+
       fittest = next_generation->get_individuals().at(0);
+
+      // Print the fittest result for now.
+      std::cout << fittest->get_fitness().get_score() << std::endl;
+
       this->gen_n++;
     }
   }
 
   int Evolver::DEBUG_visualise() {
-    // Render the fittest individual of generation 0.
-    auto tree = this->generations.at(0)->get_individuals().at(0);
+    // Render the fittest individual of the last generation.
+    auto tree = this->generations.back()->get_individuals().at(0);
     return graphics::visualise(tree->get_vertices(), 800, 600);
   }
 
