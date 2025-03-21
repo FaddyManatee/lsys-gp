@@ -1,7 +1,7 @@
 # Compiler and flags.
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -lGL -lGLU -lglfw -g
-OPTIMISED_CXXFLAGS = -std=c++17 -Wall -lGL -lGLU -lglfw -O3 -DNDEBUG
+CXXFLAGS = -std=c++17 -Wall -lGL -lGLU -lglfw
+DEBUG_CXXFLAGS = -std=c++17 -Wall -lGL -lGLU -lglfw -g -pg
 
 # Directories.
 OBJ_DIR  		  = obj
@@ -12,7 +12,7 @@ GRAPHICS_DIR  = src/graphics
 
 # Output executable name.
 EXE = $(BIN_DIR)/lsys-gp
-OPTIMISED_EXE = $(BIN_DIR)/lsys-gp-opt
+DEBUG_EXE = $(BIN_DIR)/lsys-gp-debug
 
 OBJ = $(OBJ_DIR)/main.o $(OBJ_DIR)/generation.o $(OBJ_DIR)/tree.o \
       $(OBJ_DIR)/evolver.o $(OBJ_DIR)/config.o \
@@ -21,15 +21,15 @@ OBJ = $(OBJ_DIR)/main.o $(OBJ_DIR)/generation.o $(OBJ_DIR)/tree.o \
 # Default target.
 all: $(EXE)
 
-# Optimised target (no debugging, optimised for performance).
-optimised: CXXFLAGS = $(OPTIMISED_CXXFLAGS)
-optimised: $(OPTIMISED_EXE)
+# Debug target.
+debug: CXXFLAGS = $(DEBUG_CXXFLAGS)
+debug: $(DEBUG_EXE)
 
-# Rule to build the optimised executable.
-$(OPTIMISED_EXE): $(OBJ)
-	$(CXX) $(OPTIMISED_CXXFLAGS) -o $@ $^
+# Rule to build the executable with debugging enabled.
+$(DEBUG_EXE): $(OBJ)
+	$(CXX) $(DEBUG_CXXFLAGS) -o $@ $^
 
-# Rule to build the executable.
+# Rule to build the standard executable.
 $(EXE): $(OBJ)
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
@@ -49,7 +49,7 @@ $(OBJ_DIR) $(BIN_DIR):
 
 # Clean up the build.
 clean:
-	rm -rf $(OBJ_DIR)/*.o $(BIN_DIR)/lsys-gp $(BIN_DIR)/lsys-gp-opt
+	rm -rf $(OBJ_DIR)/*.o $(BIN_DIR)/lsys-gp $(BIN_DIR)/lsys-gp-debug
 
-.PHONY: all clean optimised
+.PHONY: all clean debug
 
