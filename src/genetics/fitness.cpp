@@ -25,8 +25,9 @@ namespace genetics {
   }
 
   Fitness::Fitness(const std::vector<const Tree *>& trees) {
+    this->height_score = 0.0f;
     for (auto tree : trees) {
-      this->height_score += this->compute_height_score(*tree);
+      this->height_score += tree->get_fitness().get_score();
     }
     this->height_score /= trees.size();
   }

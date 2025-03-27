@@ -134,8 +134,8 @@ namespace genetics {
 
       fittest = next_generation->get_individuals().at(0);
 
-      // Print the fittest result for now.
-      std::cout << fittest->get_fitness().get_score() << std::endl;
+      // Print the average fitness for now.
+      std::cout << next_generation->get_average_fitness().get_score() << std::endl;
 
       this->gen_n++;
     }
