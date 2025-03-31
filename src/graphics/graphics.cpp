@@ -168,7 +168,7 @@ namespace graphics {
      * The last two parameters (stacks and slices) determine the level of
      * detail for the sphere.
      */
-    gluSphere(quadric, radius, 40, 40);
+    gluSphere(quadric, radius, 5, 5);
 
     // Restore the previous transformation matrix.
     glPopMatrix();
