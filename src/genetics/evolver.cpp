@@ -29,7 +29,7 @@ namespace genetics {
 
     // Find the fittest individual in this subset.
     auto winner = *std::max_element(subset.begin(), subset.end(), 
-      [](auto a, auto b) {
+      [](const auto& a, const auto& b) {
         return a->get_fitness().get_score() < b->get_fitness().get_score();
       });
 
@@ -142,9 +142,27 @@ namespace genetics {
   }
 
   int Evolver::DEBUG_visualise() {
-    // Render the fittest individual of the last generation.
-    auto tree = this->generations.back()->get_individuals().at(0);
+    // Visualise an indiviudual from the first generation.
+    auto tree = this->generations.at(0)->get_individuals().at(0);
     return graphics::visualise(tree->get_vertices(), 800, 600);
+  }
+
+  int Evolver::DEBUG_visualise_fittest() {
+    const Tree *fittest = nullptr;
+    float highest_fitness = -99999.0f;
+
+    for (const auto& generation : this->generations) {
+      auto individual = generation->get_individuals().at(0);
+
+      // Compare the fitness of this individual with the current fittest.
+      if (individual != nullptr && individual->get_fitness().get_score() > highest_fitness) {
+        fittest = individual;
+        highest_fitness = individual->get_fitness().get_score();
+      }
+    }
+    std::cout << "Visualised fittest individual: " << highest_fitness;
+
+    return graphics::visualise(fittest->get_vertices(), 800, 600);
   }
 
   Evolver::~Evolver() {

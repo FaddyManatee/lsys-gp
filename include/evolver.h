@@ -21,8 +21,10 @@ namespace genetics {
       Evolver(const std::string& path_gen_zero, const std::string& path_config);
       ~Evolver();
 
-      void start(); 
+      void start();
+
       int DEBUG_visualise();
+      int DEBUG_visualise_fittest();
 
     private:
       Config *config;
