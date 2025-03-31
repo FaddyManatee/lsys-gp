@@ -6,102 +6,17 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include <GL/gl.h>
-#include <GLFW/glfw3.h>
-#include <GL/glu.h>
 #include <cmath>
 #include <vector>
+
+#include <GL/gl.h>
+#include <GL/glu.h>
+#include <GLFW/glfw3.h>
+
+#include "../../include/camera.h"
 #include "../../include/graphics.h"
 
 namespace graphics {
-  struct Camera {
-    math::Vec3f position;
-    math::Vec3f front;
-    math::Vec3f right;
-    math::Vec3f up;
-
-    float speed = 4.0f;
-    float sensitivity = 0.1f;
-    float yaw = 90.0f;
-    float pitch = 0.0f;
-
-    Camera() : position(0.0f, 0.0f, 0.0f), front(0.0f, 0.0f, 1.0f), up(0.0f, 1.0f, 0.0f) {
-      // Right vector is perpendicular to front and up.
-      right = front.cross(up);
-    }
-
-    void process_input(GLFWwindow *window) {
-      // Move camera forward (along front vector).
-      if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        position = position + front * speed;
-  
-      // Move camera back (along front vector).
-      if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        position = position - front * speed;
-
-      // Move camera left (along right vector).
-      if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        position = position - right * speed;
-
-      // Move camera right (along right vector).
-      if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        position = position + right * speed;
-
-      // Move camera down (along up vector).
-      if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
-        position = position - up * speed;
-
-      // Move camera up (along up vector).
-      if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS) {
-        position = position + up * speed;
-      }
-    }
-
-    void mouse_look(GLFWwindow *window, int width, int height) {
-      double x_pos, y_pos;
-      glfwGetCursorPos(window, &x_pos, &y_pos);
-
-      // Compute the change in mouse position.
-      float x_offset = x_pos - width / 2.0f;
-      float y_offset = height / 2.0f - y_pos;
-
-      // Update yaw and pitch based on mouse movement.
-      x_offset *= sensitivity;
-      y_offset *= sensitivity;
-
-      yaw += x_offset;
-      pitch += y_offset;
-
-      // Camera constraints to avoid flipping.
-      if (pitch > 89.0f) pitch = 89.0f;
-      if (pitch < -89.0f) pitch = -89.0f;
-      if (yaw > 360.0f) yaw -= 360.0f;
-      if (yaw < 0.0f) yaw += 360.0f;
-
-      // Update the front vector based on the updated angles.
-      math::Vec3f front;
-      front.x = std::cosf(yaw * M_PI / 180.f) * std::cosf(pitch * M_PI / 180.f);
-      front.y = std::sinf(pitch * M_PI / 180.f);
-      front.z = std::sinf(yaw * M_PI / 180.f) * std::cosf(pitch * M_PI / 180.f);
-      this->front = front.normalise();
-
-      // Recalculate right and up vectors.
-      right = this->front.cross(up).normalise();
-      up = right.cross(this->front).normalise();
-
-      // Reset the cursor to the center of the screen
-      glfwSetCursorPos(window, width / 2.0f, height / 2.0f);
-    }
-
-    void apply_view() {
-      gluLookAt(
-        position.x, position.y, position.z,                                // Eye position.
-        position.x + front.x, position.y + front.y, position.z + front.z,  // Look-at position.
-        up.x, up.y, up.z                                                   // Up vector.
-      );
-    }
-  };
-
   /*
    * Initialise basic lighting (Phong shading) using the OpenGL fixed function
    * pipeline (instead of setting up shaders manually via GLSL).
@@ -130,6 +45,8 @@ namespace graphics {
    * Set up OpenGL rendering context and settings.
    */
   void setup_opengl(int width, int height) {
+    double aspect = (double) width / height;
+
     /* Enable depth testing to make sure objects are rendered correctly in 3D.
      *
      * This ensures that the correct objects are drawn in front of others,
@@ -142,19 +59,21 @@ namespace graphics {
      */
     glEnable(GL_DEPTH_TEST);
 
-    // Set up the camera perspective (viewing angle, aspect ratio, near/far planes).
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(45.0, (double) width / height, 0.1, 1000.0);
+    gluPerspective(
+      45.0,    // Field-of-view (FOV).
+      aspect,  // Aspect ratio.
+      0.1,     // Near plane.
+      2000.0   // Far plane.
+    );
     glMatrixMode(GL_MODELVIEW);
   }
 
   /*
    * Draw a sphere in 3D space given a radius and centre point.
    */
-  void draw_sphere(float radius, math::Vec3f centre, math::Vec3f colour) {
-    GLUquadric *quadric = gluNewQuadric();
-
+  void draw_sphere(float radius, math::Vec3f centre, math::Vec3f colour, GLUquadric *quadric) {
     // Save the current transformation matrix.
     glPushMatrix();
 
@@ -166,41 +85,22 @@ namespace graphics {
 
     /*
      * The last two parameters (stacks and slices) determine the level of
-     * detail for the sphere.
+     * detail.
      */
-    gluSphere(quadric, radius, 5, 5);
+    gluSphere(quadric, radius, 6, 6);
 
     // Restore the previous transformation matrix.
     glPopMatrix();
-
-    gluDeleteQuadric(quadric);
   }
 
-  /*
-   * Draw lines in 3D space using pairs of vertices.
-   */
-  void draw_line(float width, math::Vec3f start, math::Vec3f end, math::Vec3f colour) {
-    glDisable(GL_LIGHTING);
-
-    glColor3f(colour.x, colour.y, colour.z);
-    glLineWidth(width);  
-
-    glBegin(GL_LINES);
-      glVertex3f(start.x, start.y, start.z);
-      glVertex3f(end.x, end.y, end.z);
-    glEnd();
-
-    glEnable(GL_LIGHTING);
-  }
-
-  int visualise(std::vector<genetics::Vertex> vertices, int width, int height) {
-    // Initialize GLFW and check for errors.
+  int visualise(const std::vector<genetics::Vertex>& vertices, int width, int height) {
+    // Initialise GLFW and check for errors.
     if (!glfwInit()) {
       return -1;
     }
 
     // Create a windowed mode window and its OpenGL context.
-    GLFWwindow *window = glfwCreateWindow(width, height, "OpenGL", NULL, NULL);
+    GLFWwindow *window = glfwCreateWindow(width, height, "Tree Visualiser", NULL, NULL);
   
     // Check if window creation failed.
     if (!window) {
@@ -214,11 +114,23 @@ namespace graphics {
     // Enable VSync.
     glfwSwapInterval(1);
 
+    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+    // Apply OpenGL settings and setup lighting.
     setup_opengl(width, height);
     setup_lighting(); 
-    
-    Camera camera;
-    glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+    // Initialise the camera. 
+    Camera camera(4.0f, 0.1f);
+
+    // Initialise the quadric object for sphere drawing.
+    GLUquadric *quadric = gluNewQuadric();
+
+    // Diffuse colours.
+    math::Vec3f red    = { 1.0f, 0.0f, 0.0f };
+    math::Vec3f green  = { 0.0f, 1.0f, 0.0f };
+    math::Vec3f white  = { 1.0f, 1.0f, 1.0f };
+    math::Vec3f brown  = { 0.5f, 0.3f, 0.0f };
 
     // Main rendering loop.
     while (!glfwWindowShouldClose(window)) {
@@ -231,12 +143,11 @@ namespace graphics {
       // Reset the view matrix.
       glLoadIdentity();
 
-      // Apply the camera view using gluLookat().
+      // Apply the camera view..
       camera.apply_view();
 
-      math::Vec3f colour = { 0.5f, 0.3f, 0.0f };  // Brown diffuse colour.
-      for (auto vertex : vertices)
-        draw_sphere(vertex.weight, vertex.position, colour);
+      for (const auto& vertex : vertices)
+        draw_sphere(vertex.weight, vertex.position, brown, quadric);
 
       // Swap the front and back buffers.
       glfwSwapBuffers(window);
@@ -245,6 +156,7 @@ namespace graphics {
       glfwPollEvents();
     }
 
+    gluDeleteQuadric(quadric);
     glfwDestroyWindow(window);
     glfwTerminate();
 
