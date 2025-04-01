@@ -13,8 +13,8 @@
 #include <GL/glu.h>
 #include <GLFW/glfw3.h>
 
-#include "../../include/camera.h"
-#include "../../include/graphics.h"
+#include "include/camera.h"
+#include "include/graphics.h"
 
 namespace graphics {
   /*

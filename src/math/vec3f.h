@@ -1,13 +1,13 @@
 /*
- * vec3.h
+ * vec3f.h
  *
  * Date: 10/02/2025 23:00
  * Author: Thomas Morton
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#ifndef VEC3_H
-#define VEC3_H
+#ifndef VEC3F_H
+#define VEC3F_H
 
 #include <cmath>
 
@@ -69,5 +69,5 @@ namespace math {
   };
 }
 
-#endif  // VEC3_H
+#endif  // VEC3F_H
 

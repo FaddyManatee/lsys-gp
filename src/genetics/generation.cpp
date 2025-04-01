@@ -15,7 +15,8 @@
 #include <sstream>
 #include <string>
 #include <vector>
-#include "../../include/generation.h"
+
+#include "include/generation.h"
 
 namespace fs = std::filesystem;
 

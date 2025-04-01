@@ -11,7 +11,8 @@
 #include <sstream>
 #include <iostream>
 #include <stdexcept>
-#include "../../include/config.h"
+
+#include "include/config.h"
 
 namespace genetics {
   int Config::parse_int(const std::string& value, const std::string& key) {

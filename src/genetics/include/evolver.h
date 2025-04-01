@@ -11,6 +11,7 @@
 
 #include <string>
 #include <vector>
+
 #include "config.h"
 #include "generation.h"
 #include "tree.h"

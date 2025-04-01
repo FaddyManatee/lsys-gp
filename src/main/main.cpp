@@ -6,10 +6,13 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
+#include <cstring>
 #include <exception>
 #include <iostream>
 #include <ostream>
-#include "../../include/evolver.h"
+
+#include "../genetics/include/evolver.h"
+#include "../genetics/include/string.h"
 
 int main(int argc, char *argv[]) {
   if (argc != 3) {
@@ -20,6 +23,10 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
+  // Test rewritten string generation and print result for now...
+  genetics::String string(100, 5);
+  std::cout << string.get_random_string() << std::endl;
+
   try {
     // Initialise the genetic programming framework with the given configuration file.
     auto gp_framework = genetics::Evolver(argv[1], argv[2]);
@@ -28,7 +35,7 @@ int main(int argc, char *argv[]) {
     gp_framework.start();
         
     // Test visualisation.
-    //gp_framework.DEBUG_visualise();
+    gp_framework.DEBUG_visualise_fittest();
   }
   catch (const std::exception& e) {
     std::cerr << "Error during evolution: " << e.what() << std::endl;

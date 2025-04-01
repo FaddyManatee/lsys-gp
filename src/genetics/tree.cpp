@@ -10,9 +10,10 @@
 #include <cstdlib>
 #include <stack>
 #include <vector>
-#include "../../include/fitness.h"
-#include "../../include/symbols.h"
-#include "../../include/tree.h"
+
+#include "include/fitness.h"
+#include "include/symbols.h"
+#include "include/tree.h"
 
 namespace genetics {
   struct Node {

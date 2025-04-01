@@ -6,8 +6,8 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include "../../include/fitness.h"
-#include "../../include/tree.h"
+#include "include/fitness.h"
+#include "include/tree.h"
 
 namespace genetics {
   float Fitness::compute_height_score(const Tree& tree) { 

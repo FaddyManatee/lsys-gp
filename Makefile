@@ -15,7 +15,7 @@ EXE = $(BIN_DIR)/lsys-gp
 DEBUG_EXE = $(BIN_DIR)/lsys-gp-debug
 
 OBJ = $(OBJ_DIR)/main.o $(OBJ_DIR)/generation.o $(OBJ_DIR)/tree.o \
-      $(OBJ_DIR)/evolver.o $(OBJ_DIR)/config.o \
+      $(OBJ_DIR)/string.o $(OBJ_DIR)/evolver.o $(OBJ_DIR)/config.o \
 			$(OBJ_DIR)/fitness.o $(OBJ_DIR)/graphics.o $(OBJ_DIR)/camera.o
 
 # Default target: build standard executable.

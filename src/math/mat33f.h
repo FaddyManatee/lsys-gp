@@ -1,16 +1,16 @@
 /*
- * mat33.h
+ * mat33f.h
  *
  * Date: 10/02/2025 23:53
  * Author: Thomas Morton
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#ifndef MAT33_H
-#define MAT33_H
+#ifndef MAT33F_H
+#define MAT33F_H
 
 #include <cmath>
-#include "vec3.h"
+#include "vec3f.h"
 
 namespace math {
   struct Mat33f {
@@ -99,5 +99,5 @@ namespace math {
   };
 }
 
-#endif // MAT33_H
+#endif // MAT33F_H
 

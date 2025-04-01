@@ -11,7 +11,7 @@
 #include <GL/glu.h>
 #include <GLFW/glfw3.h>
 
-#include "../../include/camera.h"
+#include "include/camera.h"
 
 namespace graphics {
   Camera::Camera(float speed, float sensitivity) {

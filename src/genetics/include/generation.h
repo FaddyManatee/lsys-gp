@@ -11,6 +11,7 @@
 
 #include <string>
 #include <vector>
+
 #include "fitness.h"
 #include "tree.h"
 

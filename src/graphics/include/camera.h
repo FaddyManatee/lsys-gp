@@ -13,7 +13,7 @@
 
 #include <GLFW/glfw3.h>
 
-#include "vec3.h"
+#include "../../math/vec3f.h"
 
 namespace graphics {
   class Camera {

@@ -11,9 +11,10 @@
 
 #include <string>
 #include <vector>
+
 #include "fitness.h"
-#include "mat33.h"
-#include "vec3.h"
+#include "../../math/mat33f.h"
+#include "../../math/vec3f.h"
 
 namespace genetics {
   struct Node;

@@ -10,7 +10,8 @@
 #define GRAPHICS_H
 
 #include <vector>
-#include "tree.h"
+
+#include "../../genetics/include/tree.h"
 
 namespace graphics {
   int visualise(const std::vector<genetics::Vertex>& vertices, int width, int height);

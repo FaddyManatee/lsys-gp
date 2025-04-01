@@ -13,8 +13,9 @@
 #include <iostream>
 #include <random>
 #include <ostream>
-#include "../../include/evolver.h"
-#include "../../include/graphics.h"
+
+#include "include/evolver.h"
+#include "../graphics/include/graphics.h"
 
 namespace genetics {
   const Tree *Evolver::host_selection_tournament() {

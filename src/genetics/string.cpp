@@ -8,8 +8,9 @@
  */
 #include <cstdlib>
 #include <ctime>
-#include "../../include/string.h"
-#include "../../include/symbols.h"
+
+#include "include/string.h"
+#include "include/symbols.h"
 
 namespace genetics {
   std::string String::random_sequence(int depth) {
