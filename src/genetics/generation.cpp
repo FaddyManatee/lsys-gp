@@ -16,7 +16,6 @@
 #include <string>
 #include <vector>
 #include "../../include/generation.h"
-#include "../../include/symbols.h"
 
 namespace fs = std::filesystem;
 
@@ -79,14 +78,9 @@ namespace genetics {
     if (!angle_found)
       std::cerr << "Warning: No valid angle found in file " << file.name << std::endl;
 
-    // Read the generated L-system string.
+    // Read the generated L-system string from the file.
     while (std::getline(stream, line)) {
       if (!line.empty()) {
-        // Replace expansion variables with a single draw command 'F'.
-        for (char &c : line) {
-          if (c >= 'A' && c <= 'Z')
-            c = symbol::MOVE_FORWARD;
-        }
         result.string = line;
         break;
       }

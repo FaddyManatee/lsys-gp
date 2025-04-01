@@ -9,7 +9,7 @@
 #ifndef SYMBOLS_H
 #define SYMBOLS_H
 
-namespace symbol {
+namespace genetics {
   enum Symbol {
     // GEOMETRIC.
     MOVE_FORWARD    = 'F',

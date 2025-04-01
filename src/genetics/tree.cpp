@@ -65,43 +65,43 @@ namespace genetics {
     recipient_node->children.push_back(donor_subtree);
   }
 
-  math::Vec3f Tree::apply_rotation(char c, math::Vec3f vector, float& angle) {
+  math::Vec3f Tree::apply_rotation(char symbol, math::Vec3f vector, float& angle) {
     math::Mat33f rotation = math::Mat33f();
 
-    switch (c) {
-      case symbol::RESET_ANGLE:
+    switch (symbol) {
+      case Symbol::RESET_ANGLE:
         angle = this->base_angle;
         break;
         
-      case symbol::DECREASE_ANGLE:
+      case Symbol::DECREASE_ANGLE:
         angle -= this->base_angle_d;
         break;
 
-      case symbol::INCREASE_ANGLE:
+      case Symbol::INCREASE_ANGLE:
         angle += this->base_angle_d;
         break;
 
-      case symbol::YAW_LEFT:
+      case Symbol::YAW_LEFT:
         rotation = rotation * math::Mat33f::rotate_z(-angle);
         break;
 
-      case symbol::YAW_RIGHT:
+      case Symbol::YAW_RIGHT:
         rotation = rotation * math::Mat33f::rotate_z(angle);
         break;
 
-      case symbol::PITCH_DOWN:
+      case Symbol::PITCH_DOWN:
         rotation = rotation * math::Mat33f::rotate_x(-angle);
         break;
 
-      case symbol::PITCH_UP:
+      case Symbol::PITCH_UP:
         rotation = rotation * math::Mat33f::rotate_x(angle);
         break;
 
-      case symbol::ROLL_LEFT:
+      case Symbol::ROLL_LEFT:
         rotation = rotation * math::Mat33f::rotate_y(-angle);
         break;
 
-      case symbol::ROLL_RIGHT:
+      case Symbol::ROLL_RIGHT:
         rotation = rotation * math::Mat33f::rotate_y(angle);
         break;
     }
@@ -121,12 +121,8 @@ namespace genetics {
       return;
 
     for (auto child : node->children) {
-      // If this is a rotation node, apply the rotation.
-      if (child->symbol != symbol::MOVE_FORWARD)
-        heading = this->apply_rotation(child->symbol, heading, angle);
-
       // If this is an 'F' node (move forward), calculate the new position.
-      if (child->symbol == symbol::MOVE_FORWARD) {
+      if (child->symbol == Symbol::MOVE_FORWARD) {
         math::Vec3f vector = heading * this->base_length;
         math::Vec3f new_point = point + vector;
 
@@ -140,7 +136,10 @@ namespace genetics {
         // Update the current position.
         point = new_point;
       }
-
+      // If this is a rotation node, apply the rotation.
+      else {
+        heading = this->apply_rotation(child->symbol, heading, angle);
+      }
       // Recursively visit the child.
       this->compute_vertices(child, angle, point, heading, vertices);
     }
@@ -201,7 +200,7 @@ namespace genetics {
       char c = str.at(i);
 
       switch (c) {
-        case symbol::START_BRANCH: {
+        case Symbol::START_BRANCH: {
           this->n_branches++;
           this->n_nodes++;
           // Push the current node onto the stack.
@@ -214,15 +213,15 @@ namespace genetics {
           break;
         }
 
-        case symbol::END_BRANCH:
+        case Symbol::END_BRANCH:
           if (!stack.empty()) {
             current = stack.top();
             stack.pop();
 
             // Prepare the next node for the next symbol.
             if (i + 1 < str.size() 
-                && str.at(i + 1) != symbol::START_BRANCH
-                && str.at(i + 1) != symbol::END_BRANCH)
+                && str.at(i + 1) != Symbol::START_BRANCH
+                && str.at(i + 1) != Symbol::END_BRANCH)
             {
               this->n_nodes++;
               
@@ -238,8 +237,8 @@ namespace genetics {
 
           // Prepare the next node for the next symbol.
           if (i + 1 < str.size()
-              && str.at(i + 1) != symbol::START_BRANCH
-              && str.at(i + 1) != symbol::END_BRANCH)
+              && str.at(i + 1) != Symbol::START_BRANCH
+              && str.at(i + 1) != Symbol::END_BRANCH)
           {
             this->n_nodes++;
 
@@ -254,7 +253,7 @@ namespace genetics {
 
   void Tree::build_lsystem_string(const Node *node, std::string& result) const {
     if (node->branch_start)
-      result += symbol::START_BRANCH;
+      result += Symbol::START_BRANCH;
 
     result += node->symbol;
 
@@ -263,7 +262,7 @@ namespace genetics {
       this->build_lsystem_string(child, result);
 
     if (node->branch_start)
-      result += symbol::END_BRANCH;
+      result += Symbol::END_BRANCH;
   }
 
   Tree::Tree(const std::string& str, float length, float angle, float angle_d) {
