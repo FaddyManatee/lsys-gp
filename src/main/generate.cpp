@@ -7,6 +7,7 @@
  * ID: 201492718
  */
 #include <cstdlib>
+#include <filesystem>  // Requires C++17.
 #include <fstream>
 #include <iostream>
 #include <iomanip>
@@ -32,6 +33,15 @@ int main(int argc, char *argv[]) {
   int max_branch_depth         = std::stoi(argv[4]);
 
   genetics::String generator(target_string_size, max_branch_depth);
+
+  // Create the directory if it does not exist.
+  if (!std::filesystem::exists(directory_path)) {
+    std::cout << "Directory does not exist. Creating directory: " << directory_path << std::endl;
+    if (!std::filesystem::create_directories(directory_path)) {
+      std::cerr << "Error creating directory: " << directory_path << std::endl;
+      return 1;
+    }
+  }
 
   // Initialise random number generator for angles.
   std::random_device rd;

@@ -18,8 +18,6 @@
 
 #include "include/generation.h"
 
-namespace fs = std::filesystem;
-
 namespace genetics {
   struct File {
     std::string name;
@@ -93,12 +91,12 @@ namespace genetics {
     std::vector<File> files;
 
     try {
-      if (!fs::exists(directory_path)) {
+      if (!std::filesystem::exists(directory_path)) {
         std::cerr << "Directory does not exist: " << directory_path << std::endl;
         return files;  // Return empty list of files.
       }
 
-      for (const auto& entry : fs::directory_iterator(directory_path)) {
+      for (const auto& entry : std::filesystem::directory_iterator(directory_path)) {
         if (entry.is_regular_file()) {
           std::ifstream file(entry.path());
 
@@ -126,7 +124,7 @@ namespace genetics {
         throw std::invalid_argument("No files found in the specified directory!");
       }
     } 
-    catch (const fs::filesystem_error& e) {
+    catch (const std::filesystem::filesystem_error& e) {
         std::cerr << "Filesystem error: " << e.what() << std::endl;
         throw;
     }

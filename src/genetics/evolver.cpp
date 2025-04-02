@@ -161,7 +161,7 @@ namespace genetics {
         highest_fitness = individual->get_fitness().get_score();
       }
     }
-    std::cout << "Visualised fittest individual: " << highest_fitness;
+    std::cout << "Visualised fittest individual: " << highest_fitness << std::endl;
 
     return graphics::visualise(fittest->get_vertices(), 800, 600);
   }
