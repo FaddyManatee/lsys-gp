@@ -1,55 +1,34 @@
-# Compiler and flags.
-CXX = g++
-CXXFLAGS = -std=c++17 -Wall -lGL -lGLU -lglfw
-DEBUG_CXXFLAGS = -std=c++17 -Wall -lGL -lGLU -lglfw -g -pg
+# Directories to be created.
+OBJ_DIR = obj
+BIN_DIR = bin
 
-# Directories.
-OBJ_DIR  		  = obj
-BIN_DIR  		  = bin
-MAIN_DIR 		  = src/main
-GENETICS_DIR  = src/genetics
-GRAPHICS_DIR  = src/graphics
+# Ensure that the obj/ and bin/ directories exist before any target is built.
+.PHONY: ensure_dirs
+ensure_dirs:
+	mkdir -p $(OBJ_DIR) $(BIN_DIR)
 
-# Output executable names.
-EXE = $(BIN_DIR)/lsys-gp
-DEBUG_EXE = $(BIN_DIR)/lsys-gp-debug
+# Targets.
+lsys-gp: ensure_dirs
+	make -f src/Makefile.lsys-gp
 
-OBJ = $(OBJ_DIR)/main.o $(OBJ_DIR)/generation.o $(OBJ_DIR)/tree.o \
-      $(OBJ_DIR)/string.o $(OBJ_DIR)/evolver.o $(OBJ_DIR)/config.o \
-			$(OBJ_DIR)/fitness.o $(OBJ_DIR)/graphics.o $(OBJ_DIR)/camera.o
+lsys-gp-debug: ensure_dirs
+	make -f src/Makefile.lsys-gp debug
 
-# Default target: build standard executable.
-all: $(EXE)
+lsys-gen: ensure_dirs
+	make -f src/Makefile.lsys-gen
 
-# Debug target: build debug executable.
-debug: CXXFLAGS = $(DEBUG_CXXFLAGS)
-debug: $(DEBUG_EXE)
+lsys-gen-debug: ensure_dirs
+	make -f src/Makefile.lsys-gen debug
 
-# Rule to build the standard executable.
-$(EXE): $(OBJ)
-	$(CXX) $(CXXFLAGS) -o $@ $^
+all: ensure_dirs
+	make -f src/Makefile.lsys-gp
+	make -f src/Makefile.lsys-gen
 
-# Rule to build the debug executable.
-$(DEBUG_EXE): $(OBJ)
-	$(CXX) $(DEBUG_CXXFLAGS) -o $@ $^
+debug: ensure_dirs
+	make -f src/Makefile.lsys-gp debug
+	make -f src/Makefile.lsys-gen debug
 
-# Rules to build object files, applying debug flags if needed.
-$(OBJ_DIR)/%.o: $(MAIN_DIR)/%.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/%.o: $(GENETICS_DIR)/%.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-$(OBJ_DIR)/%.o: $(GRAPHICS_DIR)/%.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-# Create necessary directories.
-$(OBJ_DIR) $(BIN_DIR):
-	mkdir -p $@
-
-# Clean up the build.
 clean:
-	rm -rf $(OBJ_DIR)/*.o $(BIN_DIR)/lsys-gp $(BIN_DIR)/lsys-gp-debug
+	rm -rf $(BIN_DIR) $(OBJ_DIR)
 
-.PHONY: all clean debug
-
+.PHONY: lsys-gp lsys-gp-debug lsys-gen lsys-gen-debug all debug clean

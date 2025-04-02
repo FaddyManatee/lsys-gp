@@ -1,18 +1,16 @@
 /*
- * main.cpp
+ * run.cpp
  *
  * Date: 10/02/2025 16:20
  * Author: Thomas Morton
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include <cstring>
 #include <exception>
 #include <iostream>
 #include <ostream>
 
 #include "../genetics/include/evolver.h"
-#include "../genetics/include/string.h"
 
 int main(int argc, char *argv[]) {
   if (argc != 3) {
@@ -22,10 +20,6 @@ int main(int argc, char *argv[]) {
     std::cout << std::endl;
     return 1;
   }
-
-  // Test rewritten string generation and print result for now...
-  genetics::String string(100, 5);
-  std::cout << string.get_random_string() << std::endl;
 
   try {
     // Initialise the genetic programming framework with the given configuration file.

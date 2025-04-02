@@ -266,7 +266,7 @@ namespace genetics {
       result += Symbol::END_BRANCH;
   }
 
-  Tree::Tree(const std::string& str, float length, float angle, float angle_d) {
+  Tree::Tree(const std::string& str, float angle, float angle_d, float length) {
     this->base_angle = angle;
     this->base_angle_d = angle_d;
     this->base_length = length;

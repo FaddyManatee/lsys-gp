@@ -157,7 +157,7 @@ namespace genetics {
         try {
           FileResult r = parse_file(file);
 
-          auto tree = new Tree(r.string, 4.f, 20.f, 10.f);
+          auto tree = new Tree(r.string, r.angle, r.angle_d, 4.0f);
           std::cout << "Name: "     << file.name                       << std::endl;
           std::cout << "Nodes: "    << tree->get_n_nodes()             << std::endl;
           std::cout << "Branches: " << tree->get_n_branches()          << std::endl;
