@@ -14,37 +14,45 @@
 #include "include/camera.h"
 
 namespace graphics {
-  Camera::Camera(float speed, float sensitivity) {
-    this->speed = speed;
-    this->sensitivity = sensitivity;
+  Camera::Camera(float sensitivity) : sensitivity(sensitivity) {
+    this->speed = 2.0f;
+    this->yaw   = 0.0f;
+    this->pitch = 0.0f;
 
-    this->yaw   = 90.0f;
-    this->pitch =  0.0f;
+    // Initial camera position.
+    this->position = { 0.0f, 120.0f, -400.0f };
 
-    this->position = { 0.0f, 0.0f, 0.0f };
+    // Camera axes.
     this->front    = { 0.0f, 0.0f, 1.0f };
     this->up       = { 0.0f, 1.0f, 0.0f };
     this->right    = this->front.cross(this->up);
   }
 
   void Camera::process_input(GLFWwindow *window) {
+    // Check if the shift key is pressed to increase speed.
+    bool is_shift_held = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT)  == GLFW_PRESS ||
+                         glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
+
+    // Increase the speed if shift is held down, otherwise keep it the same.
+    float current_speed = is_shift_held ? this->speed * 6.0f : this->speed;
+
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-      this->position = this->position + this->front * this->speed;
+      this->position = this->position + this->front * current_speed;
 
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-      this->position = this->position - this->front * this->speed;
+      this->position = this->position - this->front * current_speed;
 
     if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-      this->position = this->position - this->right * this->speed;
+      this->position = this->position - this->right * current_speed;
 
     if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-      this->position = this->position + this->right * this->speed;
+      this->position = this->position + this->right * current_speed;
 
     if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
-      this->position = this->position - this->up * this->speed;
+      this->position = this->position - this->up * current_speed;
 
     if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
-      this->position = this->position + this->up * this->speed;
+      this->position = this->position + this->up * current_speed;
   }
 
   void Camera::mouse_look(GLFWwindow *window, int width, int height) {

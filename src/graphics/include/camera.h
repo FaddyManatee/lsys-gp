@@ -18,7 +18,7 @@
 namespace graphics {
   class Camera {
     public:
-      Camera(float speed, float sensitivity);
+      Camera(float sensitivity);
 
       void process_input(GLFWwindow *window);
       void mouse_look(GLFWwindow *window, int width, int height);

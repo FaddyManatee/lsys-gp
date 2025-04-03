@@ -145,12 +145,12 @@ namespace genetics {
   int Evolver::DEBUG_visualise() {
     // Visualise an indiviudual from the first generation.
     auto tree = this->generations.at(0)->get_individuals().at(0);
-    return graphics::visualise(tree->get_vertices(), 800, 600);
+    return graphics::visualise(tree->get_vertices());
   }
 
   int Evolver::DEBUG_visualise_fittest() {
     const Tree *fittest = nullptr;
-    float highest_fitness = -99999.0f;
+    float highest_fitness = -999999.0f;
 
     for (const auto& generation : this->generations) {
       auto individual = generation->get_individuals().at(0);
@@ -163,7 +163,7 @@ namespace genetics {
     }
     std::cout << "Visualised fittest individual: " << highest_fitness << std::endl;
 
-    return graphics::visualise(fittest->get_vertices(), 800, 600);
+    return graphics::visualise(fittest->get_vertices());
   }
 
   Evolver::~Evolver() {

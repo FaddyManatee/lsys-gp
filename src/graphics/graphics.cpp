@@ -41,6 +41,22 @@ namespace graphics {
     glColorMaterial(GL_FRONT_AND_BACK, GL_DIFFUSE);
   }
 
+  void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+    glViewport(0, 0, width, height);
+
+    double aspect = (double) width / height;
+  
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluPerspective(
+      45.0,    // Field-of-view (FOV).
+      aspect,  // Aspect ratio.
+      0.1,     // Near plane.
+      5000.0   // Far plane.
+    );
+    glMatrixMode(GL_MODELVIEW);
+  }
+
   /*
    * Set up OpenGL rendering context and settings.
    */
@@ -65,7 +81,7 @@ namespace graphics {
       45.0,    // Field-of-view (FOV).
       aspect,  // Aspect ratio.
       0.1,     // Near plane.
-      2000.0   // Far plane.
+      5000.0   // Far plane.
     );
     glMatrixMode(GL_MODELVIEW);
   }
@@ -87,20 +103,20 @@ namespace graphics {
      * The last two parameters (stacks and slices) determine the level of
      * detail.
      */
-    gluSphere(quadric, radius, 6, 6);
+    gluSphere(quadric, radius, 5, 5);
 
     // Restore the previous transformation matrix.
     glPopMatrix();
   }
 
-  int visualise(const std::vector<genetics::Vertex>& vertices, int width, int height) {
+  int visualise(const std::vector<genetics::Vertex>& vertices) {
     // Initialise GLFW and check for errors.
     if (!glfwInit()) {
       return -1;
     }
 
-    // Create a windowed mode window and its OpenGL context.
-    GLFWwindow *window = glfwCreateWindow(width, height, "Tree Visualiser", NULL, NULL);
+    // Create a windowed mode window and its OpenGL context (default size).
+    GLFWwindow *window = glfwCreateWindow(800, 600, "Tree Visualiser", NULL, NULL);
   
     // Check if window creation failed.
     if (!window) {
@@ -111,17 +127,20 @@ namespace graphics {
     // Set the current context to the created window.
     glfwMakeContextCurrent(window);
 
+    // Register the framebuffer size callback to handle dynamic window resizing.
+    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+
     // Enable VSync.
     glfwSwapInterval(1);
 
     glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
     // Apply OpenGL settings and setup lighting.
-    setup_opengl(width, height);
+    setup_opengl(800, 600);
     setup_lighting(); 
 
     // Initialise the camera. 
-    Camera camera(4.0f, 0.1f);
+    Camera camera(0.1f);
 
     // Initialise the quadric object for sphere drawing.
     GLUquadric *quadric = gluNewQuadric();
@@ -136,6 +155,9 @@ namespace graphics {
     while (!glfwWindowShouldClose(window)) {
       glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     
+      int width, height;
+      glfwGetFramebufferSize(window, &width, &height);
+      
       // Process user input (mouse and keyboard).
       camera.process_input(window);
       //camera.mouse_look(window, width, height);
@@ -143,11 +165,12 @@ namespace graphics {
       // Reset the view matrix.
       glLoadIdentity();
 
-      // Apply the camera view..
+      // Apply the camera view.
       camera.apply_view();
 
-      for (const auto& vertex : vertices)
+      for (const auto& vertex : vertices) {
         draw_sphere(vertex.weight, vertex.position, brown, quadric);
+      }
 
       // Swap the front and back buffers.
       glfwSwapBuffers(window);
