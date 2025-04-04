@@ -19,11 +19,11 @@ namespace graphics {
     this->yaw   = 0.0f;
     this->pitch = 0.0f;
 
-    // Initial camera position.
-    this->position = { 0.0f, 120.0f, -400.0f };
+    // Initial camera position. Looking from below the origin.
+    this->position = { 0.0f, -200.0f, 0.0f };
 
     // Camera axes.
-    this->front    = { 0.0f, 0.0f, 1.0f };
+    this->front    = { 1.0f, 0.0f, 0.0f };
     this->up       = { 0.0f, 1.0f, 0.0f };
     this->right    = this->front.cross(this->up);
   }
@@ -34,7 +34,7 @@ namespace graphics {
                          glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
 
     // Increase the speed if shift is held down, otherwise keep it the same.
-    float current_speed = is_shift_held ? this->speed * 6.0f : this->speed;
+    float current_speed = is_shift_held ? this->speed * 4.0f : this->speed;
 
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
       this->position = this->position + this->front * current_speed;
@@ -65,7 +65,7 @@ namespace graphics {
     x_offset *= this->sensitivity;
     y_offset *= this->sensitivity;
 
-    this->yaw += x_offset;
+    this->yaw   += x_offset;
     this->pitch += y_offset;
 
     if (this->pitch >  89.0f) this->pitch =  89.0f;
@@ -80,7 +80,6 @@ namespace graphics {
 
     this->front = front.normalise();
     this->right = this->front.cross(this->up).normalise();
-    this->up    = this->right.cross(this->front).normalise();
 
     glfwSetCursorPos(window, width / 2.0, height / 2.0);
   }

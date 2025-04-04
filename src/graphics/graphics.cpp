@@ -149,7 +149,6 @@ namespace graphics {
     math::Vec3f red    = { 1.0f, 0.0f, 0.0f };
     math::Vec3f green  = { 0.0f, 1.0f, 0.0f };
     math::Vec3f white  = { 1.0f, 1.0f, 1.0f };
-    math::Vec3f brown  = { 0.5f, 0.3f, 0.0f };
 
     // Main rendering loop.
     while (!glfwWindowShouldClose(window)) {
@@ -160,7 +159,7 @@ namespace graphics {
       
       // Process user input (mouse and keyboard).
       camera.process_input(window);
-      //camera.mouse_look(window, width, height);
+      camera.mouse_look(window, width, height);
 
       // Reset the view matrix.
       glLoadIdentity();
@@ -169,7 +168,7 @@ namespace graphics {
       camera.apply_view();
 
       for (const auto& vertex : vertices) {
-        draw_sphere(vertex.weight, vertex.position, brown, quadric);
+        draw_sphere(vertex.weight, vertex.position, green, quadric);
       }
 
       // Swap the front and back buffers.
