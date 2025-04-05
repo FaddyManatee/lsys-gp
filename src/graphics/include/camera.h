@@ -18,7 +18,7 @@
 namespace graphics {
   class Camera {
     public:
-      Camera(float sensitivity);
+      Camera(math::Vec3f position, float sensitivity);
 
       void process_input(GLFWwindow *window);
       void mouse_look(GLFWwindow *window, int width, int height);
@@ -34,6 +34,10 @@ namespace graphics {
       float sensitivity;
       float yaw;
       float pitch;
+
+      bool  first_mouse;
+      float last_x;
+      float last_y;
   };
 }
 

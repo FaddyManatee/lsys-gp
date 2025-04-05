@@ -14,18 +14,23 @@
 #include "include/camera.h"
 
 namespace graphics {
-  Camera::Camera(float sensitivity) : sensitivity(sensitivity) {
-    this->speed = 2.0f;
-    this->yaw   = 0.0f;
-    this->pitch = 0.0f;
+  Camera::Camera(math::Vec3f position, float sensitivity) {
+    this->position    = position;
+    this->sensitivity = sensitivity;
 
-    // Initial camera position. Looking from below the origin.
-    this->position = { 0.0f, -200.0f, 0.0f };
+    this->speed = 2.0f;
+    this->yaw   = 90.0f;
+    this->pitch =  0.0f;
 
     // Camera axes.
     this->front    = { 1.0f, 0.0f, 0.0f };
     this->up       = { 0.0f, 1.0f, 0.0f };
-    this->right    = this->front.cross(this->up);
+    this->right    = { 0.0f, 0.0f, 1.0f };
+
+    // Initialise both the first_mouse flag and initial mouse position.
+    this->first_mouse = true;
+    this->last_x = 0.0f;
+    this->last_y = 0.0f;
   }
 
   void Camera::process_input(GLFWwindow *window) {
@@ -55,46 +60,68 @@ namespace graphics {
       this->position = this->position + this->up * current_speed;
   }
 
+
   void Camera::mouse_look(GLFWwindow *window, int width, int height) {
     double x_pos, y_pos;
     glfwGetCursorPos(window, &x_pos, &y_pos);
 
-    float x_offset = x_pos - width / 2.0f;
-    float y_offset = height / 2.0f - y_pos;
+    // Initialise the first mouse movement (to center the cursor).
+    if (this->first_mouse) {
+      this->last_x = x_pos;
+      this->last_y = y_pos;
+      this->first_mouse = false;
 
+      // Centre the cursor for the first time.
+      glfwSetCursorPos(window, width / 2.0, height / 2.0);
+    }
+
+    // Calculate mouse offsets only after the first movement.
+    float x_offset = x_pos - this->last_x;
+    float y_offset = this->last_y - y_pos;
+
+    this->last_x = x_pos;
+    this->last_y = y_pos;
+
+    // Apply sensitivity to the offset.
     x_offset *= this->sensitivity;
     y_offset *= this->sensitivity;
 
+    // Update yaw and pitch based on the offsets.
     this->yaw   += x_offset;
     this->pitch += y_offset;
 
+    // Constrain the pitch to avoid gimbal lock.
     if (this->pitch >  89.0f) this->pitch =  89.0f;
     if (this->pitch < -89.0f) this->pitch = -89.0f;
-    if (this->yaw   > 360.0f) this->yaw  -= 360.0f;
-    if (this->yaw   <   0.0f) this->yaw  += 360.0f;
 
+    // Normalise yaw to be between 0 and 360.
+    if (this->yaw > 360.0f) this->yaw -= 360.0f;
+    if (this->yaw <   0.0f) this->yaw += 360.0f;
+
+    // Calculate front vector based on yaw and pitch.
     math::Vec3f front;
     front.x = std::cosf(this->yaw   * M_PI / 180.0f) * std::cosf(this->pitch * M_PI / 180.0f);
     front.y = std::sinf(this->pitch * M_PI / 180.0f);
     front.z = std::sinf(this->yaw   * M_PI / 180.0f) * std::cosf(this->pitch * M_PI / 180.0f);
 
-    this->front = front.normalise();
-    this->right = this->front.cross(this->up).normalise();
+    // Update camera axes.
+    math::Vec3f right = front.cross(this->up);
 
-    glfwSetCursorPos(window, width / 2.0, height / 2.0);
+    this->front = front.normalise();
+    this->right = right.normalise();
   }
 
   void Camera::apply_view() {
     gluLookAt(
-      // Eye.
+      // Eye position
       this->position.x,
       this->position.y,
       this->position.z,
-      // Centre.
+      // Center position (where the camera is looking)
       this->position.x + this->front.x,
       this->position.y + this->front.y,
       this->position.z + this->front.z,
-      // Up.
+      // Up vector
       this->up.x,
       this->up.y,
       this->up.z

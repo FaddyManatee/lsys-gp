@@ -139,8 +139,8 @@ namespace graphics {
     setup_opengl(800, 600);
     setup_lighting(); 
 
-    // Initialise the camera. 
-    Camera camera(0.1f);
+    // Camera with inital position.
+    Camera camera({ 0.0f, 300.0f, -1000.0f }, 0.1f);
 
     // Initialise the quadric object for sphere drawing.
     GLUquadric *quadric = gluNewQuadric();
