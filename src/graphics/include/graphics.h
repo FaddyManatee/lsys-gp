@@ -14,7 +14,7 @@
 #include "../../genetics/include/tree.h"
 
 namespace graphics {
-  int visualise(const std::vector<genetics::Vertex>& vertices);
+  int visualise(const std::vector<genetics::Tree::Vertex>& vertices);
 }
 
 #endif  // GRAPHICS_H
