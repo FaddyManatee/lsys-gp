@@ -13,8 +13,8 @@ namespace genetics {
   enum Symbol {
     // GEOMETRIC.
     MOVE_FORWARD    = 'F',
-    YAW_LEFT        = '+',
-    YAW_RIGHT       = '-',
+    YAW_LEFT        = '-',
+    YAW_RIGHT       = '+',
     PITCH_UP        = '^',
     PITCH_DOWN      = '&',
     ROLL_LEFT       = '\\',
