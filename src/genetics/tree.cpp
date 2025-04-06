@@ -6,7 +6,6 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include <algorithm>
 #include <cstdlib>
 #include <ctime>
 #include <stack>
@@ -141,9 +140,9 @@ namespace genetics {
         point = new_point;
       }
       // If this is a rotation node, apply the rotation.
-      else {
+      else
         heading = this->apply_rotation(child->symbol, heading, angle);
-      }
+
       // Recursively visit the child.
       this->compute_vertices(child.get(), point, heading, angle, vertices);
     }
@@ -166,24 +165,24 @@ namespace genetics {
    */ 
   void Tree::compute_strahler(Node *node) {
     if (node->children.empty()) {
-        node->strahler = 1;
-        return;
+      node->strahler = 1;
+      return;
     }
 
-    // Vector to hold the Strahler numbers of the children.
-    std::vector<int> child_numbers;
+    int max_strahler = 0;
+    int count_max    = 0;
 
-    // Recursively compute Strahler numbers for each child.
+    // Find and count the children with the maximum Strahler number.
     for (const auto& child : node->children) {
-        this->compute_strahler(child.get());
-        child_numbers.push_back(child->strahler);
+      this->compute_strahler(child.get());
+
+      if (child->strahler > max_strahler) {
+        max_strahler = child->strahler;
+        count_max = 1;
+      } 
+      else if (child->strahler == max_strahler)
+        count_max++;
     }
-
-    // Find the maximum Strahler number of the children.
-    int max_strahler = *std::max_element(child_numbers.begin(), child_numbers.end());
-
-    // Count how many children have the maximum Strahler number.
-    int count_max = std::count(child_numbers.begin(), child_numbers.end(), max_strahler);
 
     node->strahler = (count_max >= 2) ? max_strahler + 1 : max_strahler;
   }
@@ -317,6 +316,8 @@ namespace genetics {
     this->base_length = (donor.base_length + recipient.base_length) / 2;
     
     this->root = std::make_unique<Node>(*recipient.root);
+    
+    // IMPORTANT TO-DO:
     //this->update_node_branch_count(this->root);
 
     // Recalculate the Strahler number for the new tree structure.
