@@ -31,7 +31,7 @@ namespace genetics {
       // Construct a new Tree object via crossover of two existing parent Tree objects.
       Tree(const Tree& donor, const Tree& recipient);
       // Construct a new Tree object by copying an existing one (with the option to mutate the copy).
-      Tree(const Tree& tree, bool mutate);
+      Tree(const Tree& tree, bool mutate, int target_length = 0, int max_branch_depth = 0);
 
       Fitness get_fitness()    const;
       int     get_n_nodes()    const;
@@ -70,6 +70,7 @@ namespace genetics {
       void  replace_subtree(Node *recipient_node, std::unique_ptr<Node> donor_subtree);
       Node *get_random_node(Node *node);
  
+      void compute_and_set_fitness();
       void build_tree(const std::string& str);
       void build_string(const Node *node, std::string& result) const; 
       void compute_vertices(

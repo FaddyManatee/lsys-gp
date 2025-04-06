@@ -51,9 +51,12 @@ namespace genetics {
   }
 
   const Tree *Evolver::handle_mutation() {
+    int mutation_target_length = this->config->get_mutation_target_length();
+    int mutation_max_branch_depth = this->config->get_mutation_max_branch_depth();
+
     //std::cout << "Mutate!" << std::endl;
     auto parent = host_selection_tournament();
-    return new Tree(*parent, true);
+    return new Tree(*parent, true, mutation_target_length, mutation_max_branch_depth);
   }
   
   Evolver::Evolver(const std::string& path_gen_zero, const std::string& path_config) {

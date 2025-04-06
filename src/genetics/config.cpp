@@ -87,27 +87,33 @@ namespace genetics {
 
       // Assign values based on the key.
       if (key == "n_solutions")
-        this->n_solutions = this->parse_int(value, "n_solutions");
+        this->n_solutions = parse_int(value, "n_solutions");
 
       else if (key == "max_generations")
-        this->max_generations = this->parse_int(value, "max_generations");
+        this->max_generations = parse_int(value, "max_generations");
 
       else if (key == "target_fitness")
-        this->target_fitness = this->parse_int(value, "target_fitness");
+        this->target_fitness = parse_int(value, "target_fitness");
 
       else if (key == "tournament_size")
-        this->tournament_size = this->parse_int(value, "tournament_size");
+        this->tournament_size = parse_int(value, "tournament_size");
+
+      else if (key == "mutation_target_length")
+        this->mutation_target_length = parse_int(value, "mutation_target_length");
+
+      else if (key == "mutation_max_branch_depth")
+        this->mutation_max_branch_depth = parse_int(value, "mutation_max_branch_depth");
 
       else if (key == "reproduce_chance") {
-        this->p_reproduce = this->parse_float(value, "reproduce_chance");
+        this->p_reproduce = parse_float(value, "reproduce_chance");
         reproduce_set = true;
       }
       else if (key == "crossover_chance") {
-        this->p_crossover = this->parse_float(value, "crossover_chance");
+        this->p_crossover = parse_float(value, "crossover_chance");
         crossover_set = true;
       }
       else if (key == "mutation_chance") {
-        this->p_mutation = this->parse_float(value, "mutation_chance");
+        this->p_mutation = parse_float(value, "mutation_chance");
         mutation_set = true;
       }
       else
@@ -115,10 +121,12 @@ namespace genetics {
     }
 
     // Ensure that all required fields have been loaded.
-    if (this->n_solutions     <= 0 ||
-        this->max_generations <= 0 ||
-        this->target_fitness  <= 0 ||
-        this->tournament_size <= 0)
+    if (this->n_solutions               <= 0 ||
+        this->max_generations           <= 0 ||
+        this->target_fitness            <= 0 ||
+        this->tournament_size           <= 0 ||
+        this->mutation_target_length    <= 0 ||
+        this->mutation_max_branch_depth <= 0)
     {
         throw std::runtime_error("Missing or invalid configuration values in the config file!");
     }
@@ -158,6 +166,14 @@ namespace genetics {
 
   int Config::get_tournament_size() const {
     return this->tournament_size;
+  }
+
+  int Config::get_mutation_target_length() const {
+    return this->mutation_target_length;
+  }
+
+  int Config::get_mutation_max_branch_depth() const {
+    return this->mutation_max_branch_depth;
   }
 
   float Config::get_reproduce_chance() const {

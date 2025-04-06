@@ -8,11 +8,13 @@
  */
 #include <cstdlib>
 #include <ctime>
+#include <memory>
 #include <stack>
 #include <utility>
 #include <vector>
 
 #include "include/fitness.h"
+#include "include/string.h"
 #include "include/symbols.h"
 #include "include/tree.h"
 
@@ -267,6 +269,19 @@ namespace genetics {
       result += Symbol::END_BRANCH;
   }
 
+
+  void Tree::compute_and_set_fitness() {
+    this->compute_strahler(this->root.get());
+
+    math::Vec3f origin = {0.f, 0.f, 0.f};         // Initial turtle position.
+    math::Vec3f heading = math::Vec3f::unit_y();  // Initial turtle heading (up).
+
+    this->compute_vertices(this->root.get(), origin, heading, this->base_angle, this->vertices);
+
+    this->fitness = std::make_unique<Fitness>(*this);
+  }
+
+
   Tree::Tree(const std::string& str, float angle, float angle_d, float length) {
     this->base_angle = angle;
     this->base_angle_d = angle_d;
@@ -279,21 +294,17 @@ namespace genetics {
     this->build_tree(str);
     this->compute_strahler(this->root.get());
 
-    math::Vec3f origin  = { 0.f, 0.f, 0.f };      // Initial turtle position.
-    math::Vec3f heading = math::Vec3f::unit_y();  // Initial turtle heading (up).
-
-    this->compute_vertices(this->root.get(), origin, heading, this->base_angle, this->vertices);
-
-    this->fitness = std::make_unique<Fitness>(*this);
+    this->compute_and_set_fitness(); 
   }
 
+  // Crossover constructor.
   Tree::Tree(const Tree& donor, const Tree& recipient) {
+    // Seed the random number generated with the current time.
+    std::srand(std::time(0));
+
     // Try to find matching branch_start values between random nodes of each parent.
     Node *random_donor_node = nullptr;
     Node *random_recipient_node = nullptr;
-
-    // Seed the random number generated with the current time.
-    std::srand(std::time(0));
 
     // Loop until we find a pair of nodes with matching branch_start values.
     while (true) {
@@ -320,20 +331,11 @@ namespace genetics {
     // IMPORTANT TO-DO:
     //this->update_node_branch_count(this->root);
 
-    // Recalculate the Strahler number for the new tree structure.
-    this->compute_strahler(this->root.get());
-
-    math::Vec3f origin  = { 0.f, 0.f, 0.f };      // Initial turtle position.
-    math::Vec3f heading = math::Vec3f::unit_y();  // Initial turtle heading (up).
-
-    // Recalculate the vertices for the new tree structure.
-    this->compute_vertices(this->root.get(), origin, heading, this->base_angle, this->vertices);
-
-    // Calculate the fitness of the new tree structure.
-    this->fitness = std::make_unique<Fitness>(*this);
+    this->compute_and_set_fitness();
   }
 
-  Tree::Tree(const Tree& tree, bool mutate) {
+  // Copy-or-mutate constructor.
+  Tree::Tree(const Tree& tree, bool mutate, int target_length, int max_branch_depth) {
     if (!mutate) {
       this->base_angle = tree.base_angle;
       this->base_angle_d = tree.base_angle_d;
@@ -347,8 +349,47 @@ namespace genetics {
 
       this->fitness = std::make_unique<Fitness>(*tree.fitness);
     }
+    // Handle mutation.
     else {
-      // Saving mutation for later...
+      String generator(target_length, max_branch_depth);
+      std::string string = generator.get_random_string();
+
+      // Can this string be a branch starting string?
+      bool branch_start = false;
+      if (string.at(0) != Symbol::MOVE_FORWARD)
+        branch_start = true;
+
+      // Create a mutated subtree.
+      auto mutation = Tree(string, tree.base_angle, tree.base_angle_d, tree.base_length);
+
+      // Seed the random number generated with the current time.
+      std::srand(std::time(0));
+
+      // Try to find matching branch_start values.
+      Node *random_recipient_node = nullptr;
+
+      // Loop until we find a pair of nodes with matching branch_start values.
+      while (true) {
+        random_recipient_node = get_random_node(tree.root.get());
+
+        // Check if their branch_start values match.
+        if (branch_start == random_recipient_node->branch_start)
+          break;
+      }
+
+      // Replace the recipient node's subtree with the mutated subtree.
+      replace_subtree(random_recipient_node, std::move(mutation.root));
+
+      this->base_angle = tree.base_angle;
+      this->base_angle_d = tree.base_angle_d;
+      this->base_length = tree.base_length;
+
+      this->root = std::make_unique<Node>(*tree.root);
+    
+      // IMPORTANT TO-DO:
+      //this->update_node_branch_count(this->root);
+
+      this->compute_and_set_fitness();
     }
   }
 
