@@ -8,7 +8,7 @@
  */
 #include <algorithm>
 #include <cstdlib>
-#include <memory>
+#include <ctime>
 #include <stack>
 #include <utility>
 #include <vector>
@@ -38,30 +38,29 @@ namespace genetics {
     }
   }
 
-  // Get a random node in a tree via depth-first traversal.
+  // Get a random node in a tree via depth-first traversal with reservoir sampling.
   Tree::Node *Tree::get_random_node(Node *node) {
-    std::vector<Node*> nodes;
+    Node *result = nullptr;
 
-    this->collect_all_nodes(node, nodes);
+    int count = 0;
 
-    // Select a random node from this collection.
-    int random_index = std::rand() % nodes.size();
-    return nodes.at(random_index);
-  }
-
-  // Collect all nodes from the tree into a vector.
-  void Tree::collect_all_nodes(Node *node, std::vector<Node*>& nodes) {
     std::stack<Node*> stack;
     stack.push(node);
 
     while (!stack.empty()) {
       Node *current = stack.top();
       stack.pop();
-      nodes.push_back(current);
+      count++;
+
+      // Reservoir sampling: Select the current node with probability 1 / count.
+      if (std::rand() % count == 0)
+        result = current;
 
       for (const auto& child : current->children)
         stack.push(child.get());
     }
+
+    return result;
   }
 
   // Replace a subtree rooted at the given node with a new subtree.
@@ -232,6 +231,7 @@ namespace genetics {
               current = current->children.back().get();
             }
           }
+
           break;
 
         default:
@@ -248,6 +248,7 @@ namespace genetics {
             current->children.push_back(std::move(next));
             current = current->children.back().get();
           }
+
           break;
       }
     }
@@ -292,22 +293,24 @@ namespace genetics {
     Node *random_donor_node = nullptr;
     Node *random_recipient_node = nullptr;
 
+    // Seed the random number generated with the current time.
+    std::srand(std::time(0));
+
     // Loop until we find a pair of nodes with matching branch_start values.
     while (true) {
       random_donor_node     = get_random_node(donor.root.get());
       random_recipient_node = get_random_node(recipient.root.get());
 
       // Check if their branch_start values match.
-      if (random_donor_node->branch_start == random_recipient_node->branch_start) {
+      if (random_donor_node->branch_start == random_recipient_node->branch_start)
         break;
-      }
     }
 
     // Detach the donor's subtree.
     auto detached_subtree = std::make_unique<Node>(*random_donor_node);
 
     // Replace the recipient node's subtree with the donor's detached subtree.
-    this->replace_subtree(random_recipient_node, std::move(detached_subtree));
+    replace_subtree(random_recipient_node, std::move(detached_subtree));
 
     this->base_angle = (donor.base_angle + recipient.base_angle) / 2;
     this->base_angle_d = (donor.base_angle_d + recipient.base_angle_d) / 2;
@@ -331,7 +334,6 @@ namespace genetics {
 
   Tree::Tree(const Tree& tree, bool mutate) {
     if (!mutate) {
-      // Make a shallow-copy of the tree if we are not mutating it.
       this->base_angle = tree.base_angle;
       this->base_angle_d = tree.base_angle_d;
       this->base_length = tree.base_length;

@@ -67,9 +67,8 @@ namespace genetics {
       std::vector<Vertex> vertices;
 
       // Private methods.
-      Node *get_random_node(Node *node);
       void  replace_subtree(Node *recipient_node, std::unique_ptr<Node> donor_subtree);
-      void  collect_all_nodes(Node *node, std::vector<Node*>& nodes); 
+      Node *get_random_node(Node *node);
  
       void build_tree(const std::string& str);
       void build_string(const Node *node, std::string& result) const; 
