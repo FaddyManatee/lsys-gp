@@ -6,9 +6,8 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include <cstdlib>
-#include <ctime>
 #include <memory>
+#include <random>
 #include <stack>
 #include <utility>
 #include <vector>
@@ -19,6 +18,10 @@
 #include "include/tree.h"
 
 namespace genetics {
+  std::random_device rd;
+  std::mt19937 rng(rd());
+  std::uniform_int_distribution<int> uniform_distribution;
+
   // Node constructor.
   Tree::Node::Node(char symbol, int strahler, bool branch_start) {
     this->symbol = symbol;
@@ -42,7 +45,6 @@ namespace genetics {
   // Get a random node in a tree via depth-first traversal with reservoir sampling.
   Tree::Node *Tree::get_random_node(Node *node) {
     Node *result = nullptr;
-
     int count = 0;
 
     std::stack<Node*> stack;
@@ -54,7 +56,7 @@ namespace genetics {
       count++;
 
       // Reservoir sampling: Select the current node with probability 1 / count.
-      if (std::rand() % count == 0)
+      if (uniform_distribution(rng) % count == 0)
         result = current;
 
       for (const auto& child : current->children)
@@ -211,7 +213,7 @@ namespace genetics {
           // Prepare the next node for the next symbol.
           auto next = std::make_unique<Node>('\0', 0, true);
           current->children.push_back(std::move(next));
-          current = current->children.back().get();
+          current = current->children.back().get();  // current = next
           break;
         }
 
@@ -229,7 +231,7 @@ namespace genetics {
               
               auto next = std::make_unique<Node>('\0', 0, false);
               current->children.push_back(std::move(next));
-              current = current->children.back().get();
+              current = current->children.back().get();  // current = next
             }
           }
 
@@ -247,7 +249,7 @@ namespace genetics {
 
             auto next = std::make_unique<Node>('\0', 0, false);
             current->children.push_back(std::move(next));
-            current = current->children.back().get();
+            current = current->children.back().get();  // current = next
           }
 
           break;
@@ -299,9 +301,6 @@ namespace genetics {
 
   // Crossover constructor.
   Tree::Tree(const Tree& donor, const Tree& recipient) {
-    // Seed the random number generated with the current time.
-    std::srand(std::time(0));
-
     // Try to find matching branch_start values between random nodes of each parent.
     Node *random_donor_node = nullptr;
     Node *random_recipient_node = nullptr;
@@ -354,26 +353,27 @@ namespace genetics {
       String generator(target_length, max_branch_depth);
       std::string string = generator.get_random_string();
 
-      // Can this string be a branch starting string?
-      bool branch_start = false;
-      if (string.at(0) != Symbol::MOVE_FORWARD)
-        branch_start = true;
+      // Determine if the new string is able to start a branch.
+      bool branch_start = (string.at(0) != Symbol::MOVE_FORWARD);
 
-      // Create a mutated subtree.
+      // Create a mutated subtree based on the random string.
       auto mutation = Tree(string, tree.base_angle, tree.base_angle_d, tree.base_length);
 
-      // Seed the random number generated with the current time.
-      std::srand(std::time(0));
+      // Set up the random number generator to choose whether to match branch_start.
+      std::random_device rd;
+      std::mt19937 rng(rd());
+      std::uniform_int_distribution<int> uniform_distribution(0, 1);
 
-      // Try to find matching branch_start values.
       Node *random_recipient_node = nullptr;
 
-      // Loop until we find a pair of nodes with matching branch_start values.
+      // Loop until we find a matching branch_start value between recipient and mutation.
       while (true) {
         random_recipient_node = get_random_node(tree.root.get());
 
-        // Check if their branch_start values match.
-        if (branch_start == random_recipient_node->branch_start)
+        // Randomly decide whether the recipient node's branch_start should match the mutation.
+        bool random_true_or_false = uniform_distribution(rng);
+            
+        if ((branch_start && random_true_or_false == 1) == random_recipient_node->branch_start)
           break;
       }
 
@@ -385,9 +385,6 @@ namespace genetics {
       this->base_length = tree.base_length;
 
       this->root = std::make_unique<Node>(*tree.root);
-    
-      // IMPORTANT TO-DO:
-      //this->update_node_branch_count(this->root);
 
       this->compute_and_set_fitness();
     }
