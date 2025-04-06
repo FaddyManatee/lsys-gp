@@ -109,7 +109,7 @@ namespace graphics {
     glPopMatrix();
   }
 
-  int visualise(const std::vector<genetics::Vertex>& vertices) {
+  int visualise(const std::vector<genetics::Tree::Vertex>& vertices) {
     // Initialise GLFW and check for errors.
     if (!glfwInit()) {
       return -1;

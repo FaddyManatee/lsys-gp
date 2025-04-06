@@ -6,9 +6,10 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include <algorithm>
 #include <cstdlib>
+#include <ctime>
 #include <stack>
+#include <utility>
 #include <vector>
 
 #include "include/fitness.h"
@@ -16,54 +17,55 @@
 #include "include/tree.h"
 
 namespace genetics {
-  struct Node {
-    std::vector<Node*> children;
-    char symbol;
-    int  strahler;
-    bool branch_start;
-
-    Node(char symbol, int strahler, bool branch_start) {
-      this->symbol = symbol;
-      this->strahler = strahler;
-      this->branch_start = branch_start;
-    }
-
-    // Copy constructor.
-    Node(const Node& other) {
-      this->symbol = other.symbol;
-      this->strahler = other.strahler;
-      this->branch_start = other.branch_start;
-
-      // Deep copy the children.
-      for (auto child : other.children) {
-        // Recursively copy each child.
-        this->children.push_back(new Node(*child));
-      }
-    }
-  };
-
-  // Get a random node in a tree via depth-first traversal.
-  Node *Tree::get_random_node(Node *node) {
-    std::vector<Node*> nodes;
-    collect_all_nodes(node, nodes);
-
-    // Select a random node from this collection.
-    int random_index = std::rand() % nodes.size();
-    return nodes.at(random_index);
+  // Node constructor.
+  Tree::Node::Node(char symbol, int strahler, bool branch_start) {
+    this->symbol = symbol;
+    this->strahler = strahler;
+    this->branch_start = branch_start;
   }
 
-  // Collect all nodes from the tree into a vector.
-  void Tree::collect_all_nodes(Node *node, std::vector<Node*>& nodes) {
-    nodes.push_back(node);
-    for (auto child : node->children) {
-      collect_all_nodes(child, nodes);
+  // Node copy constructor.
+  Tree::Node::Node(const Node& other) {
+    this->symbol = other.symbol;
+    this->strahler = other.strahler;
+    this->branch_start = other.branch_start;
+
+    // Deep copy the children.
+    for (const auto& child : other.children) {
+      // Recursively copy each child.
+      this->children.push_back(std::make_unique<Node>(*child));
     }
+  }
+
+  // Get a random node in a tree via depth-first traversal with reservoir sampling.
+  Tree::Node *Tree::get_random_node(Node *node) {
+    Node *result = nullptr;
+
+    int count = 0;
+
+    std::stack<Node*> stack;
+    stack.push(node);
+
+    while (!stack.empty()) {
+      Node *current = stack.top();
+      stack.pop();
+      count++;
+
+      // Reservoir sampling: Select the current node with probability 1 / count.
+      if (std::rand() % count == 0)
+        result = current;
+
+      for (const auto& child : current->children)
+        stack.push(child.get());
+    }
+
+    return result;
   }
 
   // Replace a subtree rooted at the given node with a new subtree.
-  void Tree::replace_subtree(Node *recipient_node, Node *donor_subtree) {
+  void Tree::replace_subtree(Node *recipient_node, std::unique_ptr<Node> donor_subtree) {
     recipient_node->children.clear();
-    recipient_node->children.push_back(donor_subtree);
+    recipient_node->children.push_back(std::move(donor_subtree));
   }
 
   math::Vec3f Tree::apply_rotation(char symbol, math::Vec3f vector, float& angle) {
@@ -112,16 +114,16 @@ namespace genetics {
 
   void Tree::compute_vertices(
     const Node *node,
-    float angle,
     math::Vec3f point,
     math::Vec3f heading,
+    float       angle,
     std::vector<Vertex>& vertices
   ) {
 
     if (node->children.empty())
       return;
 
-    for (auto child : node->children) {
+    for (const auto& child : node->children) {
       // If this is an 'F' node (move forward), calculate the new position.
       if (child->symbol == Symbol::MOVE_FORWARD) {
         math::Vec3f vector = heading * this->base_length;
@@ -138,11 +140,11 @@ namespace genetics {
         point = new_point;
       }
       // If this is a rotation node, apply the rotation.
-      else {
+      else
         heading = this->apply_rotation(child->symbol, heading, angle);
-      }
+
       // Recursively visit the child.
-      this->compute_vertices(child, angle, point, heading, vertices);
+      this->compute_vertices(child.get(), point, heading, angle, vertices);
     }
   }
 
@@ -163,29 +165,26 @@ namespace genetics {
    */ 
   void Tree::compute_strahler(Node *node) {
     if (node->children.empty()) {
-        node->strahler = 1;
-        return;
+      node->strahler = 1;
+      return;
     }
 
-    // Vector to hold the Strahler numbers of the children.
-    std::vector<int> child_numbers;
+    int max_strahler = 0;
+    int count_max    = 0;
 
-    // Recursively compute Strahler numbers for each child.
-    for (auto child : node->children) {
-        this->compute_strahler(child);
-        child_numbers.push_back(child->strahler);
+    // Find and count the children with the maximum Strahler number.
+    for (const auto& child : node->children) {
+      this->compute_strahler(child.get());
+
+      if (child->strahler > max_strahler) {
+        max_strahler = child->strahler;
+        count_max = 1;
+      } 
+      else if (child->strahler == max_strahler)
+        count_max++;
     }
 
-    // Find the maximum Strahler number of the children.
-    int max_strahler = *std::max_element(child_numbers.begin(), child_numbers.end());
-
-    // Count how many children have the maximum Strahler number.
-    int count_max = std::count(child_numbers.begin(), child_numbers.end(), max_strahler);
-
-    if (count_max >= 2)
-      node->strahler = max_strahler + 1;
-    else 
-      node->strahler = max_strahler;
+    node->strahler = (count_max >= 2) ? max_strahler + 1 : max_strahler;
   }
 
   /*
@@ -195,7 +194,7 @@ namespace genetics {
   void Tree::build_tree(const std::string& str) {
     std::stack<Node *> stack;
 
-    auto current = this->root;
+    auto current = this->root.get();
 
     for (size_t i = 0; i < str.size(); ++i) {
       char c = str.at(i);
@@ -208,9 +207,9 @@ namespace genetics {
           stack.push(current);
          
           // Prepare the next node for the next symbol.
-          auto next = new Node('\0', 0, true);
-          current->children.push_back(next);
-          current = next;
+          auto next = std::make_unique<Node>('\0', 0, true);
+          current->children.push_back(std::move(next));
+          current = current->children.back().get();
           break;
         }
 
@@ -226,11 +225,12 @@ namespace genetics {
             {
               this->n_nodes++;
               
-              auto next = new Node('\0', 0, false);
-              current->children.push_back(next);
-              current = next;
+              auto next = std::make_unique<Node>('\0', 0, false);
+              current->children.push_back(std::move(next));
+              current = current->children.back().get();
             }
           }
+
           break;
 
         default:
@@ -243,24 +243,25 @@ namespace genetics {
           {
             this->n_nodes++;
 
-            auto next = new Node('\0', 0, false);
-            current->children.push_back(next);
-            current = next;
+            auto next = std::make_unique<Node>('\0', 0, false);
+            current->children.push_back(std::move(next));
+            current = current->children.back().get();
           }
+
           break;
       }
     }
   }
 
-  void Tree::build_lsystem_string(const Node *node, std::string& result) const {
+  void Tree::build_string(const Node *node, std::string& result) const {
     if (node->branch_start)
       result += Symbol::START_BRANCH;
 
     result += node->symbol;
 
     // Recursively rebuild the L-system string.
-    for (auto child : node->children)
-      this->build_lsystem_string(child, result);
+    for (const auto& child : node->children)
+      this->build_string(child.get(), result);
 
     if (node->branch_start)
       result += Symbol::END_BRANCH;
@@ -271,18 +272,19 @@ namespace genetics {
     this->base_angle_d = angle_d;
     this->base_length = length;
 
-    this->root = new Node('\0', 0, false);
+    this->root = std::make_unique<Node>('\0', 0, false);
     this->n_nodes = 1;
     this->n_branches = 0;
 
     this->build_tree(str);
-    this->compute_strahler(this->root);
+    this->compute_strahler(this->root.get());
 
     math::Vec3f origin  = { 0.f, 0.f, 0.f };      // Initial turtle position.
     math::Vec3f heading = math::Vec3f::unit_y();  // Initial turtle heading (up).
-    this->compute_vertices(this->root, this->base_angle, origin, heading, this->vertices);
 
-    this->fitness = new Fitness(*this);
+    this->compute_vertices(this->root.get(), origin, heading, this->base_angle, this->vertices);
+
+    this->fitness = std::make_unique<Fitness>(*this);
   }
 
   Tree::Tree(const Tree& donor, const Tree& recipient) {
@@ -290,54 +292,60 @@ namespace genetics {
     Node *random_donor_node = nullptr;
     Node *random_recipient_node = nullptr;
 
+    // Seed the random number generated with the current time.
+    std::srand(std::time(0));
+
     // Loop until we find a pair of nodes with matching branch_start values.
     while (true) {
-      random_donor_node = get_random_node(donor.root);
-      random_recipient_node = get_random_node(recipient.root);
+      random_donor_node     = get_random_node(donor.root.get());
+      random_recipient_node = get_random_node(recipient.root.get());
 
       // Check if their branch_start values match.
-      if (random_donor_node->branch_start == random_recipient_node->branch_start) {
+      if (random_donor_node->branch_start == random_recipient_node->branch_start)
         break;
-      }
     }
 
     // Detach the donor's subtree.
-    auto detached_subtree = new Node(*random_donor_node);
+    auto detached_subtree = std::make_unique<Node>(*random_donor_node);
 
     // Replace the recipient node's subtree with the donor's detached subtree.
-    replace_subtree(random_recipient_node, detached_subtree);
+    replace_subtree(random_recipient_node, std::move(detached_subtree));
 
     this->base_angle = (donor.base_angle + recipient.base_angle) / 2;
     this->base_angle_d = (donor.base_angle_d + recipient.base_angle_d) / 2;
     this->base_length = (donor.base_length + recipient.base_length) / 2;
     
-    this->root = new Node(*recipient.root);
+    this->root = std::make_unique<Node>(*recipient.root);
+    
+    // IMPORTANT TO-DO:
     //this->update_node_branch_count(this->root);
 
-    // Recompute Strahler number and vertices for the new tree structure.
-    this->compute_strahler(this->root);
+    // Recalculate the Strahler number for the new tree structure.
+    this->compute_strahler(this->root.get());
 
     math::Vec3f origin  = { 0.f, 0.f, 0.f };      // Initial turtle position.
     math::Vec3f heading = math::Vec3f::unit_y();  // Initial turtle heading (up).
-    this->compute_vertices(this->root, this->base_angle, origin, heading, this->vertices);
 
-    this->fitness = new Fitness(*this);
+    // Recalculate the vertices for the new tree structure.
+    this->compute_vertices(this->root.get(), origin, heading, this->base_angle, this->vertices);
+
+    // Calculate the fitness of the new tree structure.
+    this->fitness = std::make_unique<Fitness>(*this);
   }
 
   Tree::Tree(const Tree& tree, bool mutate) {
     if (!mutate) {
-      // Make a deep copy of the tree.
       this->base_angle = tree.base_angle;
       this->base_angle_d = tree.base_angle_d;
       this->base_length = tree.base_length;
 
-      this->root = new Node(*tree.root);
+      this->root = std::make_unique<Node>(*tree.root);
 
       this->n_nodes = tree.n_nodes;
       this->n_branches = tree.n_branches;
       this->vertices = tree.vertices;
 
-      this->fitness = new Fitness(*tree.fitness);
+      this->fitness = std::make_unique<Fitness>(*tree.fitness);
     }
     else {
       // Saving mutation for later...
@@ -363,23 +371,12 @@ namespace genetics {
   // Build the L-system string from the abstract syntax tree.
   std::string Tree::get_lsystem_string() const {
     std::string result;
-    this->build_lsystem_string(this->root, result);
+    this->build_string(this->root.get(), result);
     return result;
   }
 
-  std::vector<Vertex> Tree::get_vertices() const {
+  std::vector<Tree::Vertex> Tree::get_vertices() const {
     return this->vertices;
-  }
-
-  void Tree::delete_nodes(Node *node) {
-    for (auto child : node->children)
-      this->delete_nodes(child);
-    delete node;
-  }
-
-  Tree::~Tree() {
-    this->delete_nodes(this->root);
-    delete this->fitness;
-  }
+  } 
 }
 
