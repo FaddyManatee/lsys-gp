@@ -104,11 +104,18 @@ namespace graphics {
     front.y = std::sinf(this->pitch * M_PI / 180.0f);
     front.z = std::sinf(this->yaw   * M_PI / 180.0f) * std::cosf(this->pitch * M_PI / 180.0f);
 
-    // Update camera axes.
-    math::Vec3f right = front.cross(this->up);
-
+    // Update the front vector.
     this->front = front.normalise();
-    this->right = right.normalise();
+    /*
+     * Recompute the right and up vectors.
+     * Right vector should be perpendicular to both the front and up vectors.
+     */
+    this->right = this->front.cross({0.0f, 1.0f, 0.0f}).normalise();
+    /*
+     * Recompute the up vector based on the right and front vectors.
+     * Up vector should be perpendicular to both the front and right vectors.
+     */ 
+    this->up = this->right.cross(this->front).normalise();
   }
 
   void Camera::apply_view() {
