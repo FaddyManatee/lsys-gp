@@ -14,24 +14,14 @@
 namespace genetics {
   class Random {
     public:
-
     // Generate a random integer.
-    static int random_int() {
-      std::uniform_int_distribution<int> dist;
-      return dist(rng);
-    }
+    static int random_int();
 
     // Generate a random integer within a given range.
-    static int random_int(int min, int max) {
-      std::uniform_int_distribution<int> dist(min, max);
-      return dist(rng);
-    }
+    static int random_int(int min, int max);
 
     // Generate a random float within a given range.
-    static float random_float(float min, float max) {
-      std::uniform_real_distribution<float> dist(min, max);
-      return dist(rng);
-    }
+    static float random_float(float min, float max); 
 
     private:
       Random() = delete;
