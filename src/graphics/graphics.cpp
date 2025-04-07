@@ -109,7 +109,7 @@ namespace graphics {
     glPopMatrix();
   }
 
-  int visualise(const std::vector<genetics::Tree::Vertex>& vertices) {
+  int visualise(const std::vector<genetics::Vertex>& vertices, ViewMode mode) {
     // Initialise GLFW and check for errors.
     if (!glfwInit()) {
       return -1;
@@ -145,11 +145,6 @@ namespace graphics {
     // Initialise the quadric object for sphere drawing.
     GLUquadric *quadric = gluNewQuadric();
 
-    // Diffuse colours.
-    math::Vec3f red    = { 1.0f, 0.0f, 0.0f };
-    math::Vec3f green  = { 0.0f, 1.0f, 0.0f };
-    math::Vec3f white  = { 1.0f, 1.0f, 1.0f };
-
     // Main rendering loop.
     while (!glfwWindowShouldClose(window)) {
       glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -168,9 +163,26 @@ namespace graphics {
       camera.apply_view();
 
       for (const auto& vertex : vertices) {
-        draw_sphere(vertex.weight, vertex.position, green, quadric);
-      }
+        math::Vec3f colour = { 1.0f, 1.0f, 1.0f };  // White diffuse colour.
 
+        if (mode == ViewMode::HIGHLIGHTED) {
+          switch (vertex.flag) {
+            case genetics::VertexFlag::CROSSOVER:
+              colour = { 0.0f, 1.0f, 1.0f };  // Electric-blue diffuse colour.
+              break;
+          
+            case genetics::VertexFlag::MUTATION:
+              colour = { 1.0f, 1.0f, 0.0f };  // Bright-yellow diffuse colour.
+              break;
+
+            default:
+              colour = { 1.0f, 0.0f, 1.0f };  // Magenta diffuse colour.
+              break;
+          }
+        }
+        
+        draw_sphere(vertex.weight, vertex.position, colour, quadric);
+      }
       // Swap the front and back buffers.
       glfwSwapBuffers(window);
 

@@ -148,7 +148,7 @@ namespace genetics {
   int Evolver::DEBUG_visualise() {
     // Visualise an indiviudual from the first generation.
     auto tree = this->generations.at(0)->get_individuals().at(0);
-    return graphics::visualise(tree->get_vertices());
+    return graphics::visualise(tree->get_vertices(), graphics::ViewMode::HIGHLIGHTED);
   }
 
   int Evolver::DEBUG_visualise_fittest() {
@@ -166,7 +166,7 @@ namespace genetics {
     }
     std::cout << "Visualised fittest individual: " << highest_fitness << std::endl;
 
-    return graphics::visualise(fittest->get_vertices());
+    return graphics::visualise(fittest->get_vertices(), graphics::ViewMode::HIGHLIGHTED);
   }
 
   Evolver::~Evolver() {

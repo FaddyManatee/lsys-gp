@@ -21,9 +21,11 @@ namespace genetics {
   std::random_device rd;
   std::mt19937 rng(rd());
   std::uniform_int_distribution<int> uniform_distribution;
+  std::uniform_int_distribution<int> uniform_distribution_0_1(0, 1);
 
   // Node constructor.
   Tree::Node::Node(char symbol, int strahler, bool branch_start) {
+    this->flag = VertexFlag::DEFAULT;
     this->symbol = symbol;
     this->strahler = strahler;
     this->branch_start = branch_start;
@@ -31,6 +33,7 @@ namespace genetics {
 
   // Node copy constructor.
   Tree::Node::Node(const Node& other) {
+    this->flag = other.flag;
     this->symbol = other.symbol;
     this->strahler = other.strahler;
     this->branch_start = other.branch_start;
@@ -70,6 +73,24 @@ namespace genetics {
   void Tree::replace_subtree(Node *recipient_node, std::unique_ptr<Node> donor_subtree) {
     recipient_node->children.clear();
     recipient_node->children.push_back(std::move(donor_subtree));
+  }
+
+  // Propagate a vertex flag from a node to all descendants via depth-first traversal.
+  void Tree::propagate_flag(Node *node, VertexFlag flag) {
+    std::stack<Node*> stack;
+    stack.push(node);
+
+    while (!stack.empty()) {
+      Node *current = stack.top();
+      stack.pop();
+
+      // Do not overwrite existing flags!
+      if (current->flag == VertexFlag::DEFAULT)
+        current->flag = flag;
+
+      for (const auto& child : current->children)
+        stack.push(child.get());
+    }
   }
 
   math::Vec3f Tree::apply_rotation(char symbol, math::Vec3f vector, float& angle) {
@@ -135,6 +156,7 @@ namespace genetics {
 
         // Store the new position as a vertex.
         Vertex vertex = {
+          .flag = child->flag,
           .position = new_point,
           .weight = child->strahler
         };
@@ -178,7 +200,7 @@ namespace genetics {
 
     // Find and count the children with the maximum Strahler number.
     for (const auto& child : node->children) {
-      this->compute_strahler(child.get());
+      compute_strahler(child.get());
 
       if (child->strahler > max_strahler) {
         max_strahler = child->strahler;
@@ -196,7 +218,7 @@ namespace genetics {
    * Each non-branch symbol creates a new node in the tree.
    */
   void Tree::build_tree(const std::string& str) {
-    std::stack<Node *> stack;
+    std::stack<Node*> stack;
 
     auto current = this->root.get();
 
@@ -234,7 +256,6 @@ namespace genetics {
               current = current->children.back().get();  // current = next
             }
           }
-
           break;
 
         default:
@@ -251,7 +272,6 @@ namespace genetics {
             current->children.push_back(std::move(next));
             current = current->children.back().get();  // current = next
           }
-
           break;
       }
     }
@@ -275,7 +295,7 @@ namespace genetics {
   void Tree::compute_and_set_fitness() {
     this->compute_strahler(this->root.get());
 
-    math::Vec3f origin = {0.f, 0.f, 0.f};         // Initial turtle position.
+    math::Vec3f origin = { 0.0f, 0.0f, 0.0f };    // Initial turtle position.
     math::Vec3f heading = math::Vec3f::unit_y();  // Initial turtle heading (up).
 
     this->compute_vertices(this->root.get(), origin, heading, this->base_angle, this->vertices);
@@ -294,7 +314,6 @@ namespace genetics {
     this->n_branches = 0;
 
     this->build_tree(str);
-    this->compute_strahler(this->root.get());
 
     this->compute_and_set_fitness(); 
   }
@@ -320,6 +339,9 @@ namespace genetics {
 
     // Replace the recipient node's subtree with the donor's detached subtree.
     replace_subtree(random_recipient_node, std::move(detached_subtree));
+
+    // Flag this node as the start of a genetic operation (crossover).
+    propagate_flag(random_recipient_node, VertexFlag::CROSSOVER);
 
     this->base_angle = (donor.base_angle + recipient.base_angle) / 2;
     this->base_angle_d = (donor.base_angle_d + recipient.base_angle_d) / 2;
@@ -354,15 +376,10 @@ namespace genetics {
       std::string string = generator.get_random_string();
 
       // Determine if the new string is able to start a branch.
-      bool branch_start = (string.at(0) != Symbol::MOVE_FORWARD);
+      bool can_branch_start = (string.at(0) != Symbol::MOVE_FORWARD);
 
       // Create a mutated subtree based on the random string.
       auto mutation = Tree(string, tree.base_angle, tree.base_angle_d, tree.base_length);
-
-      // Set up the random number generator to choose whether to match branch_start.
-      std::random_device rd;
-      std::mt19937 rng(rd());
-      std::uniform_int_distribution<int> uniform_distribution(0, 1);
 
       Node *random_recipient_node = nullptr;
 
@@ -371,14 +388,17 @@ namespace genetics {
         random_recipient_node = get_random_node(tree.root.get());
 
         // Randomly decide whether the recipient node's branch_start should match the mutation.
-        bool random_true_or_false = uniform_distribution(rng);
+        bool branch_start = uniform_distribution_0_1(rng);
             
-        if ((branch_start && random_true_or_false == 1) == random_recipient_node->branch_start)
+        if ((can_branch_start && branch_start == 1) == random_recipient_node->branch_start)
           break;
       }
 
       // Replace the recipient node's subtree with the mutated subtree.
       replace_subtree(random_recipient_node, std::move(mutation.root));
+
+      // Flag this node as the start of a genetic operation (mutation).
+      propagate_flag(random_recipient_node, VertexFlag::MUTATION);
 
       this->base_angle = tree.base_angle;
       this->base_angle_d = tree.base_angle_d;
@@ -407,13 +427,13 @@ namespace genetics {
   }
 
   // Build the L-system string from the abstract syntax tree.
-  std::string Tree::get_lsystem_string() const {
+  std::string Tree::get_string() const {
     std::string result;
     this->build_string(this->root.get(), result);
     return result;
   }
 
-  std::vector<Tree::Vertex> Tree::get_vertices() const {
+  std::vector<Vertex> Tree::get_vertices() const {
     return this->vertices;
   } 
 }

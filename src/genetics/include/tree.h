@@ -18,14 +18,20 @@
 #include "../../math/vec3f.h"
 
 namespace genetics {
+  enum VertexFlag {
+    DEFAULT,
+    CROSSOVER,
+    MUTATION
+  };
+
+  struct Vertex {
+    VertexFlag  flag;
+    math::Vec3f position;
+    int weight;
+  };
+
   class Tree {
     public:
-      // Public data structure for tree vertices.
-      struct Vertex {
-        math::Vec3f position;
-        int weight;
-      };
-
       // Construct a new Tree object from a string.
       Tree(const std::string& str, float angle, float angle_d, float length);
       // Construct a new Tree object via crossover of two existing parent Tree objects.
@@ -38,17 +44,18 @@ namespace genetics {
       int     get_n_branches() const;
       int     get_strahler()   const;
 
-      std::string get_lsystem_string()   const;
+      std::string get_string()           const;
       std::vector<Vertex> get_vertices() const; 
 
     private:
       // Private data structure for tree nodes.
       struct Node {
         std::vector<std::unique_ptr<Node>> children;
-
-        char symbol;
-        int  strahler;
-        bool branch_start;
+        
+        VertexFlag flag;
+        bool       branch_start;
+        char       symbol;
+        int        strahler;
 
         Node(char symbol, int strahler, bool branch_start);
         Node(const Node& other);
@@ -67,6 +74,7 @@ namespace genetics {
       std::vector<Vertex> vertices;
 
       // Private methods.
+      void  propagate_flag(Node *node, VertexFlag flag);
       void  replace_subtree(Node *recipient_node, std::unique_ptr<Node> donor_subtree);
       Node *get_random_node(Node *node);
  

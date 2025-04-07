@@ -162,7 +162,7 @@ namespace genetics {
           std::cout << "Fitness: "  << tree->get_fitness().get_score() << std::endl;
           std::cout << "Strahler: " << tree->get_strahler()            << std::endl;
 
-          std::string rebuilt = tree->get_lsystem_string();  
+          std::string rebuilt = tree->get_string();  
           if (rebuilt == r.string)
             std::cout << "Successful reconstruction!" << std::endl;
           else
@@ -184,7 +184,7 @@ namespace genetics {
     }
   }
 
-  Generation::Generation(const std::vector<const Tree *>& trees) {
+  Generation::Generation(const std::vector<const Tree*>& trees) {
     this->individuals = trees;
     this->average_fitness = new Fitness(trees);
     this->sort_by_fittest();
@@ -194,8 +194,8 @@ namespace genetics {
     return this->individuals;
   }
 
-  std::vector<const Tree *> Generation::get_fittest_individuals(int n) const {
-    std::vector<const Tree *> fittest;
+  std::vector<const Tree*> Generation::get_fittest_individuals(int n) const {
+    std::vector<const Tree*> fittest;
 
     for (int i = 0; i < n && i < this->individuals.size(); ++i)
       fittest.push_back(this->individuals.at(i));

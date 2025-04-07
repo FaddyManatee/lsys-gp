@@ -14,7 +14,12 @@
 #include "../../genetics/include/tree.h"
 
 namespace graphics {
-  int visualise(const std::vector<genetics::Tree::Vertex>& vertices);
+  enum ViewMode {
+    NORMAL,
+    HIGHLIGHTED
+  };
+  
+  int visualise(const std::vector<genetics::Vertex>& vertices, ViewMode mode = ViewMode::NORMAL);
 }
 
 #endif  // GRAPHICS_H
