@@ -11,15 +11,15 @@
 #include <fstream>
 #include <iostream>
 #include <iomanip>
-#include <random>
 #include <string>
 
+#include "../genetics/include/random.h"
 #include "../genetics/include/string.h"
 
 int main(int argc, char *argv[]) {
   if (argc != 5) {
     std::cout << "Usage: " << argv[0];
-    std::cout << " <abspath-for-generation-zero> ";
+    std::cout << " <abspath-for-generation-zero>";
     std::cout << " <population-size>";
     std::cout << " <target-string-size>";
     std::cout << " <max-branch-depth>";
@@ -43,19 +43,13 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  // Initialise random number generator for angles.
-  std::random_device rd;
-  std::mt19937 rng(rd());
-  std::uniform_real_distribution<float> angle_distribution(0.0, 180.0);
-  std::uniform_real_distribution<float> angle_d_distribution(0.0, 30.0);
-
   // Loop through population size and generate random strings.
   for (int i = 0; i < population_size; ++i) {
     std::string random_string = generator.get_random_string();
 
     // Generate random angle and angle increment.
-    float angle   = angle_distribution(rng);
-    float angle_d = angle_d_distribution(rng);
+    float angle   = genetics::Random::random_float(0.0f, 180.0f);
+    float angle_d = genetics::Random::random_float(0.0f, 30.0f);
 
     // Construct filename based on index.
     std::string filename = directory_path + "/g0_" + std::to_string(i) + ".lsys";

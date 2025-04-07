@@ -7,14 +7,12 @@
  * ID: 201492718
  */
 #include <algorithm>
-#include <cstdlib>
-#include <ctime>
 #include <exception>
 #include <iostream>
-#include <random>
 #include <ostream>
 
 #include "include/evolver.h"
+#include "include/random.h"
 #include "../graphics/include/graphics.h"
 
 namespace genetics {
@@ -24,7 +22,7 @@ namespace genetics {
     // Select a random subset of individuals from the generation.
     std::vector<const Tree *> subset;
     for (int i = 0; i < this->config->get_tournament_size(); ++i) {
-      int index = std::rand() % individuals.size();
+      int index = Random::random_int() % individuals.size();
       subset.push_back(individuals.at(index));
     }
 
@@ -91,8 +89,6 @@ namespace genetics {
       std::cerr << "Error loading initial generation: " << e.what() << std::endl;
       throw;
     }
-    // Seed the random number generator using the current time.
-    std::srand(std::time(0));
     // We are currently in generation 0.
     this->gen_n = 0;
   }
@@ -108,11 +104,6 @@ namespace genetics {
 
     auto fittest = this->generations.at(0)->get_individuals().at(0);
 
-    // Initialise random number generator over a uniform distribution.
-    std::random_device rd;
-    std::mt19937 rng(rd());
-    std::uniform_real_distribution<float> uniform_distribution(0.0, 1.0);  // [0..1)
-
     // Repeat until either the target fitness or maximum generation has been reached.
     while (this->gen_n < max_gen && fittest->get_fitness().get_score() < target) {
       auto individuals = this->generations.at(this->gen_n)->get_individuals();
@@ -120,7 +111,7 @@ namespace genetics {
       std::vector<const Tree *> next_individuals;
 
       for (int i = 0; i < individuals.size(); ++i) {
-        float random = uniform_distribution(rng);
+        float random = Random::random_float(0.0f, 1.0f);
 
         if (random < p_reproduce) {
           next_individuals.push_back(this->handle_reproduce());

@@ -7,22 +7,17 @@
  * ID: 201492718
  */
 #include <memory>
-#include <random>
 #include <stack>
 #include <utility>
 #include <vector>
 
 #include "include/fitness.h"
+#include "include/random.h"
 #include "include/string.h"
 #include "include/symbols.h"
 #include "include/tree.h"
 
 namespace genetics {
-  std::random_device rd;
-  std::mt19937 rng(rd());
-  std::uniform_int_distribution<int> uniform_distribution;
-  std::uniform_int_distribution<int> uniform_distribution_0_1(0, 1);
-
   // Node constructor.
   Tree::Node::Node(char symbol, int strahler, bool branch_start) {
     this->flag = VertexFlag::DEFAULT;
@@ -59,7 +54,7 @@ namespace genetics {
       count++;
 
       // Reservoir sampling: Select the current node with probability 1 / count.
-      if (uniform_distribution(rng) % count == 0)
+      if (Random::random_int() % count == 0)
         result = current;
 
       for (const auto& child : current->children)
@@ -388,7 +383,7 @@ namespace genetics {
         random_recipient_node = get_random_node(tree.root.get());
 
         // Randomly decide whether the recipient node's branch_start should match the mutation.
-        bool branch_start = uniform_distribution_0_1(rng);
+        bool branch_start = Random::random_int(0, 1);
             
         if ((can_branch_start && branch_start == 1) == random_recipient_node->branch_start)
           break;

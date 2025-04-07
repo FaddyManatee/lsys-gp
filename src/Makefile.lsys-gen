@@ -15,7 +15,7 @@ GENETICS_DIR  = src/genetics
 EXE       = $(BIN_DIR)/lsys-gen
 DEBUG_EXE = $(BIN_DIR)/lsys-gen-debug
 
-OBJ = $(OBJ_DIR)/generate.o $(OBJ_DIR)/string.o
+OBJ = $(OBJ_DIR)/generate.o $(OBJ_DIR)/random.o $(OBJ_DIR)/string.o
 
 # Default target: build standard executable.
 all: $(EXE)
@@ -35,6 +35,9 @@ $(DEBUG_EXE): $(OBJ)
 # Rules to build object files, applying debug flags if needed.
 $(OBJ_DIR)/generate.o: $(MAIN_DIR)/generate.cpp
 	$(CXX) $(CXXFLAGS) -c $(MAIN_DIR)/generate.cpp -o $(OBJ_DIR)/generate.o
+
+$(OBJ_DIR)/random.o: $(GENETICS_DIR)/random.cpp
+	$(CXX) $(CXXFLAGS) -c $(GENETICS_DIR)/random.cpp -o $(OBJ_DIR)/random.o
 
 $(OBJ_DIR)/string.o: $(GENETICS_DIR)/string.cpp
 	$(CXX) $(CXXFLAGS) -c $(GENETICS_DIR)/string.cpp -o $(OBJ_DIR)/string.o
