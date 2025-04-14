@@ -7,7 +7,6 @@
  * ID: 201492718
  */
 #include <cmath>
-#include <vector>
 
 #include <GL/gl.h>
 #include <GL/glu.h>
@@ -109,7 +108,7 @@ namespace graphics {
     glPopMatrix();
   }
 
-  int visualise(const std::vector<genetics::Vertex>& vertices, ViewMode mode) {
+  int visualise(const genetics::Tree& tree, ViewMode mode) {
     // Initialise GLFW and check for errors.
     if (!glfwInit()) {
       return -1;
@@ -140,7 +139,7 @@ namespace graphics {
     setup_lighting(); 
 
     // Camera with inital position.
-    Camera camera({ 0.0f, 300.0f, -1000.0f }, 0.1f);
+    Camera camera({ 0.0f, 0.0f, -1000.0f }, 0.1f);
 
     // Initialise the quadric object for sphere drawing.
     GLUquadric *quadric = gluNewQuadric();
@@ -162,26 +161,35 @@ namespace graphics {
       // Apply the camera view.
       camera.apply_view();
 
-      for (const auto& vertex : vertices) {
-        math::Vec3f colour = { 1.0f, 1.0f, 1.0f };  // White diffuse colour.
+      // Diffuse colours.
+      math::Vec3f cyan    = { 0.0f, 1.0f, 1.0f };
+      math::Vec3f magenta = { 1.0f, 0.0f, 1.0f };
+      math::Vec3f yellow  = { 1.0f, 1.0f, 0.0f };
 
-        if (mode == ViewMode::HIGHLIGHTED) {
-          switch (vertex.flag) {
-            case genetics::VertexFlag::CROSSOVER:
-              colour = { 0.0f, 1.0f, 1.0f };  // Electric-blue diffuse colour.
-              break;
+     auto branch_vertices = tree.get_branch_vertices(); 
+
+      for (const auto& branch : branch_vertices) {
+        for (const auto& vertex : branch) {
+          math::Vec3f colour = yellow;
+
+          if (mode == ViewMode::HIGHLIGHTED) {
+            switch (vertex.flag) {
+              case genetics::VertexFlag::CROSSOVER:
+                colour = cyan;
+                break;
           
-            case genetics::VertexFlag::MUTATION:
-              colour = { 1.0f, 1.0f, 0.0f };  // Bright-yellow diffuse colour.
-              break;
+              case genetics::VertexFlag::MUTATION:
+                colour = yellow;
+                break;
 
-            default:
-              colour = { 1.0f, 0.0f, 1.0f };  // Magenta diffuse colour.
-              break;
+              default:
+                colour = magenta;
+                break;
+            }
           }
+          // Visualise the vertex.
+          draw_sphere(std::log(vertex.weight) + 1, vertex.position, colour, quadric);
         }
-        
-        draw_sphere(vertex.weight, vertex.position, colour, quadric);
       }
       // Swap the front and back buffers.
       glfwSwapBuffers(window);

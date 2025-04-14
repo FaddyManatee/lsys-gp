@@ -14,22 +14,31 @@
 namespace genetics {
   class Tree;
 
+  struct Vertex;
+
   class Fitness {
     public:
       // Construct a Fitness object representing a single tree.
       Fitness(const Tree& tree);
       // Construct a Fitness object representing the average fitness for a collection of trees. 
-      Fitness(const std::vector<const Tree *>& trees);
+      Fitness(const std::vector<const Tree*>& trees);
       // Copy constructor.
       Fitness(const Fitness& other);
 
-      float get_score()        const;
-      float get_height_score() const;
+      void  init_scores();
+      float get_score()              const;
+      float get_height_score()       const;
+      float get_spread_score()       const;
+      float get_cohesion_score()     const;
+
+      float get_separation_score(float spread_weight, float cohesion_weight) const; 
     
     private:
-      float height_score;
+      float height;
+      float spread;
+      float cohesion;
 
-      float compute_height_score(const Tree& tree);
+      void  compute_separation_scores(const Tree& tree);
   };
 }
 

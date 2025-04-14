@@ -6,42 +6,146 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
+#include <algorithm>
+#include <cmath>
+#include <cstddef>
+#include <vector>
+
 #include "include/fitness.h"
 #include "include/tree.h"
 
 namespace genetics {
-  float Fitness::compute_height_score(const Tree& tree) { 
-    auto vertices = tree.get_vertices();
+  void Fitness::compute_separation_scores(const Tree& tree) {
+    // Step 1: Collect branch means/centres and Strahler levels.
+    struct Branch {
+      int strahler;
+      math::Vec3f centre;
+    };
+    std::vector<Branch> branch_data;
 
-    float sum_y = 0.f;
-    for (auto vertex : vertices)
-      sum_y += vertex.position.y;
+    auto branches = tree.get_branch_vertices(); 
 
-    return sum_y / vertices.size();
+    // Gather the mean/centre branch positions and their strahler levels.
+    for (const auto& branch : branches) {
+      int strahler_index = branch.front().strahler;
+      math::Vec3f centre = { 0, 0, 0 };
+
+      for (const auto& v : branch)
+        centre = centre + v.position;
+
+      centre = centre / branch.size();
+      branch_data.push_back({ strahler_index, centre });
+
+      this->height += centre.y;
+    }
+    this->height /= branches.size();
+
+    // Step 2: Calculate spread (different-Strahler branch separation).
+    float spread_total = 0.0f;
+    int   spread_pairs = 0;
+
+    // Reward separation of branches with different Strahler levels.
+    for (size_t i = 0; i < branch_data.size(); ++i) {
+      for (size_t j = i + 1; j < branch_data.size(); ++j) {
+        int strahler_i = branch_data.at(i).strahler;
+        int strahler_j = branch_data.at(j).strahler;
+
+        if (strahler_i != strahler_j) {
+          float distance = branch_data.at(i).centre.distance(branch_data.at(j).centre);
+      
+          if (distance > 0.0f) {
+            float strahler_difference = std::abs(strahler_i - strahler_j);
+            spread_total += distance * std::log(strahler_difference + 1);
+            spread_pairs++;
+          }
+        }
+      }
+    }
+
+    // Step 3: Calculate cohesion penalty (reward same-Strahler branch closeness).
+    float cohesion_total = 0.0f;
+    int   cohesion_pairs = 0;
+
+    // Reward closer branches with same the Strahler level.
+    for (size_t i = 0; i < branch_data.size(); ++i) {
+      for (size_t j = i + 1; j < branch_data.size(); ++j) {
+        if (branch_data.at(i).strahler == branch_data.at(j).strahler) {
+          float distance = branch_data.at(i).centre.distance(branch_data.at(j).centre);
+          
+          if (distance > 0.0f) {
+            float penalty = 1.0f / std::powf(distance, 2);
+
+            cohesion_total += penalty;
+            cohesion_pairs++;
+          }
+        }
+      }
+    }
+
+    // Step 4: Normalise based on the number of pairs.
+    this->spread = (spread_pairs > 0) ? spread_total / spread_pairs : 0.0f;
+    this->cohesion = (cohesion_pairs > 0) ? cohesion_total / cohesion_pairs : 0.0f;
+  }
+
+  void Fitness::init_scores() {
+    this->height = 0.0f;
+    this->spread = 0.0f;
+    this->cohesion = 0.0f;
   }
 
   Fitness::Fitness(const Tree& tree) {
-    this->height_score = this->compute_height_score(tree); 
+    this->init_scores();
+    this->compute_separation_scores(tree);
   }
 
-  Fitness::Fitness(const std::vector<const Tree *>& trees) {
-    this->height_score = 0.0f;
-    for (auto tree : trees) {
-      this->height_score += tree->get_fitness().get_score();
+  Fitness::Fitness(const std::vector<const Tree*>& trees) {
+    this->init_scores();
+
+    int n = trees.size();
+
+    // Compute the average fitness of the collection.
+    for (const auto& tree : trees) {
+      const auto& fitness = tree->get_fitness();
+      this->height += fitness.height;
+      this->spread += fitness.spread;
+      this->cohesion += fitness.cohesion;
     }
-    this->height_score /= trees.size();
+    this->height /= n;
+    this->spread /= n;
+    this->cohesion /= n;
   }
 
   Fitness::Fitness(const Fitness& other) {
-    this->height_score = other.height_score;
+    this->height = other.height;
+    this->spread = other.spread;
+    this->cohesion = other.cohesion;
   }
 
   float Fitness::get_score() const {
-    return this->height_score;
+    float fitness = 0.0f;
+    float penalty = 0.0f;
+    
+    fitness += this->height;
+    penalty += this->get_separation_score(1.0f, 1.0f);
+    
+    return fitness * penalty;
   }
 
   float Fitness::get_height_score() const {
-    return this->height_score;
+    return this->height;
+  }
+  
+  float Fitness::get_spread_score() const {
+    return this->spread;
+  }
+
+  float Fitness::get_cohesion_score() const {
+    return this->cohesion;
+  }
+
+  float Fitness::get_separation_score(float spread_weight, float cohesion_weight) const {
+    return std::clamp(std::powf(this->spread,   spread_weight) *
+                      std::powf(this->cohesion, cohesion_weight), 0.0f, 1.0f);
   }
 }
 

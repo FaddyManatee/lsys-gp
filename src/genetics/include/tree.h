@@ -11,6 +11,7 @@
 
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "fitness.h"
@@ -27,7 +28,10 @@ namespace genetics {
   struct Vertex {
     VertexFlag  flag;
     math::Vec3f position;
-    int weight;
+    bool        leaf;
+    int         strahler;
+    int         weight;
+    int         branch_id;
   };
 
   class Tree {
@@ -40,12 +44,13 @@ namespace genetics {
       Tree(const Tree& tree, bool mutate, int target_length = 0, int max_branch_depth = 0);
 
       Fitness get_fitness()    const;
-      int     get_n_nodes()    const;
+      int     get_n_leaves()   const;
       int     get_n_branches() const;
+      int     get_n_nodes()    const;
       int     get_strahler()   const;
 
-      std::string get_string()           const;
-      std::vector<Vertex> get_vertices() const; 
+      std::string get_string()                               const;
+      std::vector<std::vector<Vertex>> get_branch_vertices() const; 
 
     private:
       // Private data structure for tree nodes.
@@ -54,10 +59,13 @@ namespace genetics {
         
         VertexFlag flag;
         bool       branch_start;
+        bool       leaf;
         char       symbol;
         int        strahler;
+        int        weight;
+        int        branch_id;
 
-        Node(char symbol, int strahler, bool branch_start);
+        Node(bool branch_start);
         Node(const Node& other);
       };
 
@@ -68,10 +76,11 @@ namespace genetics {
       float    base_length;
       float    base_angle;
       float    base_angle_d;
-      int      n_nodes;
+      int      n_leaves;
       int      n_branches;
+      int      n_nodes;
 
-      std::vector<Vertex> vertices;
+      std::unordered_map<int, std::vector<Vertex>> branch_vertices;
 
       // Private methods.
       void  propagate_flag(Node *node, VertexFlag flag);
@@ -81,15 +90,16 @@ namespace genetics {
       void compute_and_set_fitness();
       void build_tree(const std::string& str);
       void build_string(const Node *node, std::string& result) const; 
-      void compute_vertices(
+      void compute_branch_vertices(
         const Node *node,
         math::Vec3f point,
         math::Vec3f heading,
         float       angle,
-        std::vector<Vertex>& vertices
+        std::unordered_map<int, std::vector<Vertex>>& branches
       );
       void compute_strahler(Node *node);
       void delete_nodes(Node *node);
+      void assign_branch_id(Node *node, int current_id, int& next_id);
       math::Vec3f apply_rotation(char symbol, math::Vec3f vector, float& angle);
   };
 }

@@ -62,6 +62,14 @@ namespace math {
       );
     }
 
+    inline float distance(const Vec3f& other) const {
+      return std::sqrt(
+        (other.x - x) * (other.x - x) +
+        (other.y - y) * (other.y - y) +
+        (other.z - z) * (other.z - z)
+      );
+    }
+
     inline static Vec3f zero()   { return Vec3f(0.0f, 0.0f, 0.0f); }
     inline static Vec3f unit_x() { return Vec3f(1.0f, 0.0f, 0.0f); }
     inline static Vec3f unit_y() { return Vec3f(0.0f, 1.0f, 0.0f); }

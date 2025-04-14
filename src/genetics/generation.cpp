@@ -125,12 +125,12 @@ namespace genetics {
       }
     } 
     catch (const std::filesystem::filesystem_error& e) {
-        std::cerr << "Filesystem error: " << e.what() << std::endl;
-        throw;
+      std::cerr << "Filesystem error: " << e.what() << std::endl;
+      throw;
     }
     catch (const std::exception& e) {
-        std::cerr << "Error reading directory: " << e.what() << std::endl;
-        throw;
+      std::cerr << "Error reading directory: " << e.what() << std::endl;
+      throw;
     }
 
     return files;
@@ -139,7 +139,7 @@ namespace genetics {
   void Generation::sort_by_fittest() {
     // Sort the individuals based on their fitness score in descending order.
     std::sort(this->individuals.begin(), this->individuals.end(), 
-      [](auto a, auto b) {
+      [](const auto& a, const auto& b) {
         return a->get_fitness().get_score() > b->get_fitness().get_score();
       });  
   }
@@ -157,8 +157,9 @@ namespace genetics {
 
           auto tree = new Tree(r.string, r.angle, r.angle_d, 4.0f);
           std::cout << "Name: "     << file.name                       << std::endl;
-          std::cout << "Nodes: "    << tree->get_n_nodes()             << std::endl;
+          std::cout << "Leaves: "   << tree->get_n_leaves()            << std::endl;
           std::cout << "Branches: " << tree->get_n_branches()          << std::endl;
+          std::cout << "Nodes: "    << tree->get_n_nodes()             << std::endl; 
           std::cout << "Fitness: "  << tree->get_fitness().get_score() << std::endl;
           std::cout << "Strahler: " << tree->get_strahler()            << std::endl;
 
@@ -190,7 +191,7 @@ namespace genetics {
     this->sort_by_fittest();
   }
 
-  std::vector<const Tree *> Generation::get_individuals() const {
+  std::vector<const Tree*> Generation::get_individuals() const {
     return this->individuals;
   }
 
@@ -208,7 +209,7 @@ namespace genetics {
  
   Generation::~Generation() {
     delete this->average_fitness;
-    for (auto tree : this->individuals)
+    for (const auto& tree : this->individuals)
       delete tree;
   }
 }

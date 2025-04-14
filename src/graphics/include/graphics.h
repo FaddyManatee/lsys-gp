@@ -9,17 +9,15 @@
 #ifndef GRAPHICS_H
 #define GRAPHICS_H
 
-#include <vector>
-
 #include "../../genetics/include/tree.h"
 
 namespace graphics {
   enum ViewMode {
-    NORMAL,
+    DEFAULT,
     HIGHLIGHTED
   };
   
-  int visualise(const std::vector<genetics::Vertex>& vertices, ViewMode mode = ViewMode::NORMAL);
+  int visualise(const genetics::Tree& tree, ViewMode mode = ViewMode::DEFAULT);
 }
 
 #endif  // GRAPHICS_H

@@ -7,6 +7,7 @@
  * ID: 201492718
  */
 #include <algorithm>
+#include <cstddef>
 #include <exception>
 #include <iostream>
 #include <ostream>
@@ -21,7 +22,7 @@ namespace genetics {
     
     // Select a random subset of individuals from the generation.
     std::vector<const Tree *> subset;
-    for (int i = 0; i < this->config->get_tournament_size(); ++i) {
+    for (auto i = 0; i < this->config->get_tournament_size(); ++i) {
       int index = Random::random_int() % individuals.size();
       subset.push_back(individuals.at(index));
     }
@@ -106,11 +107,11 @@ namespace genetics {
 
     // Repeat until either the target fitness or maximum generation has been reached.
     while (this->gen_n < max_gen && fittest->get_fitness().get_score() < target) {
-      auto individuals = this->generations.at(this->gen_n)->get_individuals();
+      const auto& individuals = this->generations.at(this->gen_n)->get_individuals();
 
-      std::vector<const Tree *> next_individuals;
+      std::vector<const Tree*> next_individuals;
 
-      for (int i = 0; i < individuals.size(); ++i) {
+      for (std::size_t i = 0; i < individuals.size(); ++i) {
         float random = Random::random_float(0.0f, 1.0f);
 
         if (random < p_reproduce) {
@@ -139,7 +140,7 @@ namespace genetics {
   int Evolver::DEBUG_visualise() {
     // Visualise an indiviudual from the first generation.
     auto tree = this->generations.at(0)->get_individuals().at(0);
-    return graphics::visualise(tree->get_vertices(), graphics::ViewMode::HIGHLIGHTED);
+    return graphics::visualise(*tree, graphics::ViewMode::HIGHLIGHTED);
   }
 
   int Evolver::DEBUG_visualise_fittest() {
@@ -157,12 +158,12 @@ namespace genetics {
     }
     std::cout << "Visualised fittest individual: " << highest_fitness << std::endl;
 
-    return graphics::visualise(fittest->get_vertices(), graphics::ViewMode::HIGHLIGHTED);
+    return graphics::visualise(*fittest, graphics::ViewMode::HIGHLIGHTED);
   }
 
   Evolver::~Evolver() {
     delete this->config;
-    for (auto generation : this->generations)
+    for (const auto& generation : this->generations)
       delete generation;
   }
 }
