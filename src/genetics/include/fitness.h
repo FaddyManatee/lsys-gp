@@ -30,6 +30,7 @@ namespace genetics {
       float get_height_score()       const;
       float get_spread_score()       const;
       float get_cohesion_score()     const;
+      float get_straightness_score() const;
 
       float get_separation_score(float spread_weight, float cohesion_weight) const; 
     
@@ -37,8 +38,10 @@ namespace genetics {
       float height;
       float spread;
       float cohesion;
+      float straightness;
 
       void  compute_separation_scores(const Tree& tree);
+      float compute_branch_straightness(const std::vector<Vertex>& branch);
   };
 }
 
