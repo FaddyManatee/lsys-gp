@@ -266,7 +266,7 @@ namespace genetics {
       char c = str.at(i);
 
       switch (c) {
-        case Symbol::START_BRANCH: {
+        case Symbol::BRANCH_START: {
           // Push the current node onto the stack.
           stack.push(current);
          
@@ -277,15 +277,15 @@ namespace genetics {
           break;
         }
 
-        case Symbol::END_BRANCH:
+        case Symbol::BRANCH_END:
           if (!stack.empty()) {
             current = stack.top();
             stack.pop();
 
             // Prepare the next node for the next symbol.
             if (i + 1 < str.size() 
-                && str.at(i + 1) != Symbol::START_BRANCH
-                && str.at(i + 1) != Symbol::END_BRANCH)
+                && str.at(i + 1) != Symbol::BRANCH_START
+                && str.at(i + 1) != Symbol::BRANCH_END)
             {
               auto next = std::make_unique<Node>(false);
               current->children.push_back(std::move(next));
@@ -299,8 +299,8 @@ namespace genetics {
 
           // Prepare the next node for the next symbol.
           if (i + 1 < str.size()
-              && str.at(i + 1) != Symbol::START_BRANCH
-              && str.at(i + 1) != Symbol::END_BRANCH)
+              && str.at(i + 1) != Symbol::BRANCH_START
+              && str.at(i + 1) != Symbol::BRANCH_END)
           {
             auto next = std::make_unique<Node>(false);
             current->children.push_back(std::move(next));
@@ -313,7 +313,7 @@ namespace genetics {
 
   void Tree::build_string(const Node *node, std::string& result) const {
     if (node->branch_start)
-      result += Symbol::START_BRANCH;
+      result += Symbol::BRANCH_START;
 
     result += node->symbol;
 
@@ -322,7 +322,7 @@ namespace genetics {
       build_string(child.get(), result);
 
     if (node->branch_start)
-      result += Symbol::END_BRANCH;
+      result += Symbol::BRANCH_END;
   }
 
 

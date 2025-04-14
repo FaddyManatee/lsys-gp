@@ -48,7 +48,7 @@ namespace genetics {
       return "";
 
     std::string branch = "";
-    branch.push_back(Symbol::START_BRANCH);
+    branch.push_back(Symbol::BRANCH_START);
 
     // Branches must always start with a random rotation sequence.
     branch.append(random_rotation_sequence());
@@ -81,7 +81,7 @@ namespace genetics {
     }
 
     // Terminate the branch and return the result.
-    branch.push_back(Symbol::END_BRANCH);
+    branch.push_back(Symbol::BRANCH_END);
     return branch;
   }
 

@@ -24,8 +24,8 @@ namespace genetics {
     RESET_ANGLE     = '$',
 
     // BRANCHING.
-    START_BRANCH    = '[',
-    END_BRANCH      = ']'
+    BRANCH_START    = '[',
+    BRANCH_END      = ']'
   };
 }
 
