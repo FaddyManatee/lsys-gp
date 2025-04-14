@@ -156,12 +156,13 @@ namespace genetics {
           FileResult r = parse_file(file);
 
           auto tree = new Tree(r.string, r.angle, r.angle_d, 4.0f);
-          std::cout << "Name: "     << file.name                       << std::endl;
-          std::cout << "Leaves: "   << tree->get_n_leaves()            << std::endl;
-          std::cout << "Branches: " << tree->get_n_branches()          << std::endl;
-          std::cout << "Nodes: "    << tree->get_n_nodes()             << std::endl; 
-          std::cout << "Fitness: "  << tree->get_fitness().get_score() << std::endl;
-          std::cout << "Strahler: " << tree->get_strahler()            << std::endl;
+          std::cout << "Name: "     << file.name                        << std::endl;
+          std::cout << "Leaves: "   << tree->get_n_leaves()             << std::endl;
+          std::cout << "Branches: " << tree->get_n_branches()           << std::endl;
+          std::cout << "Nodes: "    << tree->get_n_nodes()              << std::endl; 
+          std::cout << "Fitness: "  << tree->get_fitness().get_score()  << std::endl;
+          std::cout << "Strahler: " << tree->get_max_strahler()         << std::endl;
+          std::cout << "Bifurcation: " << tree->get_bifurcation_ratio() << std::endl;
 
           std::string rebuilt = tree->get_string();  
           if (rebuilt == r.string)

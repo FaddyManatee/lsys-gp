@@ -43,11 +43,12 @@ namespace genetics {
       // Construct a new Tree object by copying an existing one (with the option to mutate the copy).
       Tree(const Tree& tree, bool mutate, int target_length = 0, int max_branch_depth = 0);
 
-      Fitness get_fitness()    const;
-      int     get_n_leaves()   const;
-      int     get_n_branches() const;
-      int     get_n_nodes()    const;
-      int     get_strahler()   const;
+      Fitness get_fitness()           const;
+      float   get_bifurcation_ratio() const;
+      int     get_n_leaves()          const;
+      int     get_n_branches()        const;
+      int     get_n_nodes()           const;
+      int     get_max_strahler()      const;
 
       std::string get_string()                               const;
       std::vector<std::vector<Vertex>> get_branch_vertices() const; 
@@ -76,6 +77,7 @@ namespace genetics {
       float    base_length;
       float    base_angle;
       float    base_angle_d;
+      float    bifurcation_ratio;
       int      n_leaves;
       int      n_branches;
       int      n_nodes;
@@ -88,6 +90,7 @@ namespace genetics {
       Node *get_random_node(Node *node);
  
       void compute_and_set_fitness();
+      void compute_bifurcation_ratio();
       void build_tree(const std::string& str);
       void build_string(const Node *node, std::string& result) const; 
       void compute_branch_vertices(

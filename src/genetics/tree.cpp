@@ -6,7 +6,7 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include <memory>
+#include <cstddef>
 #include <stack>
 #include <utility>
 #include <vector>
@@ -254,6 +254,43 @@ namespace genetics {
   }
 
   /*
+   * Bifurcation ratio is a measure for how aggressive branching is.
+   * max(strahler) is more of a measure for how complex branching is.
+   */
+  void Tree::compute_bifurcation_ratio() {
+    std::vector<int> strahler_counts(this->root->strahler + 1, 0);
+
+    // Count branches per Strahler order.
+    for (const auto& [branch_id, vertices] : this->branch_vertices) {
+      if (vertices.empty())
+        continue;
+
+      int strahler_order = vertices.front().strahler;
+      strahler_counts.at(strahler_order)++;
+    }
+
+    // Compute bifurcation ratios Rb(n) = N(n) / N(n+1)
+    std::vector<float> bifurcation_ratios;
+
+    for (std::size_t i = 0; i < strahler_counts.size() - 1; ++i) {
+      int count_n = strahler_counts.at(i);
+      int count_n1 = strahler_counts.at(i + 1);
+
+      if (count_n1 > 0)
+        bifurcation_ratios.push_back((float) count_n / count_n1);
+    }
+
+    // Average bifurcation ratio.
+    if (!bifurcation_ratios.empty()) {
+      float sum = 0.0f;
+      for (float rb : bifurcation_ratios)
+        sum += rb;
+      this->bifurcation_ratio = sum / bifurcation_ratios.size();
+    }
+    else
+      this->bifurcation_ratio = 0.0f;
+  }
+  /*
    * Build an abstract syntax tree representation of an L-system string.
    * Each non-branch symbol creates a new node in the tree.
    */
@@ -342,6 +379,8 @@ namespace genetics {
       this->base_angle,
       this->branch_vertices
     );
+
+    this->compute_bifurcation_ratio();
 
     this->fitness = std::make_unique<Fitness>(*this);
   }
@@ -457,6 +496,10 @@ namespace genetics {
     return *this->fitness;
   }
 
+  float Tree::get_bifurcation_ratio() const {
+    return this->bifurcation_ratio;
+  }
+
   int Tree::get_n_leaves() const {
     return this->n_leaves;
   }
@@ -469,7 +512,7 @@ namespace genetics {
     return this->n_nodes;
   }
 
-  int Tree::get_strahler() const {
+  int Tree::get_max_strahler() const {
     return this->root->strahler;
   }
 
@@ -484,9 +527,8 @@ namespace genetics {
     std::vector<std::vector<Vertex>> result;
     result.reserve(this->branch_vertices.size());
 
-    for (const auto& [branch_id, vertices] : this->branch_vertices) {
+    for (const auto& [branch_id, vertices] : this->branch_vertices)
       result.push_back(vertices);
-    }
 
     return result;
   } 
