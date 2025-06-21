@@ -162,33 +162,33 @@ namespace graphics {
       camera.apply_view();
 
       // Diffuse colours.
-      math::Vec3f cyan    = { 0.0f, 1.0f, 1.0f };
-      math::Vec3f magenta = { 1.0f, 0.0f, 1.0f };
-      math::Vec3f yellow  = { 1.0f, 1.0f, 0.0f };
+      math::Vec3f white = { 1.0f, 1.0f, 1.0f };
+      math::Vec3f red   = { 1.0f, 0.0f, 0.0f };
+      math::Vec3f green = { 0.0f, 1.0f, 0.0f };
 
      auto branch_vertices = tree.get_branch_vertices(); 
 
       for (const auto& branch : branch_vertices) {
         for (const auto& vertex : branch) {
-          math::Vec3f colour = yellow;
+          math::Vec3f colour = white;
 
           if (mode == ViewMode::HIGHLIGHTED) {
             switch (vertex.flag) {
               case genetics::VertexFlag::CROSSOVER:
-                colour = cyan;
+                colour = green;
                 break;
           
               case genetics::VertexFlag::MUTATION:
-                colour = yellow;
+                colour = red;
                 break;
 
               default:
-                colour = magenta;
+                colour = white;
                 break;
             }
           }
           // Visualise the vertex.
-          draw_sphere(std::log(vertex.weight) + 1, vertex.position, colour, quadric);
+          draw_sphere(std::log2(vertex.weight + 1), vertex.position, colour, quadric);
         }
       }
       // Swap the front and back buffers.

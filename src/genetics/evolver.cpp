@@ -9,7 +9,9 @@
 #include <algorithm>
 #include <cstddef>
 #include <exception>
+#include <iomanip>
 #include <iostream>
+#include <limits>
 #include <ostream>
 
 #include "include/evolver.h"
@@ -105,10 +107,14 @@ namespace genetics {
 
     auto fittest = this->generations.at(0)->get_individuals().at(0);
 
-    // Repeat until either the target fitness or maximum generation has been reached.
-    while (this->gen_n < max_gen && fittest->get_fitness().get_score() < target) {
-      const auto& individuals = this->generations.at(this->gen_n)->get_individuals();
+    // Repeat until either the maximum fitness or maximum generation has been reached.
+    while (this->gen_n <= max_gen && fittest->get_fitness().get_score() < target) {
+      const auto& generation = this->generations.at(this->gen_n);
+      const auto& individuals = generation->get_individuals();
 
+      std::cout << std::setfill('0') << std::setw(2) << this->gen_n
+                << ": " << generation->get_average_fitness().get_score() << std::endl;
+                         
       std::vector<const Tree*> next_individuals;
 
       for (std::size_t i = 0; i < individuals.size(); ++i) {
@@ -130,9 +136,6 @@ namespace genetics {
 
       fittest = next_generation->get_individuals().at(0);
 
-      // Print the average fitness for now.
-      std::cout << next_generation->get_average_fitness().get_score() << std::endl;
-
       this->gen_n++;
     }
   }
@@ -145,7 +148,8 @@ namespace genetics {
 
   int Evolver::DEBUG_visualise_fittest() {
     const Tree *fittest = nullptr;
-    float highest_fitness = -999999.0f;
+
+    float highest_fitness = -std::numeric_limits<float>::max();
 
     for (const auto& generation : this->generations) {
       auto individual = generation->get_individuals().at(0);
@@ -157,6 +161,8 @@ namespace genetics {
       }
     }
     std::cout << "Visualised fittest individual: " << highest_fitness << std::endl;
+    std::cout << "Strahler: " << fittest->get_max_strahler() << std::endl;
+    std::cout << "Bifurcation: " << fittest->get_bifurcation_ratio() << std::endl;
 
     return graphics::visualise(*fittest, graphics::ViewMode::HIGHLIGHTED);
   }

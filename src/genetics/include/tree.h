@@ -77,7 +77,7 @@ namespace genetics {
       float    base_length;
       float    base_angle;
       float    base_angle_d;
-      float    bifurcation_ratio;
+      float    bifurcation;
       int      n_leaves;
       int      n_branches;
       int      n_nodes;

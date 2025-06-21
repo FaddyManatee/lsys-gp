@@ -41,10 +41,8 @@ namespace genetics {
     this->leaf = other.leaf;
 
     // Deep copy the children.
-    for (const auto& child : other.children) {
-      // Recursively copy each child.
+    for (const auto& child : other.children)
       this->children.push_back(std::make_unique<Node>(*child));
-    }
   }
 
   // Get a random node in a tree via depth-first traversal with reservoir sampling.
@@ -187,13 +185,16 @@ namespace genetics {
     if (node->children.empty())
       return;
 
+    bool continued = false;
+
     // For each child, decide whether to continue the current branch or start a new one.
     for (const auto& child : node->children) {
       int child_branch_id = 0;
      
       // If the child's Strahler number matches the parent, continue the same branch.
-      if (child->strahler == node->strahler) {
+      if (child->strahler == node->strahler && !continued) {
         child_branch_id = current_id;
+        continued = true;
       }
       else {
         child_branch_id = next_id++;
@@ -270,25 +271,26 @@ namespace genetics {
     }
 
     // Compute bifurcation ratios Rb(n) = N(n) / N(n+1)
-    std::vector<float> bifurcation_ratios;
+    std::vector<float> ratios;
 
     for (std::size_t i = 0; i < strahler_counts.size() - 1; ++i) {
-      int count_n = strahler_counts.at(i);
-      int count_n1 = strahler_counts.at(i + 1);
+      int count_n   = strahler_counts.at(i);
+      int count_np1 = strahler_counts.at(i + 1);
 
-      if (count_n1 > 0)
-        bifurcation_ratios.push_back((float) count_n / count_n1);
+      if (count_np1 > 0)
+        ratios.push_back((float) count_n / count_np1);
     }
 
     // Average bifurcation ratio.
-    if (!bifurcation_ratios.empty()) {
+    if (!ratios.empty()) {
       float sum = 0.0f;
-      for (float rb : bifurcation_ratios)
-        sum += rb;
-      this->bifurcation_ratio = sum / bifurcation_ratios.size();
+
+      for (auto ratio : ratios)
+        sum += ratio;
+      this->bifurcation = sum / ratios.size();
     }
     else
-      this->bifurcation_ratio = 0.0f;
+      this->bifurcation = 0.0f;
   }
   /*
    * Build an abstract syntax tree representation of an L-system string.
@@ -497,7 +499,7 @@ namespace genetics {
   }
 
   float Tree::get_bifurcation_ratio() const {
-    return this->bifurcation_ratio;
+    return this->bifurcation;
   }
 
   int Tree::get_n_leaves() const {

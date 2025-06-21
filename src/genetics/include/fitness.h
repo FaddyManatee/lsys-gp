@@ -9,7 +9,9 @@
 #ifndef FITNESS_H
 #define FITNESS_H
 
+#include <utility>
 #include <vector>
+#include "../../math/vec3f.h"
 
 namespace genetics {
   class Tree;
@@ -25,23 +27,23 @@ namespace genetics {
       // Copy constructor.
       Fitness(const Fitness& other);
 
-      void  init_scores();
-      float get_score()              const;
-      float get_height_score()       const;
-      float get_spread_score()       const;
-      float get_cohesion_score()     const;
-      float get_straightness_score() const;
+      float get_score()                const;
+      float get_score_straightness()   const;
 
-      float get_separation_score(float spread_weight, float cohesion_weight) const; 
-    
     private:
-      float height;
-      float spread;
-      float cohesion;
-      float straightness;
+      float score_height;
+      float score_straightness;
+      float score_organisation;
+      float score_coverage;
 
-      void  compute_separation_scores(const Tree& tree);
+      void  init_scores();
+
       float compute_branch_straightness(const std::vector<Vertex>& branch);
+      math::Vec3f compute_branch_centroid(const std::vector<Vertex>& branch);
+
+      float compute_score_straightness(const std::vector<std::vector<Vertex>>& branches, int max_strahler);
+      float compute_score_organisation(std::vector<std::pair<math::Vec3f, int>> centroids, int max_strahler);
+      float compute_score_coverage(std::vector<std::pair<math::Vec3f, int>> centroids);
   };
 }
 

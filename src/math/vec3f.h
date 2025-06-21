@@ -48,6 +48,12 @@ namespace math {
       return *this / std::sqrt(sum_squares);
     }
 
+    // Return the magnitude of a Vec3f vector.
+    inline float magnitude() const {
+      float sum_squares = x * x + y * y + z * z;
+      return std::sqrt(sum_squares);
+    }
+
     // Dot product of two Vec3f vectors.
     inline float dot(const Vec3f& other) const {
       return x * other.x + y * other.y + z * other.z;
