@@ -31,6 +31,8 @@ namespace genetics {
       float get_score_straightness()   const;
 
     private:
+      Fitness() = delete;
+
       float score_height;
       float score_straightness;
       float score_organisation;

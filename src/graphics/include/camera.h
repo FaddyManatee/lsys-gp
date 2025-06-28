@@ -25,6 +25,8 @@ namespace graphics {
       void apply_view();
 
     private:
+      Camera() = delete;
+      
       math::Vec3f position;
       math::Vec3f front;
       math::Vec3f right;

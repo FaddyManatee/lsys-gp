@@ -19,6 +19,8 @@ namespace genetics {
       std::string get_random_string();
 
     private:
+      String() = delete;
+
       int         target_length;
       int         max_branch_depth;
       std::string string;

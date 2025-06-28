@@ -54,6 +54,8 @@ namespace genetics {
       std::vector<std::vector<Vertex>> get_branch_vertices() const; 
 
     private:
+      Tree() = delete;
+
       // Private data structure for tree nodes.
       struct Node {
         std::vector<std::unique_ptr<Node>> children;

@@ -33,6 +33,8 @@ namespace genetics {
       std::vector<const Tree*> get_fittest_individuals(int n) const;
 
     private:
+      Generation() = delete;
+
       Fitness *average_fitness;
       
       std::vector<const Tree*> individuals;

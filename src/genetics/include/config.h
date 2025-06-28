@@ -27,6 +27,8 @@ namespace genetics {
       float get_mutation_chance()           const;
 
     private:
+      Config() = delete;
+    
       int n_solutions;                // Number of most fit individuals to report.
       int max_generations;            // Maximum number of generations to consider.
       int target_fitness;             // Stop evolving if this is reached.

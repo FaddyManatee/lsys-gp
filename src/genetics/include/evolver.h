@@ -28,6 +28,8 @@ namespace genetics {
       int DEBUG_visualise_fittest();
 
     private:
+      Evolver() = delete;
+
       Config *config;
       int     gen_n;
 
