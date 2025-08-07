@@ -6,9 +6,9 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include "include/random.h"
 #include "include/string.h"
 #include "include/symbols.h"
+#include "../utils/include/random.h"
 
 namespace genetics {
   std::string String::random_sequence(int depth) {
@@ -18,9 +18,9 @@ namespace genetics {
     sequence.push_back(Symbol::MOVE_FORWARD);
 
     // Branch or non-terminal?
-    if (Random::random_int(0, 1)) {
+    if (utils::Random::random_int(0, 1)) {
       // Make a rotation, reset the angle, or do neither?
-      int action = Random::random_int(0, 2);
+      int action = utils::Random::random_int(0, 2);
       switch (action) {
         case 1:
           sequence.append(random_rotation_sequence());
@@ -54,7 +54,7 @@ namespace genetics {
     branch.append(random_rotation_sequence());
 
     // Angle: Increase, decrease, or keep the same?
-    int action = Random::random_int(0, 2);
+    int action = utils::Random::random_int(0, 2);
     switch (action) {
       case 1:
         branch.push_back(Symbol::DECREASE_ANGLE);
@@ -72,11 +72,11 @@ namespace genetics {
       branch.append(random_sequence(depth - 1));
 
       // Continue with this branch?
-      if (Random::random_int(0, 1))
+      if (utils::Random::random_int(0, 1))
         break;
 
       // Reset branching angle?
-      if (Random::random_int(0, 1))
+      if (utils::Random::random_int(0, 1))
         branch.push_back(Symbol::RESET_ANGLE);
     }
 
@@ -95,9 +95,9 @@ namespace genetics {
     while (sequence.empty()) {
       // Generate a yaw rotation sequence of random length.
       yaw = 0;
-      while (Random::random_int(0, 1))
+      while (utils::Random::random_int(0, 1))
         yaw += 1;
-      while (Random::random_int(0, 1))
+      while (utils::Random::random_int(0, 1))
         yaw -= 1;
 
       if (yaw < 0)
@@ -107,9 +107,9 @@ namespace genetics {
 
       // Generate a pitch rotation sequence of random length.
       pitch = 0;
-      while (Random::random_int(0, 1))
+      while (utils::Random::random_int(0, 1))
         pitch += 1;
-      while (Random::random_int(0, 1))
+      while (utils::Random::random_int(0, 1))
         pitch -= 1;
 
       if (pitch < 0)
@@ -119,9 +119,9 @@ namespace genetics {
     
       // Generate a roll rotation sequence of random length.
       roll = 0;
-      while (Random::random_int(0, 1))
+      while (utils::Random::random_int(0, 1))
         roll += 1;
-      while (Random::random_int(0, 1))
+      while (utils::Random::random_int(0, 1))
         roll -= 1;
 
       if (roll < 0)
@@ -136,9 +136,9 @@ namespace genetics {
   std::string String::get_random_string() {
     this->string = "";
 
-    while (this->string.size() < this->target_length) {
+    while ((int) this->string.size() < this->target_length) {
       // Start with a random rotation sequence?
-      if (Random::random_int(0, 1))
+      if (utils::Random::random_int(0, 1))
         this->string.append(random_rotation_sequence());
       
       this->string.append(random_sequence(this->max_branch_depth));

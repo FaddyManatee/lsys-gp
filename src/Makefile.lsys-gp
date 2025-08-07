@@ -17,7 +17,7 @@ UTILS_DIR     = src/utils
 EXE       = $(BIN_DIR)/lsys-gp
 DEBUG_EXE = $(BIN_DIR)/lsys-gp-debug
 
-OBJ = $(OBJ_DIR)/run.o $(OBJ_DIR)/generation.o $(OBJ_DIR)/tree.o \
+OBJ = $(OBJ_DIR)/evolve.o $(OBJ_DIR)/generation.o $(OBJ_DIR)/tree.o \
       $(OBJ_DIR)/string.o $(OBJ_DIR)/random.o $(OBJ_DIR)/evolver.o \
 			$(OBJ_DIR)/config.o $(OBJ_DIR)/fitness.o \
 			$(OBJ_DIR)/graphics.o $(OBJ_DIR)/camera.o \
@@ -37,10 +37,11 @@ $(EXE): $(OBJ)
 # Rule to build the debug executable.
 $(DEBUG_EXE): $(OBJ)
 	$(CXX) $(DEBUG_CXXFLAGS) -o $@ $^
+#include "include/random.h"
 
 # Rules to build object files, applying debug flags if needed.
-$(OBJ_DIR)/run.o: $(MAIN_DIR)/run.cpp
-	$(CXX) $(CXXFLAGS) -c $(MAIN_DIR)/run.cpp -o $(OBJ_DIR)/run.o
+$(OBJ_DIR)/evolve.o: $(MAIN_DIR)/evolve.cpp
+	$(CXX) $(CXXFLAGS) -c $(MAIN_DIR)/evolve.cpp -o $(OBJ_DIR)/evolve.o
 
 $(OBJ_DIR)/%.o: $(GENETICS_DIR)/%.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@

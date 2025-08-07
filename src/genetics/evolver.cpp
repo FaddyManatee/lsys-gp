@@ -15,7 +15,7 @@
 #include <ostream>
 
 #include "include/evolver.h"
-#include "include/random.h"
+#include "../utils/include/random.h"
 #include "../graphics/include/graphics.h"
 
 namespace genetics {
@@ -26,7 +26,7 @@ namespace genetics {
     int tournament_size = this->config->get_tournament_size();
 
     for (int i = 0; i < tournament_size; ++i) {
-      int index = Random::random_int(0, individuals.size() - 1);
+      int index = utils::Random::random_int(0, individuals.size() - 1);
       subset.push_back(individuals.at(index));
     }
 
@@ -84,7 +84,7 @@ namespace genetics {
 
       #pragma omp parallel for
       for (std::size_t i = 0; i < individuals.size(); ++i) {
-        float random = Random::random_float(0.0f, 1.0f);
+        float random = utils::Random::random_float(0.0f, 1.0f);
 
         if (random < p_reproduce) {
           next_individuals[i] = this->handle_reproduce(current_gen);

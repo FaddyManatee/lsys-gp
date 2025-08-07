@@ -10,6 +10,7 @@ OBJ_DIR  		  = obj
 BIN_DIR  		  = bin
 MAIN_DIR 		  = src/main
 GENETICS_DIR  = src/genetics
+UTILS_DIR     = src/utils
 
 # Output executable names.
 EXE       = $(BIN_DIR)/lsys-gen
@@ -36,10 +37,10 @@ $(DEBUG_EXE): $(OBJ)
 $(OBJ_DIR)/generate.o: $(MAIN_DIR)/generate.cpp
 	$(CXX) $(CXXFLAGS) -c $(MAIN_DIR)/generate.cpp -o $(OBJ_DIR)/generate.o
 
-$(OBJ_DIR)/random.o: $(GENETICS_DIR)/random.cpp
-	$(CXX) $(CXXFLAGS) -c $(GENETICS_DIR)/random.cpp -o $(OBJ_DIR)/random.o
-
 $(OBJ_DIR)/string.o: $(GENETICS_DIR)/string.cpp
 	$(CXX) $(CXXFLAGS) -c $(GENETICS_DIR)/string.cpp -o $(OBJ_DIR)/string.o
+
+$(OBJ_DIR)/random.o: $(UTILS_DIR)/random.cpp
+	$(CXX) $(CXXFLAGS) -c $(UTILS_DIR)/random.cpp -o $(OBJ_DIR)/random.o
 
 .PHONY: all debug

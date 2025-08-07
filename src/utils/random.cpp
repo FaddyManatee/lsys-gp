@@ -8,7 +8,7 @@
  */
 #include "include/random.h"
 
-namespace genetics {
+namespace utils {
   std::mt19937& get_rng() {
     static thread_local std::mt19937 rng{std::random_device{}()};
     return rng;

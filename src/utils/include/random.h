@@ -11,7 +11,7 @@
 
 #include <random>
 
-namespace genetics {
+namespace utils {
   class Random {
     public:
     // Generate a random integer.

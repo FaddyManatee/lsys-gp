@@ -16,10 +16,10 @@
 #include <vector>
 
 #include "include/fitness.h"
-#include "include/random.h"
 #include "include/string.h"
 #include "include/symbols.h"
 #include "include/tree.h"
+#include "../utils/include/random.h"
 
 namespace genetics {
   /*
@@ -619,7 +619,7 @@ namespace genetics {
       if (seen_ids.insert(current_id).second) {
         count++;
         // Reservoir sampling.
-        if (Random::random_int() % count == 0)
+        if (utils::Random::random_int() % count == 0)
           result = current;
       }
 
@@ -646,7 +646,7 @@ namespace genetics {
 
       if (seen_ids.insert(current_id).second) {
         count++;
-        if (Random::random_int() % count == 0)
+        if (utils::Random::random_int() % count == 0)
           result = current;
       }
 

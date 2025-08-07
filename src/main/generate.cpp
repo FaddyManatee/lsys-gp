@@ -6,14 +6,13 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
-#include <cstdlib>
 #include <filesystem>  // Requires C++17.
 #include <fstream>
 #include <iostream>
 #include <iomanip>
 #include <string>
 
-#include "../genetics/include/random.h"
+#include "../utils/include/random.h"
 #include "../genetics/include/string.h"
 
 int main(int argc, char *argv[]) {
@@ -48,8 +47,8 @@ int main(int argc, char *argv[]) {
     std::string random_string = generator.get_random_string();
 
     // Generate random angle and angle increment.
-    float angle   = genetics::Random::random_float(0.0f, 180.0f);
-    float angle_d = genetics::Random::random_float(0.0f, 30.0f);
+    float angle   = utils::Random::random_float(0.0f, 180.0f);
+    float angle_d = utils::Random::random_float(0.0f, 30.0f);
 
     // Construct filename based on index.
     std::string filename = directory_path + "/g0_" + std::to_string(i) + ".lsys";
