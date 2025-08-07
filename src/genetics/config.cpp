@@ -92,9 +92,6 @@ namespace genetics {
       else if (key == "max_generations")
         this->max_generations = parse_int(value, "max_generations");
 
-      else if (key == "target_fitness")
-        this->target_fitness = parse_int(value, "target_fitness");
-
       else if (key == "tournament_size")
         this->tournament_size = parse_int(value, "tournament_size");
 
@@ -123,7 +120,6 @@ namespace genetics {
     // Ensure that all required fields have been loaded.
     if (this->n_solutions               <= 0 ||
         this->max_generations           <= 0 ||
-        this->target_fitness            <= 0 ||
         this->tournament_size           <= 0 ||
         this->mutation_target_length    <= 0 ||
         this->mutation_max_branch_depth <= 0)
@@ -148,20 +144,12 @@ namespace genetics {
     }
   }
 
-  Config::Config(const std::string& config_file_path) {
-    parse_config_file(config_file_path);
-  }
-
   int Config::get_n_solutions() const {
     return this->n_solutions;
   }
 
   int Config::get_max_generations() const {
     return this->max_generations;
-  }
-
-  int Config::get_target_fitness() const {
-    return this->target_fitness;
   }
 
   int Config::get_tournament_size() const {
@@ -186,6 +174,10 @@ namespace genetics {
 
   float Config::get_mutation_chance() const {
     return this->p_mutation;
+  }
+
+  Config::Config(const std::string& config_file_path) {
+    parse_config_file(config_file_path);
   }
 }
 

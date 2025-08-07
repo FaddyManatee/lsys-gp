@@ -2,8 +2,8 @@
 CXX = g++
 
 # Flags.
-CXXFLAGS       = -std=c++17 -Wall -lGL -lGLU -lglfw
-DEBUG_CXXFLAGS = -std=c++17 -Wall -lGL -lGLU -lglfw -g -pg
+CXXFLAGS       = -std=c++17 -Wall -fopenmp -lGL -lGLU -lglfw
+DEBUG_CXXFLAGS = -std=c++17 -Wall -fopenmp -lGL -lGLU -lglfw -g -pg
 
 # Directories.
 OBJ_DIR  		  = obj
@@ -11,6 +11,7 @@ BIN_DIR  		  = bin
 MAIN_DIR 		  = src/main
 GENETICS_DIR  = src/genetics
 GRAPHICS_DIR  = src/graphics
+UTILS_DIR     = src/utils
 
 # Output executable names.
 EXE       = $(BIN_DIR)/lsys-gp
@@ -19,7 +20,8 @@ DEBUG_EXE = $(BIN_DIR)/lsys-gp-debug
 OBJ = $(OBJ_DIR)/run.o $(OBJ_DIR)/generation.o $(OBJ_DIR)/tree.o \
       $(OBJ_DIR)/string.o $(OBJ_DIR)/random.o $(OBJ_DIR)/evolver.o \
 			$(OBJ_DIR)/config.o $(OBJ_DIR)/fitness.o \
-			$(OBJ_DIR)/graphics.o $(OBJ_DIR)/camera.o
+			$(OBJ_DIR)/graphics.o $(OBJ_DIR)/camera.o \
+			$(OBJ_DIR)/quickhull.o $(OBJ_DIR)/face.o
 
 # Default target: build standard executable.
 all: $(EXE)
@@ -44,6 +46,9 @@ $(OBJ_DIR)/%.o: $(GENETICS_DIR)/%.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 $(OBJ_DIR)/%.o: $(GRAPHICS_DIR)/%.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/%.o: $(UTILS_DIR)/%.cpp
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 .PHONY: all debug

@@ -18,7 +18,6 @@ namespace genetics {
 
       int   get_n_solutions()               const;
       int   get_max_generations()           const;
-      int   get_target_fitness()            const;
       int   get_tournament_size()           const;
       int   get_mutation_target_length()    const;
       int   get_mutation_max_branch_depth() const;
@@ -31,7 +30,6 @@ namespace genetics {
     
       int n_solutions;                // Number of most fit individuals to report.
       int max_generations;            // Maximum number of generations to consider.
-      int target_fitness;             // Stop evolving if this is reached.
       int tournament_size;            // Tournament size (selection pressure).
       int mutation_target_length;     // Target mutated string size.
       int mutation_max_branch_depth;  // Max branch depth for mutated strings.

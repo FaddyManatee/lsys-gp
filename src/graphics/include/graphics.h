@@ -12,12 +12,7 @@
 #include "../../genetics/include/tree.h"
 
 namespace graphics {
-  enum ViewMode {
-    DEFAULT,
-    HIGHLIGHTED
-  };
-  
-  int visualise(const genetics::Tree& tree, ViewMode mode = ViewMode::DEFAULT);
+  int visualise(const genetics::Tree& tree);
 }
 
 #endif  // GRAPHICS_H

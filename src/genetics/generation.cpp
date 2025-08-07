@@ -12,11 +12,13 @@
 #include <filesystem>  // Requires C++17.
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
 
 #include "include/generation.h"
+#include "include/fitness.h"
 
 namespace genetics {
   struct File {
@@ -144,40 +146,62 @@ namespace genetics {
       });  
   }
 
+  std::vector<const Tree*> Generation::get_individuals() const {
+    return this->individuals;
+  }
+
+  std::vector<const Tree*> Generation::get_fittest_individuals(int n) const {
+    std::vector<const Tree*> fittest;
+
+    for (int i = 0; i < n && i < (int) this->individuals.size(); ++i)
+      fittest.push_back(this->individuals.at(i));
+    return fittest;
+  }
+
+  double Generation::get_average_fitness_score() const {
+    return this->average_fitness_score;
+  }
+
+  Fitness Generation::get_average_fitness() const {
+    return *this->average_fitness;
+  }
+
   Generation::Generation(const std::string& directory_path) {
     std::vector<File> files;
+
+    this->average_fitness_score = 0.0;
 
     try {
       files = this->read_all_files(directory_path);
         
-      // For each file, separate the header from the string.
+      // For each file, separate the header from the string. 
       for (const auto& file : files) {
         try {
           FileResult r = parse_file(file);
 
           auto tree = new Tree(r.string, r.angle, r.angle_d, 4.0f);
-          std::cout << "Name: "     << file.name                        << std::endl;
-          std::cout << "Leaves: "   << tree->get_n_leaves()             << std::endl;
-          std::cout << "Branches: " << tree->get_n_branches()           << std::endl;
-          std::cout << "Nodes: "    << tree->get_n_nodes()              << std::endl; 
-          std::cout << "Fitness: "  << tree->get_fitness().get_score()  << std::endl;
-          std::cout << "Strahler: " << tree->get_max_strahler()         << std::endl;
-          std::cout << "Bifurcation: " << tree->get_bifurcation_ratio() << std::endl;
 
           std::string rebuilt = tree->get_string();  
-          if (rebuilt == r.string)
-            std::cout << "Successful reconstruction!" << std::endl;
-          else
-            std::cout << "Reconstruction failed!" << std::endl;
-          std::cout << std::endl;
-
+          if (rebuilt == r.string) {
+            std::cout << "Loaded: " << file.name << std::endl;
+          }
+          else {
+            std::cout << "Failed: " << file.name << std::endl;
+            continue;
+          }
           this->individuals.push_back(tree);
         }
         catch (const std::exception& e) {
           std::cerr << "Error processing file " << file.name << ": " << e.what() << std::endl;
         }
       }
-      this->average_fitness = new Fitness(this->individuals);
+      std::cout << std::endl;
+
+      this->average_fitness = std::make_unique<Fitness>(this->individuals);
+      for (const auto& tree : this->individuals)
+        this->average_fitness_score += tree->get_fitness().get_score();
+      this->average_fitness_score /= this->individuals.size();
+      
       this->sort_by_fittest();
     }
     catch (const std::exception& e) {
@@ -187,29 +211,17 @@ namespace genetics {
   }
 
   Generation::Generation(const std::vector<const Tree*>& trees) {
+    this->average_fitness_score = 0.0;
     this->individuals = trees;
-    this->average_fitness = new Fitness(trees);
+   
+    this->average_fitness = std::make_unique<Fitness>(trees);
+    for (const auto& tree : trees)
+      this->average_fitness_score += tree->get_fitness().get_score();
+    this->average_fitness_score /= trees.size();
     this->sort_by_fittest();
   }
 
-  std::vector<const Tree*> Generation::get_individuals() const {
-    return this->individuals;
-  }
-
-  std::vector<const Tree*> Generation::get_fittest_individuals(int n) const {
-    std::vector<const Tree*> fittest;
-
-    for (int i = 0; i < n && i < this->individuals.size(); ++i)
-      fittest.push_back(this->individuals.at(i));
-    return fittest;
-  }
-
-  Fitness Generation::get_average_fitness() const {
-    return *this->average_fitness;
-  }
- 
   Generation::~Generation() {
-    delete this->average_fitness;
     for (const auto& tree : this->individuals)
       delete tree;
   }

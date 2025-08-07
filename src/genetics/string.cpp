@@ -132,11 +132,6 @@ namespace genetics {
 
     return sequence;
   }
-  
-  String::String(int target_length, int max_branch_depth) {
-    this->target_length    = target_length;
-    this->max_branch_depth = max_branch_depth;
-  }
 
   std::string String::get_random_string() {
     this->string = "";
@@ -150,6 +145,11 @@ namespace genetics {
     }
 
     return this->string;
+  }
+
+  String::String(int target_length, int max_branch_depth) {
+    this->target_length    = target_length;
+    this->max_branch_depth = max_branch_depth;
   }
 }
 

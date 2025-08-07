@@ -24,21 +24,20 @@ namespace genetics {
 
       void start();
 
-      int DEBUG_visualise();
-      int DEBUG_visualise_fittest();
+      int visualise_fittest();
 
     private:
       Evolver() = delete;
 
       Config *config;
-      int     gen_n;
+      int     generation_n;
 
       std::vector<const Generation *> generations;
 
-      const Tree *host_selection_tournament();
-      const Tree *handle_reproduce();
-      const Tree *handle_crossover();
-      const Tree *handle_mutation();
+      const Tree *host_selection_tournament(int generation);
+      const Tree *handle_reproduce(int generation);
+      const Tree *handle_crossover(int generation);
+      const Tree *handle_mutation(int generation);
   };
 }
 

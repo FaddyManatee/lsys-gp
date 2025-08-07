@@ -19,18 +19,18 @@
 #include "../graphics/include/graphics.h"
 
 namespace genetics {
-  const Tree *Evolver::host_selection_tournament() {
-    auto individuals = this->generations.at(this->gen_n)->get_individuals();
-    
-    // Select a random subset of individuals from the generation.
-    std::vector<const Tree *> subset;
-    for (auto i = 0; i < this->config->get_tournament_size(); ++i) {
-      int index = Random::random_int() % individuals.size();
+  const Tree* Evolver::host_selection_tournament(int gen_index) {
+    auto individuals = this->generations.at(gen_index)->get_individuals();
+
+    std::vector<const Tree*> subset;
+    int tournament_size = this->config->get_tournament_size();
+
+    for (int i = 0; i < tournament_size; ++i) {
+      int index = Random::random_int(0, individuals.size() - 1);
       subset.push_back(individuals.at(index));
     }
 
-    // Find the fittest individual in this subset.
-    auto winner = *std::max_element(subset.begin(), subset.end(), 
+    auto winner = *std::max_element(subset.begin(), subset.end(),
       [](const auto& a, const auto& b) {
         return a->get_fitness().get_score() < b->get_fitness().get_score();
       });
@@ -38,28 +38,93 @@ namespace genetics {
     return winner;
   }
 
-  const Tree *Evolver::handle_reproduce() {
-    //std::cout << "Reproduce!" << std::endl;
-    auto parent = host_selection_tournament();
-    return new Tree(*parent, false);
+  const Tree *Evolver::handle_reproduce(int generation) {
+    auto parent = host_selection_tournament(generation);
+    
+    return new Tree(*parent);
   }
 
-  const Tree *Evolver::handle_crossover() {
-    //std::cout << "Crossover!" << std::endl;
-    auto parent_one = host_selection_tournament();
-    auto parent_two = host_selection_tournament();
+  const Tree *Evolver::handle_crossover(int generation) {
+    auto parent_one = host_selection_tournament(generation);
+    auto parent_two = host_selection_tournament(generation);
+  
     return new Tree(*parent_one, *parent_two);
   }
 
-  const Tree *Evolver::handle_mutation() {
+  const Tree *Evolver::handle_mutation(int generation) {
     int mutation_target_length = this->config->get_mutation_target_length();
     int mutation_max_branch_depth = this->config->get_mutation_max_branch_depth();
 
-    //std::cout << "Mutate!" << std::endl;
-    auto parent = host_selection_tournament();
-    return new Tree(*parent, true, mutation_target_length, mutation_max_branch_depth);
+    auto parent = host_selection_tournament(generation);
+    
+    return new Tree(*parent, mutation_target_length, mutation_max_branch_depth);
   }
-  
+
+  void Evolver::start() {
+    int max_generation = this->config->get_max_generations();
+
+    // Get genetic operation probabilities from the config.
+    float p_reproduce = this->config->get_reproduce_chance();
+    float p_crossover = this->config->get_crossover_chance();
+    float p_mutation  = this->config->get_mutation_chance();
+
+    std::cout << "Starting evolution..." << std::endl;
+
+    // Repeat until either the maximum fitness or maximum generation has been reached.
+    while (this->generation_n <= max_generation) {
+      const int current_gen = this->generation_n;
+
+      const auto& generation = this->generations.at(this->generation_n);
+      const auto& individuals = generation->get_individuals();
+
+      std::cout << std::setfill('0') << std::setw(3) << this->generation_n
+                << ": " << generation->get_average_fitness_score() << std::endl;
+
+      std::vector<const Tree*> next_individuals(individuals.size());
+
+      #pragma omp parallel for
+      for (std::size_t i = 0; i < individuals.size(); ++i) {
+        float random = Random::random_float(0.0f, 1.0f);
+
+        if (random < p_reproduce) {
+          next_individuals[i] = this->handle_reproduce(current_gen);
+        }
+        else if (random < p_reproduce + p_crossover) {
+          next_individuals[i] = this->handle_crossover(current_gen);
+        }
+        else if (random < p_reproduce + p_crossover + p_mutation) {
+          next_individuals[i] = this->handle_mutation(current_gen);
+        }
+      }
+
+      auto next_generation = new Generation(next_individuals);
+      this->generations.push_back(next_generation);
+      this->generation_n++;
+    }
+    std::cout << std::endl;
+  }
+
+  int Evolver::visualise_fittest() {
+    const Tree *fittest = nullptr;
+
+    float highest_fitness = -std::numeric_limits<float>::max();
+
+    for (const auto& generation : this->generations) {
+      auto individual = generation->get_individuals().at(0);
+
+      // Compare the fitness of this individual with the current fittest.
+      if (individual != nullptr && individual->get_fitness().get_score() > highest_fitness) {
+        fittest = individual;
+        highest_fitness = individual->get_fitness().get_score();
+      }
+    }
+    std::cout << "Visualising fittest individual...\n" << std::endl;
+    std::cout << fittest->get_stats() << std::endl;
+    //std::cout << fittest->get_string() << std::endl;
+
+    return graphics::visualise(*fittest);
+  }
+
   Evolver::Evolver(const std::string& path_gen_zero, const std::string& path_config) {
     try {
       // Load the configuration file.
@@ -93,78 +158,7 @@ namespace genetics {
       throw;
     }
     // We are currently in generation 0.
-    this->gen_n = 0;
-  }
-
-  void Evolver::start() {
-    int target = this->config->get_target_fitness();
-    int max_gen = this->config->get_max_generations();
-
-    // Get genetic operation probabilities from the config.
-    float p_reproduce = this->config->get_reproduce_chance();
-    float p_crossover = this->config->get_crossover_chance();
-    float p_mutation  = this->config->get_mutation_chance();
-
-    auto fittest = this->generations.at(0)->get_individuals().at(0);
-
-    // Repeat until either the maximum fitness or maximum generation has been reached.
-    while (this->gen_n <= max_gen && fittest->get_fitness().get_score() < target) {
-      const auto& generation = this->generations.at(this->gen_n);
-      const auto& individuals = generation->get_individuals();
-
-      std::cout << std::setfill('0') << std::setw(2) << this->gen_n
-                << ": " << generation->get_average_fitness().get_score() << std::endl;
-                         
-      std::vector<const Tree*> next_individuals;
-
-      for (std::size_t i = 0; i < individuals.size(); ++i) {
-        float random = Random::random_float(0.0f, 1.0f);
-
-        if (random < p_reproduce) {
-          next_individuals.push_back(this->handle_reproduce());
-        }
-        else if (random < p_reproduce + p_crossover) {
-          next_individuals.push_back(this->handle_crossover());
-        }
-        else if (random < p_reproduce + p_crossover + p_mutation) {
-          next_individuals.push_back(this->handle_mutation());
-        }
-      }
-
-      auto next_generation = new Generation(next_individuals);
-      this->generations.push_back(next_generation);
-
-      fittest = next_generation->get_individuals().at(0);
-
-      this->gen_n++;
-    }
-  }
-
-  int Evolver::DEBUG_visualise() {
-    // Visualise an indiviudual from the first generation.
-    auto tree = this->generations.at(0)->get_individuals().at(0);
-    return graphics::visualise(*tree, graphics::ViewMode::HIGHLIGHTED);
-  }
-
-  int Evolver::DEBUG_visualise_fittest() {
-    const Tree *fittest = nullptr;
-
-    float highest_fitness = -std::numeric_limits<float>::max();
-
-    for (const auto& generation : this->generations) {
-      auto individual = generation->get_individuals().at(0);
-
-      // Compare the fitness of this individual with the current fittest.
-      if (individual != nullptr && individual->get_fitness().get_score() > highest_fitness) {
-        fittest = individual;
-        highest_fitness = individual->get_fitness().get_score();
-      }
-    }
-    std::cout << "Visualised fittest individual: " << highest_fitness << std::endl;
-    std::cout << "Strahler: " << fittest->get_max_strahler() << std::endl;
-    std::cout << "Bifurcation: " << fittest->get_bifurcation_ratio() << std::endl;
-
-    return graphics::visualise(*fittest, graphics::ViewMode::HIGHLIGHTED);
+    this->generation_n = 0;
   }
 
   Evolver::~Evolver() {

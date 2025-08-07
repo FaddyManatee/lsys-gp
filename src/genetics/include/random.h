@@ -25,9 +25,6 @@ namespace genetics {
 
     private:
       Random() = delete;
-
-      static std::random_device rd;
-      static std::mt19937 rng; 
   };
 }
 

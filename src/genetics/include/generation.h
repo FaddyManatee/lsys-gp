@@ -27,16 +27,16 @@ namespace genetics {
       Generation(const std::vector<const Tree*>& trees);
       ~Generation();
 
-      Fitness get_average_fitness() const;
-
-      std::vector<const Tree*> get_individuals() const;
+      double                   get_average_fitness_score()    const;
+      Fitness                  get_average_fitness()          const;
+      std::vector<const Tree*> get_individuals()              const;
       std::vector<const Tree*> get_fittest_individuals(int n) const;
 
     private:
       Generation() = delete;
 
-      Fitness *average_fitness;
-      
+      double                   average_fitness_score;
+      std::unique_ptr<Fitness> average_fitness;
       std::vector<const Tree*> individuals;
 
       void sort_by_fittest();

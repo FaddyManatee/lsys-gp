@@ -6,9 +6,13 @@
  * Email: sc21tam@leeds.ac.uk
  * ID: 201492718
  */
+#include <algorithm>
 #include <cstddef>
+#include <functional>
+#include <memory>
 #include <stack>
-#include <utility>
+#include <string>
+#include <unordered_set>
 #include <vector>
 
 #include "include/fitness.h"
@@ -18,95 +22,261 @@
 #include "include/tree.h"
 
 namespace genetics {
-  // Node constructor.
-  Tree::Node::Node(bool branch_start) {
-    this->flag = VertexFlag::DEFAULT;
-    this->symbol = '\0';
-    this->branch_start = branch_start;
-    this->branch_id = 0;
-    // Updated during tree traversal (compute_strahler).
-    this->strahler = 0;
-    this->weight = 0;
-    this->leaf = false;
+  /*
+   * VERTEX
+   */
+  math::Vec3f Vertex::get_position() const {
+    return this->position; 
   }
 
-  // Node copy constructor.
-  Tree::Node::Node(const Node& other) {
-    this->flag = other.flag;
-    this->symbol = other.symbol;
-    this->branch_start = other.branch_start;
-    this->branch_id = other.branch_id;
-    this->strahler = other.strahler;
-    this->weight = other.weight;
-    this->leaf = other.leaf;
-
-    // Deep copy the children.
-    for (const auto& child : other.children)
-      this->children.push_back(std::make_unique<Node>(*child));
+  char Vertex::get_symbol() const {
+    return this->symbol;
   }
 
-  // Get a random node in a tree via depth-first traversal with reservoir sampling.
-  Tree::Node *Tree::get_random_node(Node *node) {
-    Node *result = nullptr;
-    int count = 0;
+  int Vertex::get_branch_index() const {
+    return this->branch_index;
+  }
 
-    std::stack<Node*> stack;
-    stack.push(node);
+  void Vertex::set_position(const math::Vec3f& position) {
+    this->position = position;
+  }
 
-    while (!stack.empty()) {
-      Node *current = stack.top();
-      stack.pop();
-      count++;
+  void Vertex::set_symbol(char symbol) {
+    this->symbol = symbol;
+  }
 
-      // Reservoir sampling: Select the current node with probability 1 / count.
-      if (Random::random_int() % count == 0)
-        result = current;
+  void Vertex::set_branch_index(int index) {
+    this->branch_index = index;
+  }
 
-      for (const auto& child : current->children)
-        stack.push(child.get());
-    }
+  Vertex::Vertex() {
+    this->position     = math::Vec3f::zero();
+    this->symbol       = '\0';
+    this->branch_index = -1;
+  }
 
+  /*
+   * BRANCH
+   */
+  std::vector<const Branch*> Branch::get_branches() const {
+    std::vector<const Branch*> result;
+
+    std::function<void(const Branch*, int)> visit = [&](const Branch *branch, int parent_id) {
+      int current_id = branch->get_id();
+
+      // If this is the start of a new logical branch, add it.
+      if (current_id != parent_id)
+        result.push_back(branch);
+
+      // Continue traversal for all children.
+      for (const auto& child : branch->children)
+        visit(child.get(), current_id);
+    };
+
+    visit(this, -1);
     return result;
   }
 
-  // Replace a subtree rooted at the given node with a new subtree.
-  void Tree::replace_subtree(Node *recipient_node, std::unique_ptr<Node> donor_subtree) {
-    recipient_node->children.clear();
-    recipient_node->children.push_back(std::move(donor_subtree));
+  std::vector<const Branch*> Branch::get_children() const {
+    std::vector<const Branch*> result;
+    result.reserve(this->children.size());
+
+    for (const auto& child : this->children)
+      result.push_back(child.get());
+    return result;
   }
 
-  // Propagate a vertex flag from a node to all descendants via depth-first traversal.
-  void Tree::propagate_flag(Node *node, VertexFlag flag) {
-    std::stack<Node*> stack;
-    stack.push(node);
+  std::vector<Vertex> Branch::get_vertices(bool all) const {
+    std::vector<Vertex> collected;
 
-    while (!stack.empty()) {
-      Node *current = stack.top();
-      stack.pop();
+    std::function<void(const Branch*)> gather = [&](const Branch *branch) {
+      for (const auto& vertex : branch->vertices) {
+        if (all || vertex.get_symbol() == Symbol::MOVE_FORWARD)
+          collected.push_back(vertex);
+      }
 
-      // Do not overwrite existing flags!
-      if (current->flag == VertexFlag::DEFAULT)
-        current->flag = flag;
+      for (const auto& child : branch->children) {
+        if (child->get_id() == branch->get_id())
+          gather(child.get());
+      }
+    };
 
-      for (const auto& child : current->children)
-        stack.push(child.get());
+    gather(this);
+    return collected;
+  }
+
+  std::vector<Vertex> Branch::get_segment_vertices(bool all) const {
+    std::vector<Vertex> filtered;
+    for (const auto& vertex : this->vertices) {
+      if (all)
+        filtered.push_back(vertex);
+      else if (!all && vertex.get_symbol() == Symbol::MOVE_FORWARD)
+        filtered.push_back(vertex);
+    }
+    return filtered;
+  }
+
+  Flag Branch::get_flag() const {
+    return this->flag;
+  }
+
+  math::Vec3f Branch::get_centroid() const {
+    math::Vec3f centroid;
+
+    const auto& vertices = this->get_vertices(false);
+
+    for (const auto& vertex : vertices)
+      centroid = centroid + vertex.get_position();
+    
+    return centroid / vertices.size();
+  }
+  
+  float Branch::get_straightness() const {
+    const auto& vertices = this->get_vertices(false);
+    std::size_t n = vertices.size();
+
+    if (n < 3) return 1.0f;
+
+    float total_angle_deviation = 0.0f;
+
+    for (std::size_t i = 1; i + 1 < n; ++i) {
+      math::Vec3f prev = vertices.at(i - 1).get_position();
+      math::Vec3f curr = vertices.at(i).get_position();
+      math::Vec3f next = vertices.at(i + 1).get_position();
+
+      math::Vec3f v1 = (curr - prev).normalise();
+      math::Vec3f v2 = (next - curr).normalise();
+
+      float dot = std::clamp(v1.dot(v2), -1.0f, 1.0f);
+      float angle = acos(dot);
+      total_angle_deviation += angle;
+    }
+
+    float max_possible_deviation = M_PI * (n - 2);
+    float curvature_ratio = total_angle_deviation / max_possible_deviation;
+
+    // Inverse: 1 = straight, 0 = very curved.
+    return std::clamp(1.0f - curvature_ratio, 0.0f, 1.0f);
+  }
+
+  float Branch::get_length() const {
+    float length = 0.0f;
+
+    const auto& vertices = this->get_vertices(false);
+
+    for (std::size_t i = 1; i < vertices.size(); ++i) {
+      auto prev = vertices.at(i - 1).get_position();
+      auto next = vertices.at(i).get_position();
+      length += (next - prev).magnitude();
+    }
+
+    return length;
+  }
+
+  float Branch::get_weight() const {
+    float total_weight = this->get_length() * this->get_strahler();
+
+    for (const auto& child : this->children)
+      total_weight += child->get_weight();
+    return total_weight;
+  }
+
+  int Branch::get_strahler() const {
+    return this->strahler;
+  }
+
+  int Branch::get_id() const {
+    return this->id;
+  }
+
+  std::vector<Branch*> Branch::get_children_mutable() {
+    std::vector<Branch*> result;
+    result.reserve(this->children.size());
+
+    for (auto& child : this->children)
+        result.push_back(child.get());
+    return result;
+  }
+
+  std::vector<Vertex>& Branch::get_vertices_mutable() {
+    return this->vertices;
+  }
+
+  void Branch::add_child_branch(std::unique_ptr<Branch> child) {
+    this->children.push_back(std::move(child));
+  }
+
+  void Branch::propogate_flag() {
+    for (auto& child : this->children) {
+      if (child->flag == Flag::DEFAULT)
+        child->set_flag(this->flag);
+      child->propogate_flag();
     }
   }
 
+  void Branch::set_flag(Flag flag) {
+    this->flag = flag;
+  }
+  
+  void Branch::set_strahler(int strahler) {
+    this->strahler = strahler;
+  }
+
+  void Branch::set_id(int id) {
+    this->id = id;
+  }
+
+  Branch::Branch(const std::vector<Vertex>& vertices) {
+    this->flag       = Flag::DEFAULT;
+    this->vertices   = vertices;
+    this->strahler   = 0;
+    this->id         = -1;
+  }
+
+  Branch::Branch(const Branch& other) {
+    this->flag       = other.flag;
+    this->vertices   = other.vertices;
+    this->strahler   = other.strahler;
+    this->id         = other.id;
+
+    this->children.clear();
+    for (const auto& child : other.children)
+      this->children.push_back(std::make_unique<Branch>(*child));
+  }
+
+  Branch& Branch::operator=(const Branch& other) {
+    if (this == &other)
+      return *this;
+
+    this->flag       = other.flag;
+    this->vertices   = other.vertices;
+    this->strahler   = other.strahler;
+    this->id         = other.id;
+
+    this->children.clear();
+    for (const auto& child : other.children)
+      this->children.push_back(std::make_unique<Branch>(*child));
+
+    return *this;
+  }
+  
+  /*
+   * TREE
+   */
   math::Vec3f Tree::apply_rotation(char symbol, math::Vec3f vector, float& angle) {
     math::Mat33f rotation = math::Mat33f();
 
     switch (symbol) {
       case Symbol::RESET_ANGLE:
-        angle = this->base_angle;
+        angle = this->angle;
         break;
         
       case Symbol::DECREASE_ANGLE:
-        angle -= this->base_angle_d;
+        angle -= this->angle_delta;
         break;
 
       case Symbol::INCREASE_ANGLE:
-        angle += this->base_angle_d;
+        angle += this->angle_delta;
         break;
 
       case Symbol::YAW_LEFT:
@@ -137,71 +307,67 @@ namespace genetics {
     return rotation * vector;
   }
 
-  void Tree::compute_branch_vertices(
-    const Node *node,
-    math::Vec3f point,
+  void Tree::compute_vertex_positions(
+    Branch& branch,
+    math::Vec3f position,
     math::Vec3f heading,
-    float       angle,
-    std::unordered_map<int, std::vector<Vertex>>& branches
+    float angle
   ) {
+    
+    // For each vertex in this branch:
+    for (auto& vertex : branch.get_vertices_mutable()) {
+      char symbol = vertex.get_symbol();
 
-    if (node->children.empty())
-      return;
+      if (symbol == Symbol::MOVE_FORWARD) {
+        // Move forward along heading by step_size.
+        position = position + heading * this->step_size;
 
-    for (const auto& child : node->children) {
-      // If this is an 'F' node (move forward), calculate the new position.
-      if (child->symbol == Symbol::MOVE_FORWARD) {
-        math::Vec3f vector = heading * this->base_length;
-        math::Vec3f new_point = point + vector;
-
-        // Store the new position as a vertex.
-        Vertex vertex = {
-          .flag = child->flag,
-          .position = new_point,
-          .leaf = child->leaf,
-          .strahler = child->strahler,
-          .weight = child->weight,
-          .branch_id = child->branch_id
-        };
-        this->branch_vertices[child->branch_id].push_back(vertex);
-
-        // Update the current position.
-        point = new_point;
+        // Assign this new position to the vertex.
+        vertex.set_position(position);
+        this->n_vertices++;
       }
-      // If this is a rotation node, apply the rotation.
-      else
-        heading = apply_rotation(child->symbol, heading, angle);
+      else {
+        // Rotate heading accordingly.
+        heading = apply_rotation(symbol, heading, angle);
+      }
+    }
 
-      // Recursively visit the child.
-      compute_branch_vertices(child.get(), point, heading, angle, branches);
+    // Now process child branches recursively
+    for (auto& child_branch : branch.get_children_mutable()) {
+      // The child branch starts where this branch ended (current position and heading)
+      compute_vertex_positions(*child_branch, position, heading, angle);
     }
   }
 
-  void Tree::assign_branch_id(Node *node, int current_id, int& next_id) {
-    // Assign the current branch ID to the current node.
-    node->branch_id = current_id;
+  void Tree::assign_branch_id(Branch& branch, int current_id, int& next_id) {
+    branch.set_id(current_id);
 
-    // Leaf node.
-    if (node->children.empty())
+    auto children = branch.get_children_mutable();
+    if (children.empty())
       return;
 
-    bool continued = false;
+    // Count how many children have the same Strahler number.
+    int same_strahler_count = 0;
+    for (const auto& child : children) {
+      if (child->get_strahler() == branch.get_strahler())
+        same_strahler_count++;
+    }
 
-    // For each child, decide whether to continue the current branch or start a new one.
-    for (const auto& child : node->children) {
-      int child_branch_id = 0;
-     
-      // If the child's Strahler number matches the parent, continue the same branch.
-      if (child->strahler == node->strahler && !continued) {
+    bool same_id_used = false;
+    for (auto& child : children) {
+      int child_branch_id;
+
+      if (child->get_strahler() == branch.get_strahler() && !same_id_used && same_strahler_count == 1) {
+        // Reuse current ID.
         child_branch_id = current_id;
-        continued = true;
+        same_id_used = true;
       }
       else {
+        // Assign a new ID.
         child_branch_id = next_id++;
         this->n_branches++;
       }
-
-      assign_branch_id(child.get(), child_branch_id, next_id);
+      assign_branch_id(*child, child_branch_id, next_id);
     }
   }
 
@@ -220,319 +386,371 @@ namespace genetics {
    *
    *  4) The Strahler number of a tree is the number of its root node.
    */ 
-  void Tree::compute_strahler(Node *node) {
-    this->n_nodes++;
+  void Tree::compute_strahler(Branch& branch) {
+    // Rule 1.
+    auto children = branch.get_children_mutable();
 
-    if (node->children.empty()) {
+    if (children.empty()) {
+      branch.set_strahler(1);
       this->n_leaves++;
-      node->strahler = 1;
-      node->weight = 1;
-      node->leaf = true;
       return;
     }
-    node->leaf = false;
 
-    int weight_sum   = 0;
     int max_strahler = 0;
     int count_max    = 0;
 
-    // Find and count the children with the maximum Strahler number.
-    for (const auto& child : node->children) {
-      compute_strahler(child.get());
+    // Compute recursively for children first.
+    for (auto& child : children) {
+      compute_strahler(*child);
 
-      if (child->strahler > max_strahler) {
-        max_strahler = child->strahler;
+      int child_strahler = child->get_strahler();
+
+      if (child_strahler > max_strahler) {
+        max_strahler = child_strahler;
         count_max = 1;
-      } 
-      else if (child->strahler == max_strahler)
+      }
+      else if (child_strahler == max_strahler)
         count_max++;
-
-      weight_sum += child->weight;
     }
 
-    node->strahler = (count_max >= 2) ? max_strahler + 1 : max_strahler;
-    node->weight = weight_sum;
+    // Rules 2 and 3.
+    int strahler = (count_max >= 2) ? max_strahler + 1 : max_strahler;
+
+    // Rule 4.
+    branch.set_strahler(strahler);
   }
 
-  /*
-   * Bifurcation ratio is a measure for how aggressive branching is.
-   * max(strahler) is more of a measure for how complex branching is.
-   */
-  void Tree::compute_bifurcation_ratio() {
-    std::vector<int> strahler_counts(this->root->strahler + 1, 0);
+  void Tree::collect_strahler_counts(
+    const Branch& branch,
+    std::vector<int>& counts,
+    std::unordered_set<int>& seen_ids
+  ) {
 
-    // Count branches per Strahler order.
-    for (const auto& [branch_id, vertices] : this->branch_vertices) {
-      if (vertices.empty())
-        continue;
+    int branch_id = branch.get_id();
 
-      int strahler_order = vertices.front().strahler;
-      strahler_counts.at(strahler_order)++;
+    // Only process this branch if its ID has not been counted yet.
+    if (!seen_ids.count(branch_id)) {
+      seen_ids.insert(branch_id);
+
+      int strahler = branch.get_strahler();
+      if (strahler >= (int) counts.size())
+        counts.resize(strahler + 1, 0);
+      counts.at(strahler)++;
     }
 
-    // Compute bifurcation ratios Rb(n) = N(n) / N(n+1)
+    for (const auto& child : branch.get_children())
+      collect_strahler_counts(*child, counts, seen_ids);
+  }
+
+  void Tree::compute_bifurcation() {
+    std::vector<int> strahler_counts(this->root->get_strahler() + 1, 0);
+    std::unordered_set<int> seen_ids;
+
+    // Collect counts of branches per Strahler number.
+    collect_strahler_counts(*this->root, strahler_counts, seen_ids);
+
+    // Compute bifurcation ratios Rb(n) = N(n) / N(n+1).
     std::vector<float> ratios;
+    for (std::size_t i = 1; i + 1 < strahler_counts.size(); ++i) {
+      int count_n  = strahler_counts.at(i);
+      int count_n1 = strahler_counts.at(i + 1);
 
-    for (std::size_t i = 0; i < strahler_counts.size() - 1; ++i) {
-      int count_n   = strahler_counts.at(i);
-      int count_np1 = strahler_counts.at(i + 1);
-
-      if (count_np1 > 0)
-        ratios.push_back((float) count_n / count_np1);
+      if (count_n1 > 0)
+        ratios.push_back((float) count_n / count_n1);
     }
 
-    // Average bifurcation ratio.
+    // Average the ratios.
     if (!ratios.empty()) {
       float sum = 0.0f;
-
-      for (auto ratio : ratios)
+      for (float ratio : ratios) 
         sum += ratio;
       this->bifurcation = sum / ratios.size();
     }
     else
       this->bifurcation = 0.0f;
   }
+
   /*
-   * Build an abstract syntax tree representation of an L-system string.
-   * Each non-branch symbol creates a new node in the tree.
+   * Build an abstract syntax tree (AST) representation of an L-system string.
    */
-  void Tree::build_tree(const std::string& str) {
-    std::stack<Node*> stack;
+  std::unique_ptr<Branch> Tree::build_tree(const std::string& str) {
+    std::size_t position = 0;
+    return parse_branch(str, position);
+  }
 
-    auto current = this->root.get();
+  std::unique_ptr<Branch> Tree::parse_branch(const std::string& str, size_t& position) {
+    std::vector<Vertex> vertices;
+    std::vector<std::unique_ptr<Branch>> children;
 
-    for (size_t i = 0; i < str.size(); ++i) {
-      char c = str.at(i);
+    while (position < str.size()) {
+      char symbol = str.at(position++);
 
-      switch (c) {
-        case Symbol::BRANCH_START: {
-          // Push the current node onto the stack.
-          stack.push(current);
-         
-          // Prepare the next node for the next symbol.
-          auto next = std::make_unique<Node>(true);  // This node starts a branch.
-          current->children.push_back(std::move(next));
-          current = current->children.back().get();  // current = next
-          break;
-        }
+      if (symbol == Symbol::BRANCH_END)
+        break;  // End of this branch.
 
-        case Symbol::BRANCH_END:
-          if (!stack.empty()) {
-            current = stack.top();
-            stack.pop();
+      if (symbol == Symbol::BRANCH_START) {
+        // Add a branching point marker on the last vertex.
+        vertices.back().set_branch_index(children.size());
 
-            // Prepare the next node for the next symbol.
-            if (i + 1 < str.size() 
-                && str.at(i + 1) != Symbol::BRANCH_START
-                && str.at(i + 1) != Symbol::BRANCH_END)
-            {
-              auto next = std::make_unique<Node>(false);
-              current->children.push_back(std::move(next));
-              current = current->children.back().get();  // current = next
-            }
-          }
-          break;
-
-        default:
-          current->symbol = c;
-
-          // Prepare the next node for the next symbol.
-          if (i + 1 < str.size()
-              && str.at(i + 1) != Symbol::BRANCH_START
-              && str.at(i + 1) != Symbol::BRANCH_END)
-          {
-            auto next = std::make_unique<Node>(false);
-            current->children.push_back(std::move(next));
-            current = current->children.back().get();  // current = next
-          }
-          break;
+        // Recursively parse the child branch.
+        auto child = parse_branch(str, position);
+        children.push_back(std::move(child));
+      } 
+      else {
+        Vertex vertex;
+        vertex.set_symbol(symbol);
+        vertices.push_back(vertex);
       }
     }
+
+    auto branch = std::make_unique<Branch>(vertices);
+
+    for (auto& child : children)
+      branch->add_child_branch(std::move(child));
+    return branch;
   }
 
-  void Tree::build_string(const Node *node, std::string& result) const {
-    if (node->branch_start)
-      result += Symbol::BRANCH_START;
+  std::string Tree::build_string(const Branch& branch) const {
+    std::string result;
 
-    result += node->symbol;
+    const auto& vertices = branch.get_segment_vertices(true);
+    const auto& children = branch.get_children();
 
-    // Recursively rebuild the L-system string.
-    for (const auto& child : node->children)
-      build_string(child.get(), result);
+    for (const auto& vertex : vertices) {
+      result += vertex.get_symbol();
 
-    if (node->branch_start)
-      result += Symbol::BRANCH_END;
-  }
-
-
-  void Tree::compute_and_set_fitness() {
-    this->compute_strahler(this->root.get());
-
-    int id = 0;
-    this->assign_branch_id(this->root.get(), id++, id);
-
-    math::Vec3f origin = { 0.0f, 0.0f, 0.0f };    // Initial turtle position.
-    math::Vec3f heading = math::Vec3f::unit_y();  // Initial turtle heading (up).
-
-    this->compute_branch_vertices(
-      this->root.get(),
-      origin,
-      heading,
-      this->base_angle,
-      this->branch_vertices
-    );
-
-    this->compute_bifurcation_ratio();
-
-    this->fitness = std::make_unique<Fitness>(*this);
-  }
-
-
-  Tree::Tree(const std::string& str, float angle, float angle_d, float length) {
-    this->base_angle = angle;
-    this->base_angle_d = angle_d;
-    this->base_length = length;
-
-    this->root = std::make_unique<Node>(false);
-    this->n_leaves = 0;
-    this->n_branches = 0;
-    this->n_nodes = 0;
-
-    this->build_tree(str);
-
-    this->compute_and_set_fitness(); 
-  }
-
-  // Crossover constructor.
-  Tree::Tree(const Tree& donor, const Tree& recipient) {
-    // Try to find matching branch_start values between random nodes of each parent.
-    Node *random_donor_node = nullptr;
-    Node *random_recipient_node = nullptr;
-
-    // Loop until we find a pair of nodes with matching branch_start values.
-    while (true) {
-      random_donor_node     = get_random_node(donor.root.get());
-      random_recipient_node = get_random_node(recipient.root.get());
-
-      // Check if their branch_start values match.
-      if (random_donor_node->branch_start == random_recipient_node->branch_start)
-        break;
-    }
-
-    // Detach the donor's subtree.
-    auto detached_subtree = std::make_unique<Node>(*random_donor_node);
-
-    // Replace the recipient node's subtree with the donor's detached subtree.
-    replace_subtree(random_recipient_node, std::move(detached_subtree));
-
-    // Flag this node as the start of a genetic operation (crossover).
-    propagate_flag(random_recipient_node, VertexFlag::CROSSOVER);
-
-    this->base_angle = (donor.base_angle + recipient.base_angle) / 2;
-    this->base_angle_d = (donor.base_angle_d + recipient.base_angle_d) / 2;
-    this->base_length = (donor.base_length + recipient.base_length) / 2;
-    
-    this->root = std::make_unique<Node>(*recipient.root);
-
-    this->compute_and_set_fitness();
-  }
-
-  // Copy-or-mutate constructor.
-  Tree::Tree(const Tree& tree, bool mutate, int target_length, int max_branch_depth) {
-    if (!mutate) {
-      this->base_angle = tree.base_angle;
-      this->base_angle_d = tree.base_angle_d;
-      this->base_length = tree.base_length;
-
-      this->root = std::make_unique<Node>(*tree.root);
-
-      this->n_leaves = tree.n_leaves;
-      this->n_branches = tree.n_branches;
-      this->n_nodes = tree.n_nodes;
-      this->branch_vertices = tree.branch_vertices;
-
-      this->fitness = std::make_unique<Fitness>(*tree.fitness);
-    }
-    // Handle mutation.
-    else {
-      String generator(target_length, max_branch_depth);
-      std::string string = generator.get_random_string();
-
-      // Determine if the new string is able to start a branch.
-      bool can_branch_start = (string.at(0) != Symbol::MOVE_FORWARD);
-
-      // Create a mutated subtree based on the random string.
-      auto mutation = Tree(string, tree.base_angle, tree.base_angle_d, tree.base_length);
-
-      Node *random_recipient_node = nullptr;
-
-      // Loop until we find a matching branch_start value between recipient and mutation.
-      while (true) {
-        random_recipient_node = get_random_node(tree.root.get());
-
-        // Randomly decide whether the recipient node's branch_start should match the mutation.
-        bool branch_start = Random::random_int(0, 1);
-            
-        if ((can_branch_start && branch_start == 1) == random_recipient_node->branch_start)
-          break;
+      if (vertex.get_branch_index() >= 0) {
+        result += Symbol::BRANCH_START;
+        result += build_string(*children.at(vertex.get_branch_index()));
+        result += Symbol::BRANCH_END;
       }
-      mutation.root->branch_start = random_recipient_node->branch_start;
-
-      // Replace the recipient node's subtree with the mutated subtree.
-      replace_subtree(random_recipient_node, std::move(mutation.root));
-
-      // Flag this node as the start of a genetic operation (mutation).
-      propagate_flag(random_recipient_node, VertexFlag::MUTATION);
-
-      this->base_angle = tree.base_angle;
-      this->base_angle_d = tree.base_angle_d;
-      this->base_length = tree.base_length;
-
-      this->root = std::make_unique<Node>(*tree.root);
-
-      this->compute_and_set_fitness();
     }
+    return result;
   }
 
-  Fitness Tree::get_fitness() const {
-    return *this->fitness;
+  // Build the L-system string from the abstract syntax tree (AST).
+  std::string Tree::get_string() const {
+    if (this->root->get_vertices(true).empty())
+      return "";
+    return build_string(*this->root);
   }
 
-  float Tree::get_bifurcation_ratio() const {
-    return this->bifurcation;
+  std::string Tree::get_stats() const {
+    std::string result;
+
+    result += "Tree Stats:\n";
+    result += "-----------\n";
+    result += "Nodes:       " + std::to_string(this->n_vertices)            + "\n";
+    result += "Branches:    " + std::to_string(this->n_branches)            + "\n";
+    result += "Leaves:      " + std::to_string(this->n_leaves)              + "\n";
+    result += "Strahler:    " + std::to_string(this->root->get_strahler())  + "\n";
+    result += "Bifurcation: " + std::to_string(this->bifurcation)           + "\n\n";
+
+    result += this->fitness->to_string();
+
+    return result;  
   }
 
-  int Tree::get_n_leaves() const {
-    return this->n_leaves;
+  int Tree::get_n_vertices() const {
+    return this->n_vertices;
   }
 
   int Tree::get_n_branches() const {
     return this->n_branches;
   }
 
-  int Tree::get_n_nodes() const {
-    return this->n_nodes;
+  int Tree::get_n_leaves() const {
+    return this->n_leaves;
   }
 
-  int Tree::get_max_strahler() const {
-    return this->root->strahler;
+  int Tree::get_strahler() const {
+    return this->root->get_strahler();
   }
 
-  // Build the L-system string from the abstract syntax tree.
-  std::string Tree::get_string() const {
-    std::string result;
-    this->build_string(this->root.get(), result);
-    return result;
+  float Tree::get_bifurcation() const {
+    return this->bifurcation;
   }
 
-  std::vector<std::vector<Vertex>> Tree::get_branch_vertices() const {
-    std::vector<std::vector<Vertex>> result;
-    result.reserve(this->branch_vertices.size());
+  float Tree::get_angle() const {
+    return this->angle;
+  }
 
-    for (const auto& [branch_id, vertices] : this->branch_vertices)
-      result.push_back(vertices);
+  float Tree::get_angle_delta() const {
+    return this->angle_delta;
+  }
 
-    return result;
-  } 
+  Fitness Tree::get_fitness() const {
+    return *this->fitness;
+  }
+
+  std::vector<Vertex> Tree::get_leaves() const {
+    std::vector<Vertex> leaves;
+
+    auto logical_branches = this->root->get_branches();
+
+    for (const auto& branch : logical_branches) {
+      if (branch->get_strahler() == 1) {
+        const auto& vertices = branch->get_vertices(false);
+        if (!vertices.empty())
+          leaves.push_back(vertices.back());
+      }
+    }
+    return leaves;
+  }
+
+  std::vector<const Branch*> Tree::get_branches() const {
+    return this->root->get_branches();
+  }
+
+  Branch& Tree::select_random_branch(Branch& root) {
+    Branch *result = nullptr;
+    int count = 0;
+
+    std::unordered_set<int> seen_ids;
+    std::stack<Branch*> stack;
+    stack.push(&root);
+
+    while (!stack.empty()) {
+      Branch *current = stack.top();
+      stack.pop();
+
+      int current_id = current->get_id();
+
+      if (seen_ids.insert(current_id).second) {
+        count++;
+        // Reservoir sampling.
+        if (Random::random_int() % count == 0)
+          result = current;
+      }
+
+      for (auto& child : current->get_children_mutable())
+        stack.push(child);
+    }
+
+    return *result;
+  }
+
+  const Branch& Tree::select_random_branch(const Branch& root) {
+    const Branch *result = nullptr;
+    int count = 0;
+
+    std::unordered_set<int> seen_ids;
+    std::stack<const Branch*> stack;
+    stack.push(&root);
+
+    while (!stack.empty()) {
+      const Branch *current = stack.top();
+      stack.pop();
+
+      int current_id = current->get_id();
+
+      if (seen_ids.insert(current_id).second) {
+        count++;
+        if (Random::random_int() % count == 0)
+          result = current;
+      }
+
+      for (const auto& child : current->get_children())
+        stack.push(child);
+    }
+
+    return *result;
+  }
+
+  void Tree::compute_and_set_fitness() {
+    this->n_vertices = 0;
+    this->n_leaves   = 0;
+    this->n_branches = 0;
+
+    this->compute_strahler(*this->root);
+    this->compute_bifurcation();
+
+    int next_id = 1;
+    this->assign_branch_id(*this->root, 0, next_id);
+
+    auto origin   = math::Vec3f::zero();
+    auto heading  = math::Vec3f::unit_y();
+
+    this->compute_vertex_positions(*this->root, origin, heading, this->angle);
+    this->fitness = std::make_unique<Fitness>(*this);
+  }
+
+  // Constructor.
+  Tree::Tree(const std::string& str, float angle, float angle_delta, float step) {
+    this->angle       = angle;
+    this->angle_delta = angle_delta;
+    this->step_size   = step;
+
+    this->root = build_tree(str);
+  
+    this->compute_and_set_fitness();
+  }
+
+  // Copy constructor.
+  Tree::Tree(const Tree& other) {
+    this->angle       = other.angle;
+    this->angle_delta = other.angle_delta;
+    this->step_size   = other.step_size;
+
+    // Deep copy root branch.
+    this->root = std::make_unique<Branch>(*other.root);
+
+    this->compute_and_set_fitness();
+  }
+
+  // Crossover constructor.
+  Tree::Tree(const Tree& donor, const Tree& recipient) {
+    this->angle       = (donor.angle + recipient.angle)             / 2;
+    this->angle_delta = (donor.angle_delta + recipient.angle_delta) / 2;
+
+    // Recipient and donor trees always use the same step size.
+    this->step_size = recipient.step_size;
+
+    // Start from a copy of the recipient.
+    this->root = std::make_unique<Branch>(*recipient.root);
+
+    // Select random subtree from donor.
+    const Branch& donor_branch = select_random_branch(*donor.root);
+
+    // Select random branch in recipient copy to replace.
+    Branch& recipient_branch = select_random_branch(*this->root);
+
+    // Replace and flag as crossover.
+    recipient_branch = Branch(donor_branch);
+    recipient_branch.set_flag(Flag::CROSSOVER);
+    recipient_branch.propogate_flag();
+
+    this->compute_and_set_fitness();
+  }
+
+  // Mutate constructor.
+  Tree::Tree(const Tree& tree, int target_length, int max_branch_depth) {
+    this->angle       = tree.angle;
+    this->angle_delta = tree.angle_delta;
+    this->step_size   = tree.step_size;
+
+    // Deep copy original tree.
+    this->root = std::make_unique<Branch>(*tree.root);
+
+    // Create a mutated subtree.
+    String generator(target_length, max_branch_depth);
+    std::string string;
+
+    // The subtree must be able to start a new branch.
+    do {
+      string = generator.get_random_string();
+    } while (string.empty() || string.at(0) == Symbol::MOVE_FORWARD);
+
+    const auto mutation = Tree(string, tree.angle, tree.angle_delta, tree.step_size);
+
+    // Select a random branch in the tree to replace with the mutated subtree.
+    Branch& branch_to_replace = select_random_branch(*this->root);
+
+    branch_to_replace = Branch(*mutation.root);
+    branch_to_replace.set_flag(Flag::MUTATION);
+    branch_to_replace.propogate_flag();
+
+    this->compute_and_set_fitness();
+  }
 }
 

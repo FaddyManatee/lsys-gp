@@ -29,7 +29,7 @@ int main(int argc, char *argv[]) {
     gp_framework.start();
         
     // Test visualisation.
-    gp_framework.DEBUG_visualise_fittest();
+    gp_framework.visualise_fittest();
   }
   catch (const std::exception& e) {
     std::cerr << "Error during evolution: " << e.what() << std::endl;

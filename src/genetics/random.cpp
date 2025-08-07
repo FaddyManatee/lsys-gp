@@ -9,22 +9,24 @@
 #include "include/random.h"
 
 namespace genetics {
-  std::random_device genetics::Random::rd;
-  std::mt19937 genetics::Random::rng(genetics::Random::rd());
+  std::mt19937& get_rng() {
+    static thread_local std::mt19937 rng{std::random_device{}()};
+    return rng;
+  }
 
   int Random::random_int() {
     std::uniform_int_distribution<int> dist;
-    return dist(rng);
+    return dist(get_rng());
   }
 
   int Random::random_int(int min, int max) {
     std::uniform_int_distribution<int> dist(min, max);
-    return dist(rng);
+    return dist(get_rng());
   }
 
   float Random::random_float(float min, float max) {
     std::uniform_real_distribution<float> dist(min, max);
-    return dist(rng);
+    return dist(get_rng());
   }
 }
 
