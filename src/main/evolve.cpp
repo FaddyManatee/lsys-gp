@@ -13,10 +13,11 @@
 #include "../genetics/include/evolver.h"
 
 int main(int argc, char *argv[]) {
-  if (argc != 3) {
+  if (argc != 4) {
     std::cout << "Usage: " << argv[0];
-    std::cout << " <abspath-to-generation-zero> ";
-    std::cout << " <abspath-to-config-file>";
+    std::cout << " <path-to-generation-zero>";
+    std::cout << " <path-to-config-file>";
+    std::cout << " <path-for-results>";
     std::cout << std::endl;
     return 1;
   }
@@ -30,6 +31,9 @@ int main(int argc, char *argv[]) {
         
     // Test visualisation.
     gp_framework.visualise_fittest();
+
+    // Save results to the provided directory.
+    gp_framework.save_results(argv[3]);
   }
   catch (const std::exception& e) {
     std::cerr << "Error during evolution: " << e.what() << std::endl;

@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <functional>
 #include <memory>
+#include <fstream>
 #include <stack>
 #include <string>
 #include <unordered_set>
@@ -551,6 +552,15 @@ namespace genetics {
     return result;  
   }
 
+  void Tree::to_file(const std::string& path) const {
+    std::ofstream out(path);
+    if (!out) throw std::runtime_error("Cannot open file: " + path);
+
+    out << "a=(" << this->angle << ", " << this->angle_delta << ")" << std::endl;
+    out << this->get_string() << std::endl;
+    out.close();
+  }
+
   int Tree::get_n_vertices() const {
     return this->n_vertices;
   }
@@ -663,10 +673,10 @@ namespace genetics {
     this->n_branches = 0;
 
     this->compute_strahler(*this->root);
-    this->compute_bifurcation();
 
     int next_id = 1;
     this->assign_branch_id(*this->root, 0, next_id);
+    this->compute_bifurcation();
 
     auto origin   = math::Vec3f::zero();
     auto heading  = math::Vec3f::unit_y();
@@ -675,13 +685,62 @@ namespace genetics {
     this->fitness = std::make_unique<Fitness>(*this);
   }
 
-  // Constructor.
-  Tree::Tree(const std::string& str, float angle, float angle_delta, float step) {
+  // Constructors.
+  Tree::Tree(const std::string& filepath, float step_size) {
+    std::ifstream file(filepath);
+
+    if (!file.is_open())
+      throw std::runtime_error("Unable to open file: " + filepath);
+
+    float angle;
+    float angle_delta;
+    std::string string;
+
+    std::string line;
+    while (std::getline(file, line)) {
+      if (line.empty())
+        continue;
+
+      if (line.find("a=") != std::string::npos) {
+        size_t start = line.find('(');
+        size_t end   = line.find(')');
+
+        if (start == std::string::npos || end == std::string::npos)
+          throw std::runtime_error("Malformed angle line in file: " + filepath);
+
+        std::string tuple = line.substr(start + 1, end - start - 1);
+        size_t comma_pos = tuple.find(',');
+
+        if (comma_pos == std::string::npos)
+          throw std::runtime_error("Malformed angle tuple in file: " + filepath);
+
+        angle       = std::stof(tuple.substr(0, comma_pos));
+        angle_delta = std::stof(tuple.substr(comma_pos + 1));
+      } 
+      else {
+        string = line;
+        break;
+      }
+    }
+
+    if (string.empty())
+      throw std::runtime_error("No L-system string found in file: " + filepath);
+
     this->angle       = angle;
     this->angle_delta = angle_delta;
-    this->step_size   = step;
+    this->step_size   = step_size;
 
-    this->root = build_tree(str);
+    this->root = build_tree(string);
+  
+    this->compute_and_set_fitness();
+  }
+
+  Tree::Tree(const std::string& string, float angle, float angle_delta, float step_size) {
+    this->angle       = angle;
+    this->angle_delta = angle_delta;
+    this->step_size   = step_size;
+
+    this->root = build_tree(string);
   
     this->compute_and_set_fitness();
   }

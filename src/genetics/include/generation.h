@@ -15,10 +15,7 @@
 #include "fitness.h"
 #include "tree.h"
 
-namespace genetics {
-  struct File;
-  struct FileResult;
-  
+namespace genetics { 
   class Generation {
     public:
       // Create a generation using .lsys files from a directory path.
@@ -41,10 +38,6 @@ namespace genetics {
 
       void sort_by_fittest();
       void compute_average_fitness();
-
-      void parse_tuple(const std::string& str, float& first, float& second);
-      FileResult parse_file(const File& file);
-      std::vector<File> read_all_files(const std::string& directory_path);
   };
 }
 

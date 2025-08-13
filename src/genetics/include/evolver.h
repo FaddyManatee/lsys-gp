@@ -23,7 +23,7 @@ namespace genetics {
       ~Evolver();
 
       void start();
-
+      void save_results(const std::string& directory);
       int visualise_fittest();
 
     private:

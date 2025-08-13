@@ -37,7 +37,6 @@ $(EXE): $(OBJ)
 # Rule to build the debug executable.
 $(DEBUG_EXE): $(OBJ)
 	$(CXX) $(DEBUG_CXXFLAGS) -o $@ $^
-#include "include/random.h"
 
 # Rules to build object files, applying debug flags if needed.
 $(OBJ_DIR)/evolve.o: $(MAIN_DIR)/evolve.cpp

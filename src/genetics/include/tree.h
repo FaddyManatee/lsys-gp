@@ -85,14 +85,18 @@ namespace genetics {
 
   class Tree {
     public:
+      // Construct a new Tree object from a file.
+      Tree(const std::string& file_path, float step_size);
       // Construct a new Tree object from a string.
-      Tree(const std::string& str, float angle, float angle_delta, float step);
+      Tree(const std::string& string, float angle, float angle_delta, float step_size);
       // Copy Constructor.
       Tree(const Tree& other);
       // Construct a new Tree object via crossover of two existing parent Tree objects.
       Tree(const Tree& donor, const Tree& recipient);
       // Construct a new Tree object by copying an existing one and apply a mutation.
       Tree(const Tree& tree, int target_length, int max_branch_depth);
+
+      void  to_file(const std::string& path) const;
 
       int   get_n_vertices()     const;
       int   get_n_branches()     const;

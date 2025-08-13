@@ -9,6 +9,8 @@
 #include <algorithm>
 #include <cstddef>
 #include <exception>
+#include <filesystem>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -104,6 +106,80 @@ namespace genetics {
     std::cout << std::endl;
   }
 
+  void Evolver::save_results(const std::string& directory) {
+    try {
+      int n_solutions = this->config->get_n_solutions();
+      std::vector<std::pair<int, const Tree*>> all_individuals;
+
+      // Collect all individuals from all generations.
+      for (std::size_t i = 0; i < this->generations.size(); ++i) {
+        const auto& individuals = this->generations.at(i)->get_individuals();
+        for (const auto& tree : individuals)
+          all_individuals.emplace_back(i, tree);
+      }
+
+      // Write CSV.
+      std::ofstream csv(directory + "/data.csv");
+      if (!csv) {
+        std::cerr << "Could not write data.csv in: " << directory << std::endl;
+        return;
+      }
+
+      // Header.
+      csv << "generation,angle,angle_delta,fitness,"
+          << "branch_height,branch_straightness,branch_organisation,"
+          << "weight_distribution,crown_coverage,crown_volume,crown_isotropy,"
+          << "strahler,bifurcation\n";
+
+      for (const auto& [generation, tree] : all_individuals) {
+        const auto& fitness = tree->get_fitness();
+        csv << generation                              << ","
+            << tree->get_angle()                       << ","
+            << tree->get_angle_delta()                 << ","
+            << fitness.get_score()                     << ","
+            << fitness.get_score_branch_height()       << ","
+            << fitness.get_score_branch_straightness() << ","
+            << fitness.get_score_branch_organisation() << ","
+            << fitness.get_score_weight_distribution() << ","
+            << fitness.get_score_crown_coverage()      << ","
+            << fitness.get_score_crown_volume()        << ","
+            << fitness.get_score_crown_isotropy()      << ","
+            << fitness.get_score_strahler()            << ","
+            << fitness.get_score_bifurcation()         << std::endl;
+      }
+      csv.close();
+
+      // Sort by descending fitness.
+      std::sort(all_individuals.begin(), all_individuals.end(),
+        [](const auto& a, const auto& b) {
+          return a.second->get_fitness().get_score() > b.second->get_fitness().get_score();
+        });
+
+      // Ensure the results directory exists.
+      if (!std::filesystem::exists(directory))
+        std::filesystem::create_directories(directory);
+
+      // Save top N trees to .lsys files.
+      for (int i = 0; i < std::min(n_solutions, (int) all_individuals.size()); ++i) {
+        const auto& tree = all_individuals.at(i).second;
+
+        std::ostringstream filename;
+        filename << directory << "/tree_" << std::setfill('0') << std::setw(3) << i << ".lsys";
+
+        try {
+          tree->to_file(filename.str());
+        }
+        catch (const std::exception& e) {
+          std::cerr << "Error saving tree to " << filename.str() << ": " << e.what() << std::endl;
+        }
+      }
+      std::cout << "Saved results to: " << directory << std::endl;
+    }
+    catch (const std::exception& e) {
+      std::cerr << "Failed to save results: " << e.what() << std::endl;
+    }
+  }
+
   int Evolver::visualise_fittest() {
     const Tree *fittest = nullptr;
 
@@ -120,9 +196,9 @@ namespace genetics {
     }
     std::cout << "Visualising fittest individual...\n" << std::endl;
     std::cout << fittest->get_stats() << std::endl;
-    //std::cout << fittest->get_string() << std::endl;
 
-    return graphics::visualise(*fittest);
+    graphics::Graphics renderer;
+    return renderer.visualise(*fittest);
   }
 
   Evolver::Evolver(const std::string& path_gen_zero, const std::string& path_config) {

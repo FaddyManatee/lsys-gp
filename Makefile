@@ -20,9 +20,16 @@ lsys-gen: ensure_dirs
 lsys-gen-debug: ensure_dirs
 	make -f src/Makefile.lsys-gen debug
 
+lsys-view: ensure_dirs
+	make -f src/Makefile.lsys-view
+
+lsys-view-debug: ensure_dirs
+	make -f src/Makefile.lsys-view debug
+
 all: ensure_dirs
 	make -f src/Makefile.lsys-gp
 	make -f src/Makefile.lsys-gen
+	make -f src/Makefile.lsys-view
 
 debug: ensure_dirs
 	make -f src/Makefile.lsys-gp debug
@@ -31,4 +38,4 @@ debug: ensure_dirs
 clean:
 	rm -rf $(BIN_DIR) $(OBJ_DIR)
 
-.PHONY: lsys-gp lsys-gp-debug lsys-gen lsys-gen-debug all debug clean
+.PHONY: lsys-gp lsys-gp-debug lsys-gen lsys-gen-debug lsys-view lsys-view-debug all debug clean

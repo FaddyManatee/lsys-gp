@@ -18,7 +18,7 @@
 int main(int argc, char *argv[]) {
   if (argc != 5) {
     std::cout << "Usage: " << argv[0];
-    std::cout << " <abspath-for-generation-zero>";
+    std::cout << " <path-for-generation-zero>";
     std::cout << " <population-size>";
     std::cout << " <target-string-size>";
     std::cout << " <max-branch-depth>";

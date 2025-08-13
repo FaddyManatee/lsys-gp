@@ -1,0 +1,53 @@
+# Compiler.
+CXX = g++
+
+# Flags.
+CXXFLAGS       = -std=c++17 -Wall -fopenmp -lGL -lGLU -lglfw
+DEBUG_CXXFLAGS = -std=c++17 -Wall -fopenmp -lGL -lGLU -lglfw -g
+
+# Directories.
+OBJ_DIR  		  = obj
+BIN_DIR  		  = bin
+MAIN_DIR 		  = src/main
+GENETICS_DIR  = src/genetics
+GRAPHICS_DIR  = src/graphics
+UTILS_DIR     = src/utils
+
+# Output executable names.
+EXE       = $(BIN_DIR)/lsys-view
+DEBUG_EXE = $(BIN_DIR)/lsys-view-debug
+
+OBJ = $(OBJ_DIR)/view.o $(OBJ_DIR)/tree.o \
+      $(OBJ_DIR)/string.o $(OBJ_DIR)/random.o \
+			$(OBJ_DIR)/fitness.o $(OBJ_DIR)/graphics.o \
+			$(OBJ_DIR)/camera.o $(OBJ_DIR)/quickhull.o $(OBJ_DIR)/face.o
+
+# Default target: build standard executable.
+all: $(EXE)
+
+# Debug target: build debug executable.
+debug: CXXFLAGS = $(DEBUG_CXXFLAGS)
+debug: $(DEBUG_EXE)
+
+# Rule to build the standard executable.
+$(EXE): $(OBJ)
+	$(CXX) $(CXXFLAGS) -o $@ $^
+
+# Rule to build the debug executable.
+$(DEBUG_EXE): $(OBJ)
+	$(CXX) $(DEBUG_CXXFLAGS) -o $@ $^
+
+# Rules to build object files.
+$(OBJ_DIR)/view.o: $(MAIN_DIR)/view.cpp
+	$(CXX) $(CXXFLAGS) -c $(MAIN_DIR)/view.cpp -o $(OBJ_DIR)/view.o
+
+$(OBJ_DIR)/%.o: $(GENETICS_DIR)/%.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/%.o: $(GRAPHICS_DIR)/%.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+$(OBJ_DIR)/%.o: $(UTILS_DIR)/%.cpp
+	$(CXX) $(CXXFLAGS) -c $< -o $@
+
+.PHONY: all debug
