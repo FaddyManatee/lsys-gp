@@ -39,6 +39,7 @@ namespace genetics {
       sum_weights  += weight;
       weighted_sum += branch->get_straightness() * weight;
     }
+
     this->score_branch_straightness = (sum_weights > 0.0) ? (weighted_sum / sum_weights) : 0.0;
   }
 
@@ -50,7 +51,7 @@ namespace genetics {
     const double k_r_core  = 1.0;
     const double k_r_same  = 1.0;
     const double k_r_cross = 1.0; 
-    const double k         = 100.0;
+    const double k         = 200.0;
 
     int n = points.size();
     std::vector<math::Vec3f> forces(n);
@@ -140,7 +141,11 @@ namespace genetics {
     this->score_branch_organisation = closeness(mean_force_magnitude, 0.0, k);
   }
 
-  void Fitness::compute_score_weight_distribution(const std::vector<const Branch*>& branches) {
+  void Fitness::compute_score_weight_distribution(
+    const std::vector<const Branch*>& branches,
+    float max_weight
+  ) {
+
     const double k = 0.2;
     
     const math::Vec3f gravity = { 0.0f, 0.0f, -1.0f };
@@ -148,7 +153,7 @@ namespace genetics {
     float max_branch_torque = 0.0f;
 
     for (const auto& branch : branches) {
-      float weight = branch->get_weight();
+      float weight = branch->get_weight() / max_weight;
 
       math::Vec3f centre_of_mass = branch->get_centroid();
 
@@ -165,13 +170,16 @@ namespace genetics {
       max_branch_torque = std::max(max_branch_torque, torque.magnitude());
     }
 
-    this->score_weight_distribution = closeness(std::log1p(max_branch_torque), 0.0, k);
+    this->score_weight_distribution = closeness(max_branch_torque, 0.0, k);
   }
 
   void Fitness::compute_scores_crown(const std::vector<Vertex>& leaves) {
     const double k_coverage = 1.0;
-    const double k_volume   = 10.0;
+    const double k_volume   = 200.0;
     const double k_isotropy = 1.0;
+    const double k_aspect   = 1.0;
+
+    const double target_ratio = 1.0;
 
     std::vector<math::Vec3f> points;
     points.reserve(leaves.size());
@@ -180,8 +188,9 @@ namespace genetics {
 
     auto hull = utils::QuickHull(points);
 
-    float surface_area = hull.get_surface_area();
-    float volume = hull.get_volume();
+    double points_on_hull = hull.n_points_on_hull();
+    double surface_area = hull.get_surface_area();
+    double volume = hull.get_volume();
 
     if (std::isnan(std::abs(surface_area)) || std::isnan(std::abs(volume))) {
       this->score_crown_coverage = 0.0;
@@ -189,8 +198,8 @@ namespace genetics {
       return;
     }
     
-    float sav_ratio = surface_area / (volume + EPSILON);
-    float coverage  = (double) hull.n_points_on_hull() / leaves.size();
+    double sav_ratio = surface_area / (volume + EPSILON);
+    double coverage  = points_on_hull / leaves.size();
 
     this->score_crown_coverage = closeness(coverage,  1.0, k_coverage);
     this->score_crown_volume   = closeness(sav_ratio, 0.0, k_volume);
@@ -222,6 +231,29 @@ namespace genetics {
     double spread_ratio = std::max(std_x, std_z) / (std::min(std_x, std_z) + EPSILON);
 
     this->score_crown_isotropy = closeness(spread_ratio, 1.0, k_isotropy);
+
+    float min_x =  std::numeric_limits<float>::infinity();
+    float max_x = -std::numeric_limits<float>::infinity();
+    float min_y =  std::numeric_limits<float>::infinity();
+    float max_y = -std::numeric_limits<float>::infinity();
+    float min_z =  std::numeric_limits<float>::infinity();
+    float max_z = -std::numeric_limits<float>::infinity();
+
+    for (const auto& p : points) {
+      min_x = std::min(min_x, p.x); max_x = std::max(max_x, p.x);
+      min_y = std::min(min_y, p.y); max_y = std::max(max_y, p.y);
+      min_z = std::min(min_z, p.z); max_z = std::max(max_z, p.z);
+    }
+
+    double span_x = max_x - min_x;
+    double span_z = max_z - min_z;
+    double span_y = max_y - min_y;
+
+    double width = (span_x + span_z) / 2;
+    double height = span_y;
+
+    double aspect = width / (height + EPSILON);
+    this->score_width_height = closeness(aspect, target_ratio, k_aspect);
   }
 
   void Fitness::init_scores() {
@@ -234,6 +266,7 @@ namespace genetics {
     this->score_crown_isotropy      = 0.0;
     this->score_strahler            = 0.0;
     this->score_bifurcation         = 0.0;
+    this->score_width_height        = 0.0;
   }
 
   std::string Fitness::to_string() const {
@@ -253,6 +286,7 @@ namespace genetics {
     result << "CI^:    " << this->score_crown_isotropy      << "\n";
     result << "ST^:    " << this->score_strahler            << "\n";
     result << "BF^:    " << this->score_bifurcation         << "\n";
+    result << "WH^:    " << this->score_width_height        << "\n";
 
     return result.str();
   }
@@ -293,25 +327,33 @@ namespace genetics {
     return this->score_bifurcation;
   }
 
+  double Fitness::get_score_widht_height() const {
+    return this->score_width_height;
+  }
+
   double Fitness::get_score() const {
     double penalty = this->score_branch_height;
     double weight  = this->score_weight_distribution;
 
-    double crown  = 2.0 / ((1 / std::max(this->score_crown_coverage, EPSILON)) +
-                           (1 / std::max(this->score_crown_volume,   EPSILON)));
+    double crown     = 3.0 / ((1 / std::max(this->score_crown_coverage, EPSILON)) +
+                              (1 / std::max(this->score_crown_volume,   EPSILON)) +
+                              (1 / std::max(this->score_crown_isotropy, EPSILON)));
 
-    double branch = 3.0 / ((1 / std::max(this->score_branch_straightness, EPSILON)) +
-                           (1 / std::max(this->score_branch_organisation, EPSILON)) +
-                           (1 / std::max(this->score_crown_isotropy,      EPSILON)));
+    double branch    = 2.0 / ((1 / std::max(this->score_branch_straightness, EPSILON)) +
+                              (1 / std::max(this->score_branch_organisation, EPSILON)));
 
-    double reward = 3.0 / ((1 / std::max(crown,  EPSILON)) +
-                           (1 / std::max(branch, EPSILON)) +
-                           (1 / std::max(weight, EPSILON)));
+    double structure = 3.0 / ((1 / std::max(crown,  EPSILON)) +
+                              (1 / std::max(branch, EPSILON)) +
+                              (1 / std::max(weight, EPSILON)));
 
-    double size   = 2.0 / ((1 / std::max(this->score_strahler,    EPSILON)) +
-                           (1 / std::max(this->score_bifurcation, EPSILON)));
+    double size      = 3.0 / ((1 / std::max(this->score_strahler,     EPSILON)) +
+                              (1 / std::max(this->score_bifurcation,  EPSILON)) +
+                              (1 / std::max(this->score_width_height, EPSILON)));
 
-    return penalty + (reward * size); 
+    double reward    = 2.0 / ((1 / std::max(structure, EPSILON)) +
+                              (1 / std::max(size,      EPSILON)));
+
+    return penalty + reward; 
   }
 
   Fitness::Fitness(const Tree& tree) {
@@ -341,12 +383,12 @@ namespace genetics {
     this->score_branch_height /= branches.size();
     this->score_branch_height = std::clamp(this->score_branch_height, -1.0, 0.0);
  
-    this->score_strahler    = closeness(max_strahler, 7, 1);
+    this->score_strahler    = closeness(max_strahler, 8, 2);
     this->score_bifurcation = closeness(tree.get_bifurcation(), 3, 1);
 
     this->compute_score_branch_straightness(branches, max_strahler);
     this->compute_score_branch_organisation(endpoints, max_strahler);
-    this->compute_score_weight_distribution(branches);
+    this->compute_score_weight_distribution(branches, tree.get_weight());
     this->compute_scores_crown(tree.get_leaves());
   }
 
@@ -368,6 +410,7 @@ namespace genetics {
       this->score_crown_isotropy      += fitness.score_crown_isotropy;
       this->score_strahler            += fitness.score_strahler;
       this->score_bifurcation         += fitness.score_bifurcation;
+      this->score_width_height        += fitness.score_width_height;
     }
     this->score_branch_height       /= n;
     this->score_branch_straightness /= n;
@@ -378,6 +421,7 @@ namespace genetics {
     this->score_crown_isotropy      /= n;
     this->score_strahler            /= n;
     this->score_bifurcation         /= n;
+    this->score_width_height        /= n;
   }
 
   Fitness::Fitness(const Fitness& other) {
@@ -390,6 +434,7 @@ namespace genetics {
     this->score_crown_isotropy      = other.score_crown_isotropy;
     this->score_strahler            = other.score_strahler;
     this->score_bifurcation         = other.score_bifurcation;
+    this->score_width_height        = other.score_width_height;
   }
 }
 

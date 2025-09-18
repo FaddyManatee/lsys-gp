@@ -37,9 +37,11 @@ namespace genetics {
       double get_score_weight_distribution() const;
       double get_score_crown_coverage()      const;
       double get_score_crown_volume()        const;
-      double get_score_crown_isotropy()    const;
+      double get_score_crown_isotropy()      const;
       double get_score_strahler()            const;
       double get_score_bifurcation()         const;
+      double get_score_width_height()        const;
+      double get_score_widht_height()        const;
 
     private:
       Fitness() = delete;
@@ -53,6 +55,7 @@ namespace genetics {
       double score_crown_isotropy;
       double score_strahler;
       double score_bifurcation;
+      double score_width_height;
 
       void  init_scores();
 
@@ -69,7 +72,8 @@ namespace genetics {
       );
 
       void compute_score_weight_distribution(
-        const std::vector<const Branch*>& branches
+        const std::vector<const Branch*>& branches,
+        float max_weight
       );
 
       void compute_scores_crown(const std::vector<Vertex>& leaves);

@@ -483,9 +483,16 @@ namespace genetics {
     std::vector<Vertex> vertices;
     std::vector<std::unique_ptr<Branch>> children;
 
+    char meta_symbol = '\0';
+
     while (position < str.size()) {
       char symbol = str.at(position++);
 
+      if (symbol == Symbol::DEFAULT || symbol == Symbol::CROSSOVER || symbol == Symbol::MUTATION) {
+        meta_symbol = symbol;
+        continue;
+      }
+        
       if (symbol == Symbol::BRANCH_END)
         break;  // End of this branch.
 
@@ -506,6 +513,20 @@ namespace genetics {
 
     auto branch = std::make_unique<Branch>(vertices);
 
+    switch (meta_symbol) {
+      case Symbol::DEFAULT:
+        branch->set_flag(Flag::DEFAULT);
+        break;
+
+      case Symbol::CROSSOVER:
+        branch->set_flag(Flag::CROSSOVER);
+        break;
+
+      case Symbol::MUTATION:
+        branch->set_flag(Flag::MUTATION);
+        break;
+    }
+
     for (auto& child : children)
       branch->add_child_branch(std::move(child));
     return branch;
@@ -516,8 +537,25 @@ namespace genetics {
 
     const auto& vertices = branch.get_segment_vertices(true);
     const auto& children = branch.get_children();
+  
+    char meta_symbol = '\0';
+    switch (branch.get_flag()) {
+      case Flag::DEFAULT:
+        meta_symbol = Symbol::DEFAULT;
+        break;
+
+      case Flag::CROSSOVER:
+        meta_symbol = Symbol::CROSSOVER;
+        break;
+
+      case Flag::MUTATION:
+        meta_symbol = Symbol::MUTATION;
+        break;
+    }
 
     for (const auto& vertex : vertices) {
+      if (vertex.get_symbol() == Symbol::MOVE_FORWARD)
+        result += meta_symbol;
       result += vertex.get_symbol();
 
       if (vertex.get_branch_index() >= 0) {
@@ -579,6 +617,10 @@ namespace genetics {
 
   float Tree::get_bifurcation() const {
     return this->bifurcation;
+  }
+
+  float Tree::get_weight() const {
+    return this->root->get_weight();
   }
 
   float Tree::get_angle() const {

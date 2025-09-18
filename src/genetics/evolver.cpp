@@ -106,7 +106,7 @@ namespace genetics {
     std::cout << std::endl;
   }
 
-  void Evolver::save_results(const std::string& directory) {
+  void Evolver::save_results(const std::string& path_results) {
     try {
       int n_solutions = this->config->get_n_solutions();
       std::vector<std::pair<int, const Tree*>> all_individuals;
@@ -118,10 +118,14 @@ namespace genetics {
           all_individuals.emplace_back(i, tree);
       }
 
+      // Ensure the results directory exists.
+      if (!std::filesystem::exists(path_results))
+        std::filesystem::create_directories(path_results);
+
       // Write CSV.
-      std::ofstream csv(directory + "/data.csv");
+      std::ofstream csv(path_results + "/data.csv");
       if (!csv) {
-        std::cerr << "Could not write data.csv in: " << directory << std::endl;
+        std::cerr << "Could not write data.csv in: " << path_results << std::endl;
         return;
       }
 
@@ -155,16 +159,12 @@ namespace genetics {
           return a.second->get_fitness().get_score() > b.second->get_fitness().get_score();
         });
 
-      // Ensure the results directory exists.
-      if (!std::filesystem::exists(directory))
-        std::filesystem::create_directories(directory);
-
       // Save top N trees to .lsys files.
       for (int i = 0; i < std::min(n_solutions, (int) all_individuals.size()); ++i) {
         const auto& tree = all_individuals.at(i).second;
 
         std::ostringstream filename;
-        filename << directory << "/tree_" << std::setfill('0') << std::setw(3) << i << ".lsys";
+        filename << path_results << "/tree_" << std::setfill('0') << std::setw(3) << i << ".lsys";
 
         try {
           tree->to_file(filename.str());
@@ -173,7 +173,7 @@ namespace genetics {
           std::cerr << "Error saving tree to " << filename.str() << ": " << e.what() << std::endl;
         }
       }
-      std::cout << "Saved results to: " << directory << std::endl;
+      std::cout << "Saved results to: " << path_results << std::endl;
     }
     catch (const std::exception& e) {
       std::cerr << "Failed to save results: " << e.what() << std::endl;

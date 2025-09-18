@@ -2,8 +2,8 @@
 CXX = g++
 
 # Flags.
-CXXFLAGS       = -std=c++17 -Wall -fopenmp -lGL -lGLU -lglfw
-DEBUG_CXXFLAGS = -std=c++17 -Wall -fopenmp -lGL -lGLU -lglfw -g
+CXXFLAGS       = -std=c++17 -Wall -lGL -lGLU -lglfw
+DEBUG_CXXFLAGS = -std=c++17 -Wall -lGL -lGLU -lglfw -g
 
 # Directories.
 OBJ_DIR  		  = obj

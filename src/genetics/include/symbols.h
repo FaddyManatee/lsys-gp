@@ -25,7 +25,12 @@ namespace genetics {
 
     // BRANCHING.
     BRANCH_START    = '[',
-    BRANCH_END      = ']'
+    BRANCH_END      = ']',
+
+    // META SYMBOLS.
+    DEFAULT         = 'd',
+    CROSSOVER       = 'c',
+    MUTATION        = 'm'
   };
 }
 

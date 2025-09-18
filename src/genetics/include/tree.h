@@ -19,7 +19,7 @@
 #include "../../math/vec3f.h"
 
 namespace genetics {
-  enum Flag {
+  enum class Flag {
     DEFAULT,
     CROSSOVER,
     MUTATION
@@ -103,6 +103,7 @@ namespace genetics {
       int   get_n_leaves()       const;
       int   get_strahler()       const;
       float get_bifurcation()    const;
+      float get_weight()         const;
       float get_angle()          const;
       float get_angle_delta()    const;
 
