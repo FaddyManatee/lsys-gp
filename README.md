@@ -68,6 +68,17 @@ Executables (`lsys-gen`, `lsys-gp`, `lsys-view`) will be built in the `bin/` dir
 
 `<path-to-lsys-file>`: the string to visualise in 3D (from the output of `lsys-gen` or `lsys-gp`).
 
+#### Camera Controls
+`W/S`: move the camera forward/backward.<br>
+`A/D`: move the camera left/right.<br>
+`Q/E`: move the camera down/up.<br>
+`H`: view the convex hull.<br>
+`1`: default view.<br>
+`2`: genetic operator view.<br>
+`3`: strahler view.<br>
+`4`: branch view.
+
+
 ---
 
 ## Configuration
