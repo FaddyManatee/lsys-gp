@@ -99,3 +99,15 @@ mutation_chance  = 0.1
 mutation_target_length = 200
 mutation_max_branch_depth = 5
 ```
+
+## License
+
+Copyright © 2026 Thomas Morton. All rights reserved.
+
+This project is available for personal, educational, research, and
+non-commercial use with attribution to the original author.
+
+You may use and study this project, but you may not redistribute modified
+versions, remove attribution, or present the work as your own.
+
+See the [LICENSE](LICENSE) file for full terms.
